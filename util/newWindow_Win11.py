@@ -1,6 +1,7 @@
 import ctypes
 from ctypes import wintypes
 
+gdi32 = ctypes.windll.gdi32
 user32 = ctypes.windll.user32
 kernel32 = ctypes.windll.kernel32
 LRESULT = ctypes.c_longlong 
@@ -46,6 +47,7 @@ def create_window():
     wc.hInstance = hinst
     wc.lpszClassName = class_name
     wc.hCursor = user32.LoadCursorW(None, 32512)
+    wc.hBrush = gdi32.CreateSolidBrush(0x000000)
 
     user32.RegisterClassExW(ctypes.byref(wc))
 
@@ -60,9 +62,14 @@ def create_window():
     user32.SetWindowPos(hwnd, -1, 0, 0, width, height, 0x0040)
     
     msg = wintypes.MSG()
-    while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) != 0:
-        user32.TranslateMessage(ctypes.byref(msg))
-        user32.DispatchMessageW(ctypes.byref(msg))
+    while True:
+        if user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1):
+            if msg.message == 0x0012:
+                break
+            user32.TranslateMessage(ctypes.byref(msg))
+            user32.DispatchMessageW(ctypes.byref(msg))
+        else:
+            pass
 
 if __name__ == "__main__":
     create_window()
