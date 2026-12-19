@@ -13,6 +13,14 @@ python -m venv .venv
 .venv\Scripts\python main.py
 ```
 
+For development (tests and lint), install `requirements-dev.txt` instead:
+
+```powershell
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+.venv\Scripts\python -m pytest -q
+.venv\Scripts\python -m ruff check .
+```
+
 **Controls:** arrows/WASD move, Shift runs, Z/Enter/Space confirm or talk,
 X/Backspace go back, Esc/Tab open the menu, F11 toggles fullscreen.
 
@@ -44,7 +52,16 @@ X/Backspace go back, Esc/Tab open the menu, F11 toggles fullscreen.
 | `data/*.json` | Party, enemies, Eldera words, items, starting state |
 | `data/maps/*.json` | Maps as rows of characters, plus NPCs, signs and exits |
 | `assets/tiles/`, `assets/sprites/` | Your pixel art |
+| `tests/` | pytest suite, including a headless playthrough |
+| `docs/` | Decisions, plans, solved problems, tech debt |
 | `util/newWindow_Win11.py` | The earlier raw Win32 window experiment (not used by the game) |
+
+## How changes land
+
+Every change goes through a pull request; nothing is committed straight to `main`.
+With Claude Code the path is `/plan` → `/implement` → `/validate` → `/review` →
+`/create-pr`. GitHub Actions runs lint and tests on every PR. The rules for agents
+(and people) are in [AGENTS.md](AGENTS.md).
 
 ## Adding your art
 
