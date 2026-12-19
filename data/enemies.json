@@ -1,0 +1,18 @@
+{
+  "pirate_raider": {
+    "name": "Pirate Raider", "sprite": "pirate",
+    "stats": {"max_hp": 28, "max_vg": 0, "atk": 9, "defn": 3, "mag": 0, "spd": 6},
+    "xp": 8, "italos": 12
+  },
+  "pirate_brute": {
+    "name": "Pirate Brute", "sprite": "brute",
+    "stats": {"max_hp": 55, "max_vg": 0, "atk": 12, "defn": 5, "mag": 0, "spd": 3},
+    "xp": 18, "italos": 25
+  },
+  "crusada_aicra": {
+    "name": "Crusada Aicra", "sprite": "aicra",
+    "stats": {"max_hp": 42, "max_vg": 0, "atk": 11, "defn": 9, "mag": 0, "spd": 10},
+    "weak": ["fire"],
+    "xp": 25, "italos": 0
+  }
+}

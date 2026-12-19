@@ -1,0 +1,5 @@
+{
+  "ampta":    {"name": "Ampta",    "meaning": "Fire",     "cost": 4, "target": "enemy",       "power": 16, "element": "fire"},
+  "ircta":    {"name": "Ircta",    "meaning": "Water",    "cost": 7, "target": "all_enemies", "power": 10, "element": "water"},
+  "na_deylo": {"name": "Na Deylo", "meaning": "End pain", "cost": 5, "target": "ally",        "heal": 30}
+}

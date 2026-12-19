@@ -1,0 +1,8 @@
+{
+  "party": ["jason", "collin"],
+  "items": {"medicine": 3, "dried_fish": 2},
+  "italos": 50,
+  "map": "sealenski",
+  "pos": [6, 5],
+  "facing": "down"
+}

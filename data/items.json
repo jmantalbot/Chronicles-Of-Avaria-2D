@@ -1,0 +1,4 @@
+{
+  "medicine":   {"name": "Medicine",   "desc": "Restores 30 HP.",    "target": "ally", "heal": 30},
+  "dried_fish": {"name": "Dried Fish", "desc": "Restores 10 Vigor.", "target": "ally", "vigor": 10}
+}

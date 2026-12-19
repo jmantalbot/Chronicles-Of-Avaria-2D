@@ -1,0 +1,17 @@
+{
+  "jason": {
+    "name": "Jason",
+    "look": {"sprite": "jason", "hair": [236, 206, 110], "eyes": [90, 55, 30], "body": [70, 96, 140], "legs": [70, 58, 48]},
+    "stats": {"max_hp": 60, "max_vg": 20, "atk": 10, "defn": 5, "mag": 8, "spd": 7},
+    "spells": ["ampta", "na_deylo"],
+    "growth": {"max_hp": 8, "max_vg": 3, "atk": 2, "defn": 1, "mag": 2, "spd": 1},
+    "learns": {"3": ["ircta"]}
+  },
+  "collin": {
+    "name": "Collin",
+    "look": {"sprite": "collin", "hair": [214, 182, 100], "eyes": [60, 90, 130], "body": [96, 80, 56], "legs": [60, 52, 44]},
+    "stats": {"max_hp": 54, "max_vg": 0, "atk": 9, "defn": 4, "mag": 0, "spd": 9},
+    "spells": [],
+    "growth": {"max_hp": 7, "atk": 2, "defn": 1, "spd": 1}
+  }
+}

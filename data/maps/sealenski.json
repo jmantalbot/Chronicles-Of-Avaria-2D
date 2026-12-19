@@ -1,0 +1,50 @@
+{
+  "name": "Sealenski",
+  "legend": {
+    ".": "snow", ",": "path", "=": "ice", "W": "water", "T": "pine", "R": "rock",
+    "#": "wall", "H": "chapel", "^": "roof", "D": "door", "C": "chapel_door", "P": "pier", "*": "drift"
+  },
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTR..................................RTT",
+    "TT..^^^^^....^^^^^^^....^^^^^..^^^^^^^TT",
+    "TT..^^^^^....^^^^^^^....^^^^^..^^^^^^^TT",
+    "TT..##D##....HHHCHHH....##D##..###D###TT",
+    "TT....,.........,.........,.......,...TT",
+    "TT..,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+    "TT........,...........................TT",
+    "TT........,.......T.........T.........TT",
+    "TT........,...........................TT",
+    "TT........,...........................TT",
+    "TT========,===========================TT",
+    "WWWWWWWWWWPWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWPWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWPWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWPPPWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+  ],
+  "npcs": [
+    {"name": "Sierra", "pos": [4, 7], "facing": "right", "heals": true,
+     "look": {"sprite": "sierra", "hair": [240, 214, 120], "eyes": [60, 110, 170], "body": [120, 70, 110], "legs": [120, 70, 110], "long_hair": true},
+     "lines": ["Sit down and eat something before you freeze. You look like you walked here from Arctos.", "(Your party's HP and Vigor are restored.)"]},
+    {"name": "Daniel Danska", "pos": [27, 5], "facing": "down",
+     "look": {"sprite": "daniel", "hair": [200, 180, 120], "body": [90, 70, 60], "legs": [50, 44, 40]},
+     "lines": ["Back at my forge again, Jason?", "That white sword is heavier than it looks. Most men can't lift it twice."]},
+    {"name": "Bishop Alakhine", "pos": [18, 5], "facing": "down",
+     "look": {"sprite": "alakhine", "hair": [220, 220, 220], "body": [235, 235, 230], "legs": [235, 235, 230]},
+     "lines": ["Peace be with you, Brother Jason.", "Whatever you are carrying, you need not carry it alone."]},
+    {"name": "Amelia", "pos": [10, 15], "facing": "up",
+     "look": {"sprite": "amelia", "hair": [196, 72, 40], "eyes": [70, 150, 120], "skin": [250, 228, 214], "body": [70, 120, 90], "legs": [70, 120, 90], "long_hair": true},
+     "lines": ["You came out to the pier just to stand there?", "One more day, Jason. That's all I'm giving you."]}
+  ],
+  "signs": [
+    {"pos": [6, 4],  "text": "Home. Collin's tools hang by the door, and the fire is still going."},
+    {"pos": [16, 4], "text": "Sealenski's church. Bishop Alakhine keeps the door unlocked."},
+    {"pos": [26, 4], "text": "The Danska forge. The air near the door is warm."},
+    {"pos": [34, 4], "text": "The inn. Someone inside is singing badly."}
+  ],
+  "warps": [
+    {"pos": [39, 6], "to": "snowy_plains", "dest": [1, 3], "facing": "right"}
+  ]
+}

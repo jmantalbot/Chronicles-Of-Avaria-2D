@@ -1,0 +1,70 @@
+# Chronicles of Avaria (2D)
+
+A 2D top-down pixel-art RPG with turn-based battles, set in the world of
+*The Avarian Chronicles*. The lore lives in `C:\dev\Chronicles-of-Avaria\docs\lore\`.
+
+Built with Python and [pygame-ce](https://pyga.me/).
+
+## Run it
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python main.py
+```
+
+**Controls:** arrows/WASD move, Shift runs, Z/Enter/Space confirm or talk,
+X/Backspace go back, Esc/Tab open the menu, F11 toggles fullscreen.
+
+## What's in the demo
+
+- **Sealenski:** Jason's home, the church, the Danska forge, the inn and the pier.
+  Talk to Sierra to rest (she restores HP and Vigor), and to Daniel, Bishop
+  Alakhine and Amelia.
+- **The Snowy Plains:** leave by the road east. Deep snow drifts work like tall grass:
+  pirates, and the odd Crusada Aicra, attack while you walk through them.
+- **Battles:** Jason and Collin take turns by speed. Fight, Eldera (spells), Item, Flee.
+  Speaking the Lingua Eldera costs **Vigor**. When Vigor runs out, the word draws
+  on the speaker's body instead (2 HP per missing point), and it can knock him out:
+  "to every act of magic, there is a cost". The Aicra are weak to *Ampta* (fire).
+  Winning gives XP and Italos; Jason learns *Ircta* at level 3. Losing wakes you at
+  home with half your Italos.
+
+## Where things are
+
+| Path | What it is |
+| --- | --- |
+| `main.py` | Starts the game |
+| `game/settings.py` | Screen size (640x360, scaled up), tile size (32), speeds, colours |
+| `game/engine/` | Main loop and scene stack, input, menus and text, image loading |
+| `game/world/` | Tile maps and grid movement |
+| `game/scenes/` | Title, overworld, dialogue, pause menu, battle |
+| `game/battle/rules.py` | Damage, spells, items: tune the numbers here |
+| `game/state.py` | The party, stats, levelling, the bag (what a save file will hold) |
+| `data/*.json` | Party, enemies, Eldera words, items, starting state |
+| `data/maps/*.json` | Maps as rows of characters, plus NPCs, signs and exits |
+| `assets/tiles/`, `assets/sprites/` | Your pixel art |
+| `util/newWindow_Win11.py` | The earlier raw Win32 window experiment (not used by the game) |
+
+## Adding your art
+
+Anything without a PNG is drawn by code as a placeholder (`game/engine/art.py`).
+Save a PNG with the right name and it's picked up automatically:
+
+- **Tiles**, 32x32: `assets/tiles/<name>.png`. Names: `snow`, `ice` (yours already),
+  `drift`, `path`, `water`, `pine`, `rock`, `wall`, `chapel`, `roof`, `door`,
+  `chapel_door`, `pier`.
+- **Characters**, a 64x128 sheet: `assets/sprites/<name>.png` with 4 rows
+  (down, left, right, up) of 2 walking frames, each 32x32. Names: `jason`,
+  `collin`, `sierra`, `daniel`, `alakhine`, `amelia`.
+- **Enemies**: `assets/sprites/pirate.png`, `brute.png`, `aicra.png`, any size
+  (scaled to 64 px tall, facing right).
+
+In Pixil, export at 1x with a transparent background.
+
+## Making a map
+
+Copy `data/maps/snowy_plains.json`. Each character in `rows` is one tile, as
+named in `legend`; every row must be the same length. `warps` connect maps,
+`signs` make a tile say something when you face it and press Z, and
+`encounters` sets the battle rate and enemy groups for `drift` tiles.

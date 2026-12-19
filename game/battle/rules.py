@@ -1,0 +1,92 @@
+"""Combat math, kept apart from the battle screen so it is easy to tune and test.
+
+Every function applies its effect and returns a list of (message, popups),
+where popups are (combatant, text, kind) for floating numbers on screen.
+"""
+import random
+
+from game import data
+
+CRIT_CHANCE = 1 / 16
+FLEE_CHANCE = 0.6
+HP_PER_MISSING_VIGOR = 2  # "To every act of magic, there is a cost."
+
+
+def _vary(x):
+    return max(1, round(x * random.uniform(0.85, 1.15)))
+
+
+def attack(user, target):
+    dmg = _vary(user.atk * 2 - target.defn)
+    msg = f"{user.name} attacks {target.name}!"
+    if random.random() < CRIT_CHANCE:
+        dmg = round(dmg * 1.5)
+        msg = f"{user.name} lands a critical hit on {target.name}!"
+    target.hp = max(0, target.hp - dmg)
+    out = [(msg, [(target, str(dmg), "damage")])]
+    if not target.alive:
+        out.append((f"{target.name} is defeated!", []))
+    return out
+
+
+def pay_cost(user, cost):
+    """Vigor first; whatever is missing is taken from the speaker's body."""
+    if user.vg >= cost:
+        user.vg -= cost
+        return []
+    missing = cost - user.vg
+    user.vg = 0
+    hp_cost = missing * HP_PER_MISSING_VIGOR
+    user.hp = max(0, user.hp - hp_cost)
+    out = [(f"The word draws on {user.name}'s body: {hp_cost} HP.", [(user, str(hp_cost), "damage")])]
+    if not user.alive:
+        out.append((f"{user.name} collapses from the cost.", []))
+    return out
+
+
+def speak(user, spell_id, targets):
+    spell = data.eldera()[spell_id]
+    out = [(f'{user.name} speaks "{spell["name"]}!"', [])]
+    out += pay_cost(user, spell["cost"])
+    if not user.alive:
+        return out
+    for t in targets:
+        if not t.alive and "heal" not in spell:
+            continue
+        if "heal" in spell:
+            healed = t.heal(spell["heal"] + user.mag)
+            out.append((f"{t.name}'s pain eases. (+{healed} HP)", [(t, str(healed), "heal")]))
+        else:
+            dmg = spell["power"] + round(user.mag * 1.5) - t.defn // 2
+            weak = spell.get("element") in t.weak
+            if weak:
+                dmg = round(dmg * 1.5)
+            dmg = _vary(dmg)
+            t.hp = max(0, t.hp - dmg)
+            out.append((f"{t.name} takes {dmg} damage!" + (" It burns!" if weak else ""),
+                        [(t, str(dmg), "damage")]))
+            if not t.alive:
+                out.append((f"{t.name} is defeated!", []))
+    return out
+
+
+def use_item(user, item_id, target, bag):
+    item = data.items()[item_id]
+    bag[item_id] -= 1
+    if bag[item_id] <= 0:
+        del bag[item_id]
+    out = []
+    if "heal" in item:
+        healed = target.heal(item["heal"])
+        out.append((f"{user.name} uses {item['name']}. {target.name} recovers {healed} HP.",
+                    [(target, str(healed), "heal")]))
+    if "vigor" in item:
+        before = target.vg
+        target.vg = min(target.max_vg, target.vg + item["vigor"])
+        out.append((f"{user.name} uses {item['name']}. {target.name} recovers {target.vg - before} Vigor.", []))
+    return out
+
+
+def enemy_turn(enemy, party):
+    targets = [m for m in party if m.alive]
+    return attack(enemy, random.choice(targets)) if targets else []
