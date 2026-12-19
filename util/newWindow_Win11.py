@@ -1,5 +1,6 @@
 import ctypes
 from ctypes import wintypes
+from OpenGL.GL import *
 
 gdi32 = ctypes.windll.gdi32
 user32 = ctypes.windll.user32
@@ -47,7 +48,7 @@ def create_window():
     wc.hInstance = hinst
     wc.lpszClassName = class_name
     wc.hCursor = user32.LoadCursorW(None, 32512)
-    wc.hBrush = gdi32.CreateSolidBrush(0x000000)
+    wc.hBrush = gdi32.CreateSolidBrush(0x000000)  ## TO REMOVE: This is so that we know the window is there.
 
     user32.RegisterClassExW(ctypes.byref(wc))
 
