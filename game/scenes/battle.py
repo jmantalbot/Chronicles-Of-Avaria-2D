@@ -275,8 +275,10 @@ class Battle(Scene):
             surf.fill((c // 2, c // 2 + 10, c + 40), (0, y, W, 1))
         surf.fill((224, 238, 246), (0, 150, W, PANEL_Y - 150))
         for x, w in ((0, 140), (120, 200), (380, 160), (500, 160)):
-            pygame.draw.polygon(surf, (60, 74, 100), [(x, 150), (x + w // 2, 70 + x % 40), (x + w, 150)])
-            pygame.draw.polygon(surf, (240, 246, 255), [(x + w // 2 - 14, 92 + x % 40), (x + w // 2, 70 + x % 40), (x + w // 2 + 14, 92 + x % 40)])
+            peak_x, peak_y = x + w // 2, 70 + x % 40
+            pygame.draw.polygon(surf, (60, 74, 100), [(x, 150), (peak_x, peak_y), (x + w, 150)])
+            snowcap = [(peak_x - 14, peak_y + 22), (peak_x, peak_y), (peak_x + 14, peak_y + 22)]
+            pygame.draw.polygon(surf, (240, 246, 255), snowcap)
 
     def draw_combatant(self, surf, c, img):
         x, y = self.position(c)
@@ -308,7 +310,10 @@ class Battle(Scene):
         # right box: party status
         for i, m in enumerate(self.party):
             y = right.y + 12 + i * 40
-            color = settings.COLOR_HILITE if m is self.actor else (settings.COLOR_TEXT if m.alive else settings.COLOR_BAD)
+            if m is self.actor:
+                color = settings.COLOR_HILITE
+            else:
+                color = settings.COLOR_TEXT if m.alive else settings.COLOR_BAD
             ui.text(surf, m.name, (right.x + 12, y), color)
             ui.text(surf, f"HP {m.hp}/{m.max_hp}", (right.x + 100, y), size=14)
             ui.bar(surf, (right.x + 100, y + 16, 110, 6), m.hp / m.max_hp, settings.COLOR_HP)

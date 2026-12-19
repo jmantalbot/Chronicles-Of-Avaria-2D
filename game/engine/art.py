@@ -85,7 +85,7 @@ def _water():
 def _pine():
     s = tile("snow").copy()
     pygame.draw.rect(s, (92, 62, 40), (14, 24, 4, 7))
-    for i, (w, y) in enumerate(((26, 16), (20, 10), (12, 4))):
+    for w, y in ((26, 16), (20, 10), (12, 4)):
         pygame.draw.polygon(s, (30, 82, 58), [(16 - w // 2, y + 10), (16 + w // 2, y + 10), (16, y - 2)])
         pygame.draw.line(s, (240, 248, 255), (16 - w // 4, y + 4), (16 + w // 4, y + 4), 2)
     return s
