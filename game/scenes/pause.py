@@ -49,10 +49,11 @@ class PauseMenu(Scene):
                     ui.text(surf, f"{m.vg}/{m.max_vg}", (tx + 120, y + 44), align="right")
                     ui.bar(surf, (tx + 128, y + 48, 110, 8), m.vg / m.max_vg, settings.COLOR_VG)
                 ui.text(surf, f"Atk {m.atk}  Def {m.defn}  Mag {m.mag}  Spd {m.spd}", (tx, y + 66), settings.COLOR_DIM)
-                ui.text(surf, f"Next {xp_to_next(m.level) - m.xp}", (tx + 260, y + 2))
-                if m.spells:
-                    words = ", ".join(data.eldera()[s]["name"] for s in m.spells)
-                    ui.text(surf, words, (tx + 260, y + 24))
+                col = tx + 262
+                ui.text(surf, "Next", (col, y + 2), settings.COLOR_DIM)
+                ui.text(surf, f"{xp_to_next(m.level) - m.xp}", (col + 120, y + 2), align="right")
+                for i, spell in enumerate(m.spells[:3]):
+                    ui.text(surf, data.eldera()[spell]["name"], (col, y + 24 + i * 20))
                 y += 100
         else:
             if not state.items:

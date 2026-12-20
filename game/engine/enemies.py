@@ -1,49 +1,519 @@
-"""Battle enemies, about 64 pixels tall, facing right (toward the party).
+"""Battle enemies, about 80-96 pixels tall, facing right (toward the party).
 
 `enemy(name)` returns the sprite; `name` is the "sprite" field in data/enemies.json.
+
+Each enemy is built from shaped parts (a coat, a sleeve, a blade), each with
+its own material ramp. Every part is shaded as a rounded form lit from the
+upper left: a distance-to-edge height map gives the normals, cloth adds folds,
+fur adds tufts, steel gets a hard specular. Values snap to the ramp with a
+checkerboard only where two shades meet, parts get a dark line where a nearer
+part overlaps them, and the whole sprite gets a 1-pixel dark outline.
 """
+import math
+
 import pygame
 
-from game.engine.pixel import fill, outline
+from game.engine.pixel import OUTLINE, outline, rnd
 
-SIZE = 64
+SIZE = 96
+LIGHT = (-0.56, -0.66, 0.5)
+
+# Material ramps, dark to light. Shadows lean blue/purple, highlights warm.
+NAVY = [(18, 18, 40), (30, 36, 66), (46, 58, 94), (70, 86, 122), (104, 120, 150)]
+FUR = [(56, 52, 76), (92, 88, 108), (136, 130, 138), (184, 176, 168), (228, 222, 206)]
+LEATHER = [(36, 20, 30), (66, 38, 38), (102, 62, 46), (142, 94, 62), (180, 134, 88)]
+SKIN = [(70, 36, 50), (124, 68, 64), (174, 108, 86), (210, 148, 112), (236, 188, 148)]
+STEEL = [(34, 38, 60), (70, 78, 104), (116, 126, 150), (172, 182, 198), (238, 242, 248)]
+RED = [(48, 14, 34), (90, 24, 42), (142, 38, 46), (190, 66, 56), (226, 112, 80)]
+ROPE = [(50, 36, 38), (94, 72, 56), (140, 112, 80), (184, 158, 112), (218, 200, 152)]
+BRASS = [(58, 34, 32), (120, 78, 42), (182, 132, 58), (226, 188, 96), (250, 232, 168)]
+WOOL = [(26, 22, 32), (46, 40, 48), (70, 62, 66), (96, 88, 86), (124, 114, 106)]
+STUBBLE = [(34, 22, 30), (58, 36, 40), (86, 54, 50), (114, 76, 62)]
+GINGER = [(62, 26, 30), (112, 50, 36), (164, 86, 44), (206, 130, 64), (236, 178, 104)]
+BEAR = [(30, 20, 30), (56, 36, 40), (86, 56, 48), (120, 84, 62), (154, 118, 84)]
+QUILT = [(46, 38, 48), (82, 70, 70), (120, 104, 90), (158, 144, 118), (192, 182, 150)]
+IRON = [(22, 22, 34), (42, 44, 60), (72, 76, 96), (114, 120, 138), (172, 178, 190)]
+WOOD = [(40, 26, 30), (74, 46, 38), (112, 74, 50), (150, 106, 66), (184, 144, 94)]
+CLOAK = [(14, 6, 18), (34, 8, 26), (64, 14, 34), (104, 22, 40), (148, 40, 50)]
+SHROUD = [(10, 6, 16), (22, 10, 26), (40, 16, 40), (64, 26, 56), (92, 40, 72)]
+BONE = [(60, 48, 58), (108, 94, 92), (158, 146, 130), (204, 196, 172), (238, 234, 214)]
+BLOODSTEEL = [(30, 14, 28), (68, 30, 46), (120, 70, 84), (180, 160, 170), (244, 238, 240)]
+VOID = (6, 2, 10)
 
 
-def _pirate(coat, bandana, wide):
-    s = pygame.Surface((SIZE, SIZE), pygame.SRCALPHA)
-    w = 26 if wide else 20
-    x0 = 32 - w // 2
-    fill(s, (50, 40, 36), x0 + 3, 44, 7, 16)
-    fill(s, (50, 40, 36), x0 + w - 10, 44, 7, 16)
-    fill(s, coat, x0, 22, w, 24)
-    fill(s, tuple(int(c * 0.6) for c in coat), x0 + w - 5, 22, 5, 24)
-    fill(s, (206, 164, 132), 24, 6, 16, 16)
-    fill(s, bandana, 22, 4, 20, 6)
-    fill(s, (20, 16, 20), 27, 12, 4, 3)
-    fill(s, (30, 20, 20), 35, 12, 2, 2)
-    for i in range(14):  # cutlass
-        fill(s, (220, 222, 232), x0 + w + 2 + i // 2, 34 - i, 2, 2)
-    fill(s, (150, 116, 50), x0 + w - 1, 34, 6, 3)
-    return outline(s)
+class Canvas:
+    """A grid of part ids; each part is one material, shaded as a rounded form."""
+
+    def __init__(self, w, h, seed):
+        self.w, self.h = w, h
+        self.map = [-1] * (w * h)
+        self.parts = []
+        self.tmp = pygame.Surface((w, h), pygame.SRCALPHA)
+        self.rng = rnd("enemy", seed)
+        self.offsets = {}  # (x, y) -> shade steps added after shading
+        self.details = {}  # (x, y) -> colour painted over everything
+        self.post = {}  # (x, y) -> colour painted after the outline (smoke, breath)
+
+    def part(self, ramp, round_=5.0, kind="cloth", folds=0.0, fold_len=7.0, fold_dir=(1.0, 0.25),
+             amb=0.12, dif=1.0, bias=0.0, line=True, dither=True):
+        self.parts.append(dict(ramp=ramp, round=round_, kind=kind, folds=folds, fold_len=fold_len,
+                               fold_dir=fold_dir, amb=amb, dif=dif, bias=bias, line=line, dither=dither))
+        return len(self.parts) - 1
+
+    # Rasterising: draw with pygame onto a scratch surface, stamp its pixels.
+    def _stamp(self, pid, draw):
+        self.tmp.fill((0, 0, 0, 0))
+        draw(self.tmp)
+        m = pygame.mask.from_surface(self.tmp)
+        for r in m.get_bounding_rects():
+            for y in range(max(r.top, 0), min(r.bottom, self.h)):
+                row = y * self.w
+                for x in range(max(r.left, 0), min(r.right, self.w)):
+                    if m.get_at((x, y)):
+                        self.map[row + x] = pid
+
+    def poly(self, pid, pts):
+        self._stamp(pid, lambda s: pygame.draw.polygon(s, (255, 255, 255), pts))
+
+    def ellipse(self, pid, rect, width=0):
+        self._stamp(pid, lambda s: pygame.draw.ellipse(s, (255, 255, 255), rect, width))
+
+    def rect(self, pid, rect):
+        self._stamp(pid, lambda s: s.fill((255, 255, 255), rect))
+
+    def stroke(self, pid, pts):
+        """A tapered limb through (x, y, radius) points."""
+        def draw(s):
+            for (x0, y0, r0), (x1, y1, r1) in zip(pts, pts[1:], strict=False):
+                n = max(2, int(math.hypot(x1 - x0, y1 - y0) * 2))
+                for i in range(n + 1):
+                    t = i / n
+                    pygame.draw.circle(s, (255, 255, 255), (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t),
+                                       r0 + (r1 - r0) * t)
+        self._stamp(pid, draw)
+
+    def tufts(self, pid, x0, x1, y, length, spacing=3, lean=0.0):
+        """A row of downward fur tufts along y between x0 and x1."""
+        pts = []
+        x = x0
+        while x < x1:
+            ln = length * (0.6 + 0.6 * self.rng.random())
+            pts.append([(x, y - 2), (x + spacing, y - 2), (x + spacing * 0.5 + lean * ln, y + ln)])
+            x += spacing
+        self._stamp(pid, lambda s: [pygame.draw.polygon(s, (255, 255, 255), p) for p in pts])
+
+    def erase(self, pts):
+        self.poly(-1, pts)
+
+    def shade(self, pts, steps):
+        """Move every pixel inside `pts` by `steps` shades (a cast shadow, a lit edge)."""
+        self.tmp.fill((0, 0, 0, 0))
+        pygame.draw.polygon(self.tmp, (255, 255, 255), pts)
+        m = pygame.mask.from_surface(self.tmp)
+        for r in m.get_bounding_rects():
+            for y in range(r.top, r.bottom):
+                for x in range(r.left, r.right):
+                    if m.get_at((x, y)):
+                        self.offsets[(x, y)] = self.offsets.get((x, y), 0) + steps
+
+    def px(self, x, y, color):
+        self.details[(int(x), int(y))] = color
+
+    def line(self, a, b, color):
+        (x0, y0), (x1, y1) = a, b
+        n = max(abs(x1 - x0), abs(y1 - y0), 1)
+        for i in range(int(n) + 1):
+            t = i / n
+            self.px(round(x0 + (x1 - x0) * t), round(y0 + (y1 - y0) * t), color)
+
+    def at(self, x, y):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            return self.map[y * self.w + x]
+        return -1
+
+    # Shading
+    def _levels(self, pid):
+        p = self.parts[pid]
+        w = self.w
+        pix = [(i % w, i // w) for i, v in enumerate(self.map) if v == pid]
+        if not pix:
+            return {}
+        inside = set(pix)
+        # Chamfer distance to the part's edge.
+        big = 1e9
+        d = {xy: big for xy in pix}
+        order = sorted(pix, key=lambda q: (q[1], q[0]))
+        for x, y in order:
+            v = d[(x, y)]
+            for dx, dy, c in ((-1, 0, 1), (0, -1, 1), (-1, -1, 1.41), (1, -1, 1.41)):
+                q = (x + dx, y + dy)
+                v = min(v, d.get(q, 0) + c) if q in inside else min(v, c)
+            d[(x, y)] = v
+        for x, y in reversed(order):
+            v = d[(x, y)]
+            for dx, dy, c in ((1, 0, 1), (0, 1, 1), (1, 1, 1.41), (-1, 1, 1.41)):
+                q = (x + dx, y + dy)
+                v = min(v, d.get(q, 0) + c) if q in inside else min(v, c)
+            d[(x, y)] = v
+        R = p["round"]
+        fx, fy = p["fold_dir"]
+        rng = rnd("fur", pid, len(pix))
+        H = {}
+        for x, y in pix:
+            t = min(d[(x, y)] - 0.5, R) / R
+            hv = R * math.sqrt(max(0.0, 1 - (1 - t) ** 2))
+            if p["folds"]:
+                wob = math.sin(y * 0.35 + x * 0.1) * 1.3
+                hv += p["folds"] * math.sin((x * fx + y * fy + wob) * 2 * math.pi / p["fold_len"])
+            H[(x, y)] = hv
+        if p["kind"] == "fur":  # tufts: little downward-pointing bumps scattered over the pelt
+            for x, y in pix:
+                if rng.random() < 0.09:
+                    for dy, a in ((0, 1.4), (1, 1.1), (2, 0.6)):
+                        if (x, y + dy) in H:
+                            H[(x, y + dy)] += a
+                    if (x + 1, y) in H:
+                        H[(x + 1, y)] += 0.6
+        lx, ly, lz = LIGHT
+        n = len(p["ramp"])
+        ys = [q[1] for q in pix]
+        top, bot = min(ys), max(ys)
+        out = {}
+        for x, y in pix:
+            gx = (H.get((x + 1, y), 0) - H.get((x - 1, y), 0)) / 2
+            gy = (H.get((x, y + 1), 0) - H.get((x, y - 1), 0)) / 2
+            nx, ny, nz = -gx, -gy, 1.0
+            ln = math.sqrt(nx * nx + ny * ny + nz * nz)
+            dot = (nx * lx + ny * ly + nz * lz) / ln
+            v = p["amb"] + p["dif"] * max(0.0, dot)
+            v += p["bias"] - 0.12 * (y - top) / max(1, bot - top)
+            if p["kind"] == "metal":
+                v = (v - 0.15) * 1.5
+                if dot > 0.93:
+                    v = 2.0
+            t = max(0.0, min(0.999, v)) * (n - 1)
+            lo = int(t)
+            f = t - lo
+            if p["dither"] and 0.38 < f < 0.62:
+                lvl = lo + ((x + y) % 2)
+            else:
+                lvl = lo + (f >= 0.5)
+            out[(x, y)] = lvl
+        return out
+
+    def render(self):
+        s = pygame.Surface((self.w, self.h), pygame.SRCALPHA)
+        levels = {}
+        for pid in range(len(self.parts)):
+            levels.update(self._levels(pid))
+        w = self.w
+        for (x, y), lvl in levels.items():
+            pid = self.map[y * w + x]
+            p = self.parts[pid]
+            ramp = p["ramp"]
+            lvl += self.offsets.get((x, y), 0)
+            if p["line"]:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    q = self.at(x + dx, y + dy)
+                    if q > pid and self.parts[q]["ramp"] is not ramp:
+                        lvl = min(lvl, 0)
+                        break
+            s.set_at((x, y), ramp[max(0, min(len(ramp) - 1, lvl))])
+        for (x, y), c in self.details.items():
+            if 0 <= x < self.w and 0 <= y < self.h:
+                s.set_at((x, y), c)
+        return s
 
 
+def _finish(c, color=OUTLINE):
+    """Outline, then crop to the figure, keeping the bottom row as the feet line."""
+    s = outline(c.render(), color)
+    for (x, y), col in c.post.items():
+        if 0 <= x < c.w and 0 <= y < c.h and s.get_at((x, y))[3] == 0:
+            s.set_at((x, y), col)
+    r = s.get_bounding_rect()
+    top = max(0, r.top - 1)
+    left, right = max(0, r.left - 1), min(s.get_width(), r.right + 1)
+    out = pygame.Surface((right - left, s.get_height() - top), pygame.SRCALPHA)
+    out.blit(s, (-left, -top))
+    return out
+
+
+
+
+# ---------------------------------------------------------------- Pirate Raider
+def _pirate():
+    c = Canvas(SIZE, SIZE, "pirate")
+    # Scarf tails streaming back in the wind.
+    scarf_b = c.part(RED, 2.5, folds=0.6, fold_len=5, fold_dir=(0.3, 1), bias=-0.05)
+    c.stroke(scarf_b, [(36, 31, 3), (27, 35, 3.5), (18, 34, 3), (10, 39, 2.5), (4, 38, 1.5)])
+    c.stroke(scarf_b, [(36, 33, 2.5), (27, 41, 3), (19, 44, 2.5), (13, 49, 1.5)])
+    # Far arm, holding a coil of rope with an iron shackle: he takes captives.
+    arm_f = c.part(NAVY, 4, folds=0.4, bias=-0.2)
+    c.stroke(arm_f, [(33, 34, 5), (27, 44, 4.5), (22, 53, 4)])
+    for i, (x, y) in enumerate(((8, 54), (10, 56), (12, 55))):
+        ring = c.part(ROPE, 1.5, folds=0.8, fold_len=3, fold_dir=(1, 1), bias=0.1 * i)
+        c.ellipse(ring, (x, y, 17, 20), 3)
+    rope_end = c.part(ROPE, 1.4, folds=0.8, fold_len=3, fold_dir=(1, 1))
+    c.stroke(rope_end, [(14, 74, 1.4), (12, 79, 1.4), (13, 82, 1.2)])
+    shackle = c.part(IRON, 1.5, kind="metal")
+    c.ellipse(shackle, (7, 81, 11, 8), 2)
+    c.rect(shackle, (11, 80, 3, 3))
+    glove_f = c.part(LEATHER, 3, kind="leather")
+    c.ellipse(glove_f, (17, 51, 9, 8))
+    # Legs: wool trousers, fur-cuffed boots bound with straps.
+    leg_b = c.part(WOOL, 4.5, folds=0.5, bias=-0.15)
+    c.stroke(leg_b, [(38, 60, 5.5), (32, 72, 4.8), (27, 83, 4.2)])
+    boot_b = c.part(LEATHER, 3.5, kind="leather", bias=-0.1)
+    c.poly(boot_b, [(21, 80), (32, 80), (33, 89), (35, 93), (13, 93), (14, 89), (21, 87)])
+    leg_f = c.part(WOOL, 4.5, folds=0.5)
+    c.stroke(leg_f, [(48, 60, 6), (56, 71, 5.2), (60, 82, 4.6)])
+    boot_f = c.part(LEATHER, 3.5, kind="leather")
+    c.poly(boot_f, [(54, 80), (65, 80), (66, 87), (74, 89), (75, 93), (53, 93)])
+    cuff = c.part(FUR, 2.5, kind="fur")
+    c.ellipse(cuff, (18, 77, 17, 6))
+    c.ellipse(cuff, (52, 77, 16, 6))
+    # Coat skirt, split at the front.
+    skirt = c.part(NAVY, 5, folds=1.2, fold_len=7, fold_dir=(1, 0.1))
+    c.poly(skirt, [(30, 50), (55, 50), (63, 73), (56, 76), (50, 66), (45, 62), (38, 72), (24, 76), (25, 62)])
+    coat = c.part(NAVY, 6, folds=0.5, fold_len=9, fold_dir=(1, -0.3))
+    c.poly(coat, [(30, 29), (53, 29), (57, 40), (55, 54), (30, 54), (28, 41)])
+    belt = c.part(LEATHER, 2, kind="leather")
+    c.poly(belt, [(28, 50), (56, 49), (57, 55), (28, 56)])
+    strap = c.part(LEATHER, 1.5, kind="leather", bias=0.05)
+    c.stroke(strap, [(31, 31, 2), (43, 41, 2), (53, 50, 2)])
+    buckle = c.part(BRASS, 1.5, kind="metal")
+    c.rect(buckle, (44, 49, 6, 7))
+    # Fur mantle over the shoulders.
+    mantle = c.part(FUR, 4, kind="fur")
+    c.ellipse(mantle, (24, 23, 36, 14))
+    c.tufts(mantle, 26, 58, 35, 4, 3, lean=-0.2)
+    # Head: weathered, stubbled, scowling, under a fur hat with ear flaps.
+    face = c.part(SKIN, 4, kind="skin")
+    c.poly(face, [(38, 11), (50, 11), (53, 16), (57, 21), (54, 23), (53, 28), (47, 31), (38, 30), (36, 20)])
+    beard = c.part(STUBBLE, 2.5, kind="fur")
+    c.poly(beard, [(41, 24), (47, 26), (53, 25), (53, 28), (47, 32), (39, 31)])
+    hat = c.part(BEAR, 5, kind="fur", bias=0.05)
+    c.poly(hat, [(32, 13), (32, 7), (36, 3), (44, 1), (51, 3), (55, 8), (55, 13)])
+    band = c.part(FUR, 2.5, kind="fur", bias=0.05)
+    c.poly(band, [(31, 10), (55, 10), (56, 15), (31, 15)])
+    flap = c.part(BEAR, 2.5, kind="fur", bias=-0.1)
+    c.poly(flap, [(33, 14), (40, 14), (41, 23), (37, 26), (33, 21)])
+    # Near arm and the cutlass.
+    blade = c.part(STEEL, 1.6, kind="metal", line=False)
+    c.poly(blade, [(69, 42), (72, 34), (76, 26), (80, 18), (83, 11), (86, 5), (88, 9), (87, 14),
+                   (84, 21), (80, 29), (76, 37), (73, 44)])
+    arm_n = c.part(NAVY, 4.5, folds=0.5)
+    c.stroke(arm_n, [(52, 33, 5.5), (59, 41, 5), (64, 45, 4.5)])
+    cuff_n = c.part(FUR, 2.5, kind="fur")
+    c.ellipse(cuff_n, (60, 40, 7, 10))
+    guard = c.part(BRASS, 1.5, kind="metal")
+    c.poly(guard, [(64, 41), (77, 44), (76, 47), (64, 44)])
+    c.ellipse(guard, (64, 46, 10, 8), 2)
+    glove = c.part(LEATHER, 2.5, kind="leather")
+    c.ellipse(glove, (65, 41, 8, 8))
+
+    # Cast shadows and details.
+    c.shade([(36, 15), (56, 15), (57, 18), (36, 19)], -1)       # under the brim
+    c.shade([(30, 29), (56, 29), (56, 33), (30, 33)], -1)       # under the mantle
+    c.shade([(28, 56), (58, 56), (58, 59), (28, 59)], -1)       # under the belt
+    c.line((45, 16), (51, 18), (34, 18, 26))                    # scowling brow
+    c.px(48, 19, (226, 218, 204))
+    c.px(49, 19, (24, 14, 24))
+    c.px(50, 19, (24, 14, 24))
+    c.line((42, 19), (44, 24), SKIN[1])                         # an old scar
+    c.px(56, 21, (196, 96, 84))                                 # nose red from the cold
+    c.px(55, 22, (176, 80, 74))
+    c.line((50, 27), (53, 27), (100, 40, 48))                   # sneer
+    c.px(39, 25, BRASS[4])                                      # gold earring
+    c.px(39, 26, BRASS[2])
+    c.line((72, 40), (85, 9), STEEL[4])                         # light along the back of the blade
+    c.line((56, 83), (65, 85), LEATHER[0])                      # boot bindings
+    c.line((55, 87), (67, 89), LEATHER[0])
+    c.line((16, 84), (31, 83), LEATHER[0])
+    c.line((15, 88), (32, 88), LEATHER[0])
+    for x, y in ((59, 23), (61, 22), (60, 25), (62, 24), (64, 21), (63, 23), (66, 23)):
+        c.post[(x, y)] = (236, 242, 250)                        # breath in the cold
+    return _finish(c)
+
+
+# ---------------------------------------------------------------- Pirate Brute
+def _brute():
+    c = Canvas(SIZE, SIZE, "brute")
+    # The chain he drags along for captives, with a shackle at the end.
+    chain = c.part(IRON, 1.4, kind="metal")
+    for i in range(6):
+        y = 60 + i * 5
+        if i % 2:
+            c.ellipse(chain, (13, y, 4, 6), 1)
+        else:
+            c.ellipse(chain, (12, y, 6, 5), 1)
+    c.ellipse(chain, (8, 88, 12, 6), 2)
+    arm_f = c.part(QUILT, 6, folds=0.6, fold_len=5, fold_dir=(0.2, 1), bias=-0.2)
+    c.stroke(arm_f, [(28, 34, 8), (21, 47, 7), (18, 56, 6)])
+    fist_f = c.part(SKIN, 3.5, kind="skin", bias=-0.1)
+    c.ellipse(fist_f, (11, 54, 11, 10))
+    bracer_f = c.part(LEATHER, 3, kind="leather", bias=-0.1)
+    c.stroke(bracer_f, [(21, 45, 6.2), (18, 53, 6)])
+    # Legs, boots.
+    leg_b = c.part(WOOL, 6, folds=0.5, bias=-0.15)
+    c.stroke(leg_b, [(36, 64, 8), (31, 77, 7), (28, 85, 6.5)])
+    boot_b = c.part(LEATHER, 4, kind="leather", bias=-0.1)
+    c.poly(boot_b, [(20, 82), (36, 82), (37, 93), (13, 93), (14, 88)])
+    leg_f = c.part(WOOL, 6, folds=0.5)
+    c.stroke(leg_f, [(54, 64, 8.5), (60, 77, 7.5), (62, 85, 7)])
+    boot_f = c.part(LEATHER, 4, kind="leather")
+    c.poly(boot_f, [(54, 82), (70, 82), (71, 87), (79, 89), (80, 93), (52, 93)])
+    cuff = c.part(BEAR, 3, kind="fur")
+    c.ellipse(cuff, (17, 79, 22, 7))
+    c.ellipse(cuff, (52, 79, 21, 7))
+    # Barrel body in a quilted gambeson.
+    body = c.part(QUILT, 11)
+    c.ellipse(body, (24, 32, 48, 40))
+    c.poly(body, [(28, 60), (68, 58), (70, 70), (26, 72)])
+    belt = c.part(LEATHER, 2.5, kind="leather")
+    c.poly(belt, [(24, 58), (70, 55), (71, 63), (25, 66)])
+    buckle = c.part(IRON, 2, kind="metal")
+    c.rect(buckle, (48, 55, 9, 9))
+    # Bearskin mantle, the bear's head worn as a hood.
+    pelt = c.part(BEAR, 6, kind="fur")
+    c.ellipse(pelt, (16, 18, 62, 26))
+    c.tufts(pelt, 18, 76, 40, 6, 3, lean=-0.3)
+    c.poly(pelt, [(22, 26), (34, 30), (26, 52), (18, 56), (14, 46)])  # the pelt falls down his back
+    c.tufts(pelt, 12, 26, 52, 5, 3)
+    # Head.
+    face = c.part(SKIN, 4, kind="skin")
+    c.poly(face, [(45, 13), (60, 13), (63, 18), (66, 22), (63, 24), (62, 28), (47, 31), (44, 21)])
+    beard = c.part(GINGER, 3.5, kind="fur", folds=0.7, fold_len=3, fold_dir=(1, 0.1))
+    c.poly(beard, [(46, 23), (52, 26), (62, 25), (64, 29), (62, 37), (58, 45), (53, 41), (48, 35), (45, 29)])
+    braid = c.part(GINGER, 2, folds=0.8, fold_len=3, fold_dir=(0.3, 1))
+    c.stroke(braid, [(57, 41, 2.5), (56, 49, 2), (57, 54, 1.6)])
+    bead = c.part(IRON, 1.2, kind="metal")
+    c.ellipse(bead, (54, 53, 6, 4))
+    ears = c.part(BEAR, 2.5, kind="fur", bias=0.1)
+    c.ellipse(ears, (38, 1, 8, 8))
+    c.ellipse(ears, (49, 0, 8, 8))
+    bearhead = c.part(BEAR, 5, kind="fur", bias=0.08)
+    c.poly(bearhead, [(41, 18), (38, 10), (42, 5), (50, 3), (58, 4), (64, 7), (66, 12), (64, 17), (44, 19)])
+    snout = c.part(BEAR, 2.5, kind="fur", bias=0.15)
+    c.poly(snout, [(61, 8), (69, 9), (73, 12), (73, 15), (69, 17), (62, 16)])
+    fangs = c.part(BONE, 1, kind="skin", line=False, bias=0.2)
+    c.poly(fangs, [(63, 16), (65, 16), (64, 19)])
+    c.poly(fangs, [(68, 16), (70, 16), (69, 19)])
+    # The great axe: haft held in the near fist, bearded blade facing the party.
+    haft = c.part(WOOD, 2, kind="leather")
+    c.stroke(haft, [(66, 86, 2.2), (75, 50, 2.2), (82, 14, 2)])
+    axe = c.part(IRON, 3, kind="metal", line=False)
+    c.poly(axe, [(80, 11), (86, 6), (93, 3), (94, 14), (94, 28), (92, 36), (86, 30), (84, 22), (80, 20)])
+    c.poly(axe, [(81, 13), (74, 14), (72, 18), (81, 18)])  # back spike
+    edge = c.part(STEEL, 1.2, kind="metal", line=False, bias=0.3)
+    c.poly(edge, [(93, 3), (95, 3), (95, 30), (92, 37), (92, 34), (93, 28)])
+    arm_n = c.part(QUILT, 6.5, folds=0.6, fold_len=5, fold_dir=(0.2, 1))
+    c.stroke(arm_n, [(64, 32, 9), (71, 42, 8), (73, 50, 7)])
+    shoulder = c.part(BEAR, 5, kind="fur", bias=0.05)
+    c.ellipse(shoulder, (60, 27, 18, 12))
+    c.tufts(shoulder, 61, 77, 37, 4, 3, lean=0.2)
+    bracer = c.part(LEATHER, 3, kind="leather")
+    c.stroke(bracer, [(71, 42, 6.8), (73, 50, 6.6)])
+    fist = c.part(SKIN, 3.5, kind="skin")
+    c.ellipse(fist, (69, 50, 12, 11))
+
+    c.shade([(45, 17), (66, 17), (64, 21), (45, 22)], -1)       # the bear's brow
+    c.shade([(24, 42), (76, 42), (74, 47), (26, 47)], -1)       # under the pelt
+    c.shade([(25, 66), (71, 63), (70, 69), (26, 71)], -1)       # under the belt
+    for y in range(48, 58, 4):                                  # quilting seams
+        c.line((30, y), (66, y - 1), QUILT[1])
+    for x in range(34, 66, 8):
+        c.line((x, 46), (x + 1, 56), QUILT[1])
+    # Eyes deep under the bear's brow, glinting.
+    c.line((53, 20), (60, 21), (30, 16, 26))
+    c.px(57, 22, (236, 226, 196))
+    c.px(58, 22, (20, 12, 20))
+    c.px(59, 22, (20, 12, 20))
+    c.line((52, 23), (49, 29), SKIN[1])                         # an old scar
+    c.px(65, 22, (190, 92, 80))                                 # nose red from the cold
+    c.px(61, 9, (240, 210, 120))                                # the bear's glass eye
+    c.px(60, 9, (20, 12, 20))
+    c.px(72, 12, (16, 10, 16))                                  # its nose
+    c.px(73, 13, (16, 10, 16))
+    for y in (52, 54, 56):                                      # fingers on the haft
+        c.line((71, y), (79, y - 1), SKIN[1])
+    c.line((94, 5), (94, 27), STEEL[4])
+    for x, y in ((50, 57), (55, 57), (50, 62), (55, 62)):
+        c.px(x, y, IRON[4])
+    for x, y in ((70, 20), (72, 21), (71, 19), (74, 20), (73, 22), (76, 21)):
+        c.post[(x, y)] = (236, 242, 250)                        # breath like a bull's
+    return _finish(c)
+
+
+# ---------------------------------------------------------------- Crusada Aicra
 def _aicra():
-    s = pygame.Surface((SIZE, SIZE), pygame.SRCALPHA)
-    pygame.draw.polygon(s, (30, 12, 40), [(30, 4), (50, 60), (10, 60)])
-    pygame.draw.polygon(s, (58, 26, 72), [(30, 4), (40, 30), (20, 30)])
-    pygame.draw.ellipse(s, (0, 0, 0), (22, 12, 16, 14))
-    fill(s, (240, 50, 50), 26, 18, 3, 2)
-    fill(s, (240, 50, 50), 32, 18, 3, 2)
-    pygame.draw.line(s, (120, 96, 76), (52, 6), (48, 62), 3)
-    pygame.draw.arc(s, (220, 222, 232), (26, 2, 30, 20), 0.4, 3.0, 3)
-    return outline(s)
+    c = Canvas(SIZE, SIZE, "aicra")
+    snath = c.part(WOOD, 1.8, kind="leather", bias=-0.3)
+    c.stroke(snath, [(72, 90, 2), (18, 8, 2)])  # behind the cloak, emerging at the top
+    # Ragged cloak: no body inside, only the shape it keeps.
+    cloak = c.part(CLOAK, 9, folds=1.5, fold_len=8, fold_dir=(1, -0.2), amb=0.05)
+    hem = [(66, 74), (63, 82), (60, 76), (56, 86), (52, 78), (47, 88), (43, 79), (38, 86),
+           (34, 77), (28, 84), (25, 75), (18, 80), (16, 71), (8, 74), (10, 64), (3, 66)]
+    c.poly(cloak, [(32, 28), (56, 28), (62, 42), (66, 56), (68, 66)] + hem + [(12, 52), (22, 38)])
+    lining = c.part(SHROUD, 4, folds=1.0, fold_len=5, amb=0.0)
+    c.poly(lining, [(50, 40), (58, 42), (61, 58), (63, 72), (60, 76), (56, 84), (52, 77), (47, 85), (46, 60)])
+    # Capelet over the shoulders with torn points.
+    cape = c.part(CLOAK, 5, folds=1.0, fold_len=5, fold_dir=(1, -0.1), bias=0.08, amb=0.05)
+    c.poly(cape, [(28, 26), (58, 26), (66, 38), (64, 46), (59, 42), (56, 49), (51, 43), (46, 51),
+                  (41, 43), (35, 50), (31, 42), (24, 48), (22, 38)])
+    # Far sleeve reaching across to grip the snath.
+    sleeve_f = c.part(CLOAK, 4, folds=0.8, fold_len=4, fold_dir=(1, 0.4), bias=-0.2, amb=0.03)
+    c.poly(sleeve_f, [(26, 36), (34, 38), (46, 52), (52, 60), (46, 66), (38, 58), (28, 48)])
+    # Hood, peaked, leaning toward the party.
+    hood = c.part(CLOAK, 6, folds=0.6, fold_len=5, fold_dir=(1, 0.5), bias=0.1, amb=0.05)
+    c.poly(hood, [(28, 30), (28, 20), (33, 13), (40, 9), (46, 7), (48, 9), (56, 12), (62, 19),
+                  (64, 28), (58, 35), (34, 35)])
+    face = c.part(SHROUD, 3, line=False, bias=-0.5, amb=0.0, dither=False)
+    c.poly(face, [(46, 16), (54, 14), (61, 20), (62, 29), (57, 33), (49, 32), (45, 25)])
+    # Near sleeve, bell-mouthed, nothing inside it.
+    sleeve_n = c.part(CLOAK, 5, folds=0.8, fold_len=4, fold_dir=(0.3, 1), amb=0.05)
+    c.poly(sleeve_n, [(52, 32), (60, 33), (64, 44), (66, 56), (54, 58), (52, 46)])
+    hollow = c.part(SHROUD, 1.5, line=False, bias=-0.6, amb=0.0, dither=False)
+    c.ellipse(hollow, (54, 53, 11, 6))
+    c.ellipse(hollow, (43, 60, 9, 6))
+    snath_f = c.part(WOOD, 1.8, kind="leather", bias=-0.15)
+    c.stroke(snath_f, [(72, 90, 2), (46, 50, 2)])  # the snath in front, below the sleeves
+    ring = c.part(BONE, 1.2, kind="metal", line=False)
+    for t in (0.12, 0.17, 0.85, 0.9):
+        x, y = 72 + (18 - 72) * t, 90 + (8 - 90) * t
+        c.stroke(ring, [(x - 1, y - 1, 2.3), (x, y, 2.3)])
+    clasp = c.part(BONE, 1.5, kind="metal")
+    c.ellipse(clasp, (44, 33, 7, 6))
+    # The blade, a long crescent over the hood, its point toward the party.
+    blade = c.part(BLOODSTEEL, 2.5, kind="metal", line=False)
+    c.poly(blade, [(16, 7), (24, 3), (34, 1), (46, 0), (58, 1), (68, 4), (77, 9), (84, 15), (89, 23),
+                   (82, 18), (74, 13), (64, 9), (54, 7), (42, 7), (32, 8), (24, 11), (18, 12)])
+    tang = c.part(IRON, 1.5, kind="metal")
+    c.poly(tang, [(14, 5), (21, 5), (22, 12), (15, 13)])
+
+    for x, y in ((50, 21), (51, 21), (56, 21), (57, 21)):
+        c.px(x, y, (255, 238, 190))
+    for x, y in ((49, 20), (52, 22), (55, 20), (58, 22), (49, 21), (58, 21)):
+        c.px(x, y, (236, 56, 44))
+    for x, y in ((48, 20), (53, 23), (54, 20), (59, 23), (51, 24), (56, 24)):
+        c.px(x, y, (120, 16, 32))
+    c.line((24, 3), (68, 4), BLOODSTEEL[4])                    # bright back of the blade
+    for x, y in ((88, 25), (88, 27), (88, 29), (88, 31)):
+        c.post[(x, y)] = (200, 20, 34)                         # blood running off the point
+    c.post[(88, 33)] = (150, 12, 30)
+    for x, y in ((53, 50), (56, 60), (52, 68), (58, 70), (54, 78), (50, 62)):
+        c.px(x, y, (186, 30, 40))                              # embers in the hollow
+    rng = rnd("aicra smoke")
+    for y in range(76, 95):  # smoke where feet should be
+        for x in range(2, 70):
+            if (x + y) % 2 == 0 and c.at(x, y) == -1 and rng.random() < 0.55 * (1 - (y - 76) / 19):
+                if any(c.at(x, yy) not in (-1,) for yy in range(y - 7, y)):
+                    c.post[(x, y)] = (58, 14, 36) if rng.random() < 0.6 else (96, 22, 42)
+    return _finish(c, (12, 4, 14))
 
 
-MAKERS = {
-    "pirate": lambda: _pirate((70, 60, 96), (180, 40, 40), False),
-    "brute": lambda: _pirate((116, 64, 44), (40, 40, 44), True),
-    "aicra": _aicra,
-}
+MAKERS = {"pirate": _pirate, "brute": _brute, "aicra": _aicra}
 
 
 def enemy(name):

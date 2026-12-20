@@ -3,6 +3,7 @@
     .venv\\Scripts\\python tools/screenshots.py OUT_DIR
     .venv\\Scripts\\python tools/screenshots.py OUT_DIR --tiles my_tiles.py --sprites my_sprites.py
 
+--looks swaps in character looks from a JSON file.
 --tiles/--sprites/--enemies/--backdrops load a replacement for that module of
 game/engine/ from a file with the same functions, to compare art side by side.
 Screens are saved at 2x so single pixels are easy to see.
@@ -32,14 +33,15 @@ def _swap(module, path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
-    for m in ("tiles", "sprites", "enemies", "backdrops"):
+    for m in ("tiles", "sprites", "battlers", "enemies", "backdrops"):
         ap.add_argument(f"--{m}")
+    ap.add_argument("--looks", help="JSON file of {sprite id: look} to use instead of the data files' looks")
     args = ap.parse_args()
 
     import pygame
     pygame.display.init()
     pygame.display.set_mode((1, 1))
-    for m in ("tiles", "sprites", "enemies", "backdrops"):
+    for m in ("tiles", "sprites", "battlers", "enemies", "backdrops"):
         if getattr(args, m):
             _swap(m, getattr(args, m))
 
@@ -51,6 +53,13 @@ def main():
     from game.scenes.pause import PauseMenu
     from game.scenes.title import Title
     from game.state import GameState
+
+    if args.looks:
+        import json
+        overrides = json.loads(Path(args.looks).read_text(encoding="utf-8"))
+        for d in list(data.party().values()) + data.map_data("sealenski")["npcs"]:
+            if d["look"].get("sprite") in overrides:
+                d["look"] = {**overrides[d["look"]["sprite"]], "sprite": d["look"]["sprite"]}
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

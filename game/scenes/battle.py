@@ -17,16 +17,34 @@ from game.engine.app import Scene
 from game.state import gain_xp, make_enemy
 
 W, H = settings.VIEW_W, settings.VIEW_H
-PANEL_Y = 252
+TEXT_Y = 272         # top of the text box along the bottom of the screen
 MESSAGE_TIME = 1.2
 DIE_TIME = 0.6
 
-ENEMY_SLOTS = {  # feet positions
-    1: [(170, 196)],
-    2: [(130, 170), (220, 214)],
-    3: [(110, 160), (220, 190), (120, 232)],
+# Staged like a handheld RPG: the enemies face us on a platform in the middle
+# distance, the party stands on a platform in the foreground, seen from behind,
+# cut off by the text box. Positions are feet.
+ENEMY_PAD = (176, 212, 300, 44)   # centre x, centre y, width, height
+PARTY_PAD = (478, 280, 390, 60)
+ENEMY_SLOTS = {
+    1: [(176, 212)],
+    2: [(116, 204), (240, 218)],
+    3: [(86, 200), (266, 202), (176, 222)],
 }
-PARTY_SLOTS = [(500, 176), (540, 222), (470, 236)]
+PARTY_SLOTS = {
+    1: [(478, 288)],
+    2: [(396, 288), (508, 284)],
+    3: [(380, 290), (480, 282), (582, 290)],
+}
+
+
+def _pad(w, h):
+    """A snowy platform: a lit oval with a shaded rim, like a battle stage."""
+    s = pygame.Surface((w, h), pygame.SRCALPHA)
+    pygame.draw.ellipse(s, (120, 132, 170, 150), (0, 0, w, h))
+    pygame.draw.ellipse(s, (196, 206, 230, 200), (4, 2, w - 8, h - 8))
+    pygame.draw.ellipse(s, (226, 234, 248, 220), (w // 6, 4, w * 2 // 3, h - 16))
+    return s
 
 
 class BattleIntro(Scene):
@@ -70,7 +88,7 @@ class Battle(Scene):
         self.t = 0.0
         self.backdrop = data.map_data(app.state.map_id).get("battle_bg", "snowfield")
         self.shadow = pixel.shadow(56, 12, alpha=110)
-        self.shadow_small = pixel.shadow(28, 8, alpha=110)
+        self.pads = [(_pad(w, h), (x - w // 2, y - h // 2)) for x, y, w, h in (ENEMY_PAD, PARTY_PAD)]
         self.queue = []
         self.actor = None
         self.mode = "messages"
@@ -198,7 +216,7 @@ class Battle(Scene):
             self.choose_target("enemy", ("fight", None))
         elif choice == 1:
             spells = [data.eldera()[s] for s in self.actor.spells]
-            labels = [f"{s['name']} ({s['meaning']})  {s['cost']} VG" for s in spells]
+            labels = [f"{s['name']}  {s['cost']}" for s in spells]
             self.sub = ("eldera", self.actor.spells, ui.Menu(labels))
             self.mode = "submenu"
         elif choice == 2:
@@ -263,35 +281,47 @@ class Battle(Scene):
         """Where a combatant's feet are."""
         if c.is_enemy:
             return ENEMY_SLOTS[len(self.enemies)][self.enemies.index(c)]
-        return PARTY_SLOTS[self.party.index(c)]
+        x, y = PARTY_SLOTS[len(self.party)][self.party.index(c)]
+        if c is self.actor and self.mode != "messages":
+            y -= 10  # steps up to act
+        return x, y
+
+    def image(self, c):
+        if c.is_enemy:
+            return art.enemy(c.sprite)
+        return art.battler(c.look, int(self.t * 2 + self.party.index(c)) % 2)
 
     def draw(self, surf):
-        surf.blit(art.backdrop(self.backdrop, W, PANEL_Y), (0, 0))
-        for e in self.enemies:
+        surf.blit(art.backdrop(self.backdrop, W, H), (0, 0))
+        for pad, pos in self.pads:
+            surf.blit(pad, pos)
+        for e in sorted(self.enemies, key=lambda e: self.position(e)[1]):
             self.draw_enemy(surf, e)
-        for m in self.party:
+        for m in sorted(self.party, key=lambda m: m is self.actor):
             self.draw_member(surf, m)
 
         if self.mode == "target":
             target = self.targets[self.target_index]
             x, y = self.position(target)
-            h = art.enemy(target.sprite).get_height() if target.is_enemy else 48
-            ui.cursor(surf, x - 30 if target.is_enemy else x - 30, y - h // 2 - 6)
+            img = self.image(target)
+            ui.cursor(surf, x - img.get_width() // 2 - 14, max(y - img.get_height() // 2, 40))
 
         for who, txt, kind, left in self.popups:
             x, y = self.position(who)
+            top = max(y - self.image(who).get_height(), 30)
             age = 1 - left
             hop = int(abs(math.sin(min(age, 0.5) * 2 * math.pi)) * 10 * max(0, 1 - age * 2))
             color = (120, 250, 140) if kind == "heal" else (255, 255, 255)
-            ui.text(surf, txt, (x, y - 64 - hop), color, scale=2, align="center", outline=(24, 18, 34))
+            ui.text(surf, txt, (x, top - 4 - hop), color, scale=2, align="center", outline=(24, 18, 34))
 
-        self.draw_panel(surf)
+        self.draw_plates(surf)
+        self.draw_text_box(surf)
 
     def draw_enemy(self, surf, e):
         img = art.enemy(e.sprite)
         x, y = self.position(e)
         if e is self.actor and self.mode == "messages":
-            x += 10  # lunges toward the party
+            x, y = x + 12, y + 6  # lunges toward the party
         if e in self.gone:
             return
         if e in self.dying:  # fades out in red, as defeated monsters do
@@ -306,67 +336,52 @@ class Battle(Scene):
 
     def draw_member(self, surf, m):
         x, y = self.position(m)
-        if m is self.actor and self.mode != "messages":
-            x -= 14  # steps forward to act
-        if m.alive:
-            frame = 1 if m is self.actor and int(self.t * 4) % 2 else 0
-            img = art.person(m.look, "left", frame)
-        else:
-            img = pygame.transform.rotate(art.person(m.look, "left", 0), -90)
+        img = self.image(m)
+        if not m.alive:  # slumps down, greyed
             img = img.copy()
-            img.fill((170, 160, 200, 255), special_flags=pygame.BLEND_RGBA_MULT)
-        surf.blit(self.shadow_small, (x - self.shadow_small.get_width() // 2, y - 5))
+            img.fill((150, 140, 180, 255), special_flags=pygame.BLEND_RGBA_MULT)
+            y += 28
         rect = img.get_rect(midbottom=(x, y))
         if m in self.flash and int(self.flash[m] * 30) % 2:
-            rect.x += 2
+            rect.x += 3
         surf.blit(img, rect)
+        if m in self.flash:
+            surf.blit(pixel.silhouette(img, (255, 255, 255, 160)), rect)
 
-    def draw_panel(self, surf):
-        # Top: the current message, one window across the screen.
-        if self.mode == "messages" and self.messages:
-            lines = ui.wrap(self.messages[0][0], W - 52)
-            r = ui.box(surf, (10, 8, W - 20, 22 + 20 * len(lines)))
-            for i, line in enumerate(lines):
-                ui.text(surf, line, (r.x + 18, r.y + 11 + i * 20))
-
-        left = ui.box(surf, (8, PANEL_Y, 212, H - PANEL_Y - 8))
-        right = ui.box(surf, (224, PANEL_Y, W - 232, H - PANEL_Y - 8))
-
-        # Left: the enemies' names, as in the old Final Fantasy games.
-        names = []
-        for e in self.enemies:
-            if e.alive:
-                names.append(e.name)
-        for i, n in enumerate(names[:4]):
-            ui.text(surf, n, (left.x + 16, left.y + 14 + i * 22))
-
-        # Right: party status.
+    def draw_plates(self, surf):
+        """Name plates with HP bars: the enemies' top left, the party's top right."""
+        foes = [e for e in self.enemies if e not in self.gone]
+        if foes:
+            r = ui.box(surf, (8, 8, 214, 14 + 26 * len(foes)))
+            for i, e in enumerate(foes):
+                y = r.y + 8 + i * 26
+                ui.text(surf, e.name, (r.x + 12, y))
+                ui.bar(surf, (r.x + 12, y + 19, 188, 4), e.hp / e.max_hp, settings.COLOR_HP)
         for i, m in enumerate(self.party):
-            y = right.y + 14 + i * 34
-            if m is self.actor and not m.is_enemy:
+            r = ui.box(surf, (W - 222, 8 + i * 50, 214, 46))
+            color = settings.COLOR_TEXT if m.alive else settings.COLOR_BAD
+            if m is self.actor:
                 color = settings.COLOR_HILITE
-            else:
-                color = settings.COLOR_TEXT if m.alive else settings.COLOR_BAD
-            ui.text(surf, m.name, (right.x + 16, y), color)
-            ui.text(surf, f"{m.hp}", (right.x + 168, y), align="right")
-            ui.text(surf, f"/{m.max_hp}", (right.x + 170, y), settings.COLOR_DIM)
-            ui.bar(surf, (right.x + 108, y + 20, 110, 6), m.hp / m.max_hp, settings.COLOR_HP)
+            ui.text(surf, m.name, (r.x + 12, r.y + 6), color)
+            ui.text(surf, f"{m.hp}/{m.max_hp}", (r.right - 12, r.y + 6), align="right")
+            ui.bar(surf, (r.x + 12, r.y + 27, 190, 5), m.hp / m.max_hp, settings.COLOR_HP)
             if m.max_vg:
-                ui.text(surf, "VG", (right.x + 238, y), settings.COLOR_DIM)
-                ui.text(surf, f"{m.vg}", (right.x + 310, y), align="right")
-                ui.bar(surf, (right.x + 238, y + 20, 80, 6), m.vg / m.max_vg, settings.COLOR_VG)
+                ui.bar(surf, (r.x + 12, r.y + 35, 190, 3), m.vg / m.max_vg, settings.COLOR_VG)
 
-        # Commands pop up over the enemy list.
-        if self.mode in ("command", "submenu", "target"):
-            cmd = ui.box(surf, (16, PANEL_Y - 34, 148, 120))
-            ui.text(surf, self.actor.name, (cmd.x + 14, cmd.y + 10), settings.COLOR_HILITE)
-            self.menu.draw(surf, cmd.x + 10, cmd.y + 32)
-        if self.mode == "submenu":
-            kind, ids, menu = self.sub
-            width = max([ui.text_width(o) for o in menu.options] + [120]) + 48
-            sub = ui.box(surf, (172, PANEL_Y - 34, width, 24 + 20 * max(1, len(menu.options))))
-            menu.draw(surf, sub.x + 10, sub.y + 12)
-        if self.mode == "target":
-            name = self.targets[self.target_index].name
-            tb = ui.box(surf, (172, PANEL_Y - 34, ui.text_width(name) + 36, 36))
-            ui.text(surf, name, (tb.x + 18, tb.y + 10))
+    def draw_text_box(self, surf):
+        """Messages and prompts along the bottom; menus pop up at its right."""
+        r = ui.box(surf, (8, TEXT_Y, W - 16, H - TEXT_Y - 8))
+        if self.mode == "messages":
+            line = self.messages[0][0] if self.messages else ""
+        elif self.mode == "target":
+            line = f"Target: {self.targets[self.target_index].name}"
+        else:
+            line = f"What will {self.actor.name} do?"
+        for i, part in enumerate(ui.wrap(line, r.w - 40 if self.mode == "messages" else r.w - 220)[:3]):
+            ui.text(surf, part, (r.x + 18, r.y + 12 + i * 20))
+        menu = self.menu if self.mode == "command" else self.sub[2] if self.mode == "submenu" else None
+        if menu:
+            width = max(150, max(ui.text_width(o) for o in menu.options) + 44)
+            height = 22 + ui.LINE_H * len(menu.options)
+            m = ui.box(surf, (W - 16 - width, H - 8 - height, width, height))
+            menu.draw(surf, m.x + 12, m.y + 10)

@@ -4,12 +4,14 @@
   assets/sprites/<name>.png   a character sheet: 4 rows (down, left, right, up)
                               of 3 frames (stand, step, step), each 32x48
   assets/enemies/<name>.png   a battle enemy facing right, any size
-  assets/backdrops/<name>.png a battle backdrop, 640x252
+  assets/battlers/<name>.png  a party member's battle sprite seen from behind,
+                              frames side by side, any size
+  assets/backdrops/<name>.png a battle backdrop, any size (scaled to fit)
 """
 import pygame
 
 from game import settings
-from game.engine import backdrops, enemies, sprites, tiles
+from game.engine import backdrops, battlers, enemies, sprites, tiles
 
 DIRS = ("down", "left", "right", "up")
 _cache = {}
@@ -32,6 +34,19 @@ def person(look, facing="down", frame=0):
             img = sheet.subsurface((frame * sprites.W, DIRS.index(facing) * sprites.H, sprites.W, sprites.H)).copy()
         else:
             img = sprites.person(look, facing, frame)
+        _cache[key] = img
+    return _cache[key]
+
+
+def battler(look, frame=0):
+    key = ("battler", _key(look), frame)
+    if key not in _cache:
+        sheet = _load("battlers", f"{look.get('sprite', '')}.png")
+        if sheet is not None:
+            w = sheet.get_width() // battlers.FRAMES
+            img = sheet.subsurface((frame * w, 0, w, sheet.get_height())).copy()
+        else:
+            img = battlers.back(look, frame)
         _cache[key] = img
     return _cache[key]
 
