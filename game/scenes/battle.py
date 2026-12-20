@@ -41,9 +41,9 @@ PARTY_SLOTS = {
 def _pad(w, h):
     """A snowy platform: a lit oval with a shaded rim, like a battle stage."""
     s = pygame.Surface((w, h), pygame.SRCALPHA)
-    pygame.draw.ellipse(s, (120, 132, 170, 150), (0, 0, w, h))
-    pygame.draw.ellipse(s, (196, 206, 230, 200), (4, 2, w - 8, h - 8))
-    pygame.draw.ellipse(s, (226, 234, 248, 220), (w // 6, 4, w * 2 // 3, h - 16))
+    pygame.draw.ellipse(s, (44, 46, 64, 150), (0, 0, w, h))
+    pygame.draw.ellipse(s, (96, 102, 124, 190), (4, 2, w - 8, h - 8))
+    pygame.draw.ellipse(s, (122, 128, 150, 200), (w // 6, 4, w * 2 // 3, h - 16))
     return s
 
 
@@ -311,7 +311,7 @@ class Battle(Scene):
             top = max(y - self.image(who).get_height(), 30)
             age = 1 - left
             hop = int(abs(math.sin(min(age, 0.5) * 2 * math.pi)) * 10 * max(0, 1 - age * 2))
-            color = (120, 250, 140) if kind == "heal" else (255, 255, 255)
+            color = (150, 210, 130) if kind == "heal" else (255, 255, 255)
             ui.text(surf, txt, (x, top - 4 - hop), color, scale=2, align="center", outline=(24, 18, 34))
 
         self.draw_plates(surf)
