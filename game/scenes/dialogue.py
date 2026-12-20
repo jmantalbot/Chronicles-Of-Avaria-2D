@@ -20,7 +20,7 @@ class Dialogue(Scene):
         self.wrapped = [ui.wrap(line, self.rect[2] - 28) for line in self.lines]
 
     def _full_len(self):
-        return sum(len(l) for l in self.wrapped[self.index])
+        return sum(len(line) for line in self.wrapped[self.index])
 
     def update(self, dt):
         self.shown += CHARS_PER_SEC * dt
