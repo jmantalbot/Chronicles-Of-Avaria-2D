@@ -35,6 +35,7 @@ PARTY_SLOTS = {
     1: [(478, 288)],
     2: [(396, 288), (508, 284)],
     3: [(380, 290), (480, 282), (582, 290)],
+    4: [(372, 270), (486, 264), (430, 302), (560, 298)],  # two rows: back pair, front pair
 }
 
 
@@ -74,7 +75,7 @@ class Battle(Scene):
     def __init__(self, app, enemy_ids, on_defeat=None):
         super().__init__(app)
         self.state = app.state
-        self.party = self.state.party
+        self.party = self.state.party[:rules.BATTLE_PARTY_SIZE]
         self.enemies = [make_enemy(e) for e in enemy_ids]
         self._name_duplicates()
         self.on_defeat = on_defeat
@@ -131,6 +132,9 @@ class Battle(Scene):
     def next_turn(self):
         if not any(e.alive for e in self.enemies):
             return self.victory()
+        joined = self.fill_fallen_places()
+        if joined:
+            return self.say(joined)
         if not any(m.alive for m in self.party):
             return self.defeat()
         while True:
@@ -138,7 +142,7 @@ class Battle(Scene):
                 everyone = [c for c in self.party + self.enemies if c.alive]
                 self.queue = sorted(everyone, key=lambda c: c.spd + random.random(), reverse=True)
             self.actor = self.queue.pop(0)
-            if self.actor.alive:
+            if self.actor.alive and (self.actor.is_enemy or self.actor in self.party):
                 break
         if self.actor.is_enemy:
             self.after_messages = self.next_turn
@@ -146,10 +150,27 @@ class Battle(Scene):
         else:
             self.open_commands()
 
+    def reserve(self):
+        return [m for m in self.state.party if m not in self.party and m.alive]
+
+    def swap_in(self, out, into):
+        self.state.swap(out, into)
+        self.party = self.state.party[:rules.BATTLE_PARTY_SIZE]
+
+    def fill_fallen_places(self):
+        """A fallen fighter's place goes to the first member still standing in reserve."""
+        joined = []
+        for m in list(self.party):
+            reserve = self.reserve()
+            if not m.alive and reserve:
+                self.swap_in(m, reserve[0])
+                joined.append((f"{reserve[0].name} joins the fight!", []))
+        return joined
+
     def open_commands(self):
         has_items = bool(self.state.items)
-        self.menu = ui.Menu(["Fight", "Eldera", "Item", "Flee"],
-                            [True, bool(self.actor.spells), has_items, True])
+        self.menu = ui.Menu(["Fight", "Eldera", "Item", "Swap", "Flee"],
+                            [True, bool(self.actor.spells), has_items, bool(self.reserve()), True])
         self.mode = "command"
 
     def act(self, results):
@@ -225,6 +246,10 @@ class Battle(Scene):
             self.sub = ("item", ids, ui.Menu(labels))
             self.mode = "submenu"
         elif choice == 3:
+            reserve = self.reserve()
+            self.sub = ("swap", reserve, ui.Menu([f"{m.name}  {m.hp}/{m.max_hp}" for m in reserve]))
+            self.mode = "submenu"
+        elif choice == 4:
             if random.random() < rules.FLEE_CHANCE:
                 self.after_messages = self.end
                 self.say([("You got away safely!", [])])
@@ -240,7 +265,11 @@ class Battle(Scene):
             self.mode = "command"
             return
         chosen = ids[choice]
-        if kind == "eldera":
+        if kind == "swap":
+            out = self.actor
+            self.swap_in(out, chosen)
+            self.act([(f"{out.name} falls back, and {chosen.name} steps in!", [])])
+        elif kind == "eldera":
             target = data.eldera()[chosen]["target"]
             if target == "all_enemies":
                 self.act(rules.speak(self.actor, chosen, [e for e in self.enemies if e.alive]))
@@ -297,7 +326,7 @@ class Battle(Scene):
             surf.blit(pad, pos)
         for e in sorted(self.enemies, key=lambda e: self.position(e)[1]):
             self.draw_enemy(surf, e)
-        for m in sorted(self.party, key=lambda m: m is self.actor):
+        for m in sorted(self.party, key=lambda m: self.position(m)[1]):
             self.draw_member(surf, m)
 
         if self.mode == "target":
@@ -357,16 +386,23 @@ class Battle(Scene):
                 y = r.y + 8 + i * 26
                 ui.text(surf, e.name, (r.x + 12, y))
                 ui.bar(surf, (r.x + 12, y + 19, 188, 4), e.hp / e.max_hp, settings.COLOR_HP)
+        # Up to three get a plate each; four share one panel so the field stays clear.
+        compact = len(self.party) > 3
+        if compact:
+            panel = ui.box(surf, (W - 222, 8, 214, 10 + 26 * len(self.party)))
         for i, m in enumerate(self.party):
-            r = ui.box(surf, (W - 222, 8 + i * 50, 214, 46))
+            if compact:
+                r, bar_y = pygame.Rect(panel.x, panel.y + i * 26, panel.w, 26), 21
+            else:
+                r, bar_y = ui.box(surf, (W - 222, 8 + i * 50, 214, 46)), 27
             color = settings.COLOR_TEXT if m.alive else settings.COLOR_BAD
             if m is self.actor:
                 color = settings.COLOR_HILITE
             ui.text(surf, m.name, (r.x + 12, r.y + 6), color)
             ui.text(surf, f"{m.hp}/{m.max_hp}", (r.right - 12, r.y + 6), align="right")
-            ui.bar(surf, (r.x + 12, r.y + 27, 190, 5), m.hp / m.max_hp, settings.COLOR_HP)
+            ui.bar(surf, (r.x + 12, r.y + bar_y, 190, 4), m.hp / m.max_hp, settings.COLOR_HP)
             if m.max_vg:
-                ui.bar(surf, (r.x + 12, r.y + 35, 190, 3), m.vg / m.max_vg, settings.COLOR_VG)
+                ui.bar(surf, (r.x + 12, r.y + bar_y + 6, 190, 2), m.vg / m.max_vg, settings.COLOR_VG)
 
     def draw_text_box(self, surf):
         """Messages and prompts along the bottom; menus pop up at its right."""

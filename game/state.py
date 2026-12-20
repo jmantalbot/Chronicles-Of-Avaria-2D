@@ -99,3 +99,8 @@ class GameState:
 
     def living_party(self):
         return [m for m in self.party if m.alive]
+
+    def swap(self, a, b):
+        """Trade two members' places in the party order (the first few fight)."""
+        i, j = self.party.index(a), self.party.index(b)
+        self.party[i], self.party[j] = b, a
