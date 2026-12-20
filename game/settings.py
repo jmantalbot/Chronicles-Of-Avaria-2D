@@ -19,9 +19,9 @@ RUN_SPEED = 8.0    # while holding Shift
 # Window palette, in the spirit of classic SNES/GBA menus.
 COLOR_BOX = (24, 32, 72)
 COLOR_BOX_BORDER = (220, 220, 235)
-COLOR_TEXT = (245, 245, 245)
-COLOR_DIM = (140, 140, 160)
-COLOR_HILITE = (255, 214, 90)
+COLOR_TEXT = (248, 248, 248)
+COLOR_DIM = (150, 156, 190)
+COLOR_HILITE = (255, 220, 96)
 COLOR_HP = (90, 200, 110)
 COLOR_VG = (90, 160, 240)
 COLOR_BAD = (230, 80, 80)

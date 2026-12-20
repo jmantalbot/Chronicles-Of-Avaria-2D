@@ -8,7 +8,7 @@ import random
 import pygame
 
 from game import data, settings
-from game.engine import art
+from game.engine import tiles
 
 T = settings.TILE
 
@@ -41,7 +41,7 @@ class TileMap:
         self.signs = {tuple(s["pos"]): s["text"] for s in d.get("signs", [])}
         self.warps = {tuple(w["pos"]): w for w in d.get("warps", [])}
         self.encounters = d.get("encounters")
-        self.image = self._render()
+        self.ground, self.front = self._render()
 
     def tile(self, x, y):
         if 0 <= x < self.w and 0 <= y < self.h:
@@ -66,8 +66,15 @@ class TileMap:
         return group["enemies"]
 
     def _render(self):
-        img = pygame.Surface((self.w * T, self.h * T)).convert()
-        for y, row in enumerate(self.grid):
-            for x, name in enumerate(row):
-                img.blit(art.tile(name), (x * T, y * T))
-        return img
+        """One ground image per sea animation frame, plus a front layer (tree tops)."""
+        size = (self.w * T, self.h * T)
+        grounds = [pygame.Surface(size).convert() for _ in range(tiles.WATER_FRAMES)]
+        front = pygame.Surface(size, pygame.SRCALPHA)
+        for y in range(self.h):
+            for x in range(self.w):
+                for f, ground in enumerate(grounds):
+                    img, top = tiles.draw(tiles.Ctx(self.grid, x, y, f))
+                    ground.blit(img, (x * T, y * T))
+                    if top is not None and f == 0:
+                        front.blit(top, (x * T, (y - 1) * T))
+        return grounds, front

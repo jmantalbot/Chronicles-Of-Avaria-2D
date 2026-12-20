@@ -1,4 +1,7 @@
 """Walking around a map: movement, talking, signs, warps and random battles."""
+import math
+import random
+
 import pygame
 
 from game import settings
@@ -18,6 +21,8 @@ class Overworld(Scene):
         super().__init__(app)
         self.fade = 1.0          # 1 = black; fades in on map load
         self.pending_warp = None
+        self.snowfall = Snowfall()
+        self.time = 0.0
         self.load_map(app.state.map_id, app.state.pos, app.state.facing)
 
     def load_map(self, map_id, pos, facing):
@@ -35,6 +40,7 @@ class Overworld(Scene):
 
     # ------------------------------------------------------------ update
     def update(self, dt):
+        self.time += dt
         self.banner = max(0.0, self.banner - dt)
         if self.pending_warp:
             self.fade = min(1.0, self.fade + dt * 4)
@@ -117,16 +123,43 @@ class Overworld(Scene):
 
     def draw(self, surf):
         cam = self.camera()
-        surf.blit(self.map.image, (-cam[0], -cam[1]))
+        frame = int(self.time * 3) % len(self.map.ground)
+        surf.blit(self.map.ground[frame], (-cam[0], -cam[1]))
         # Draw actors top to bottom so lower ones overlap higher ones.
         for actor in sorted(self.npcs + [self.player], key=lambda a: a.py):
             actor.draw(surf, cam)
+        surf.blit(self.map.front, (-cam[0], -cam[1]))
+        self.snowfall.draw(surf, cam, self.time)
 
         if self.banner > 0:
-            r = ui.box(surf, (8, 8, ui.font().size(self.map.name)[0] + 28, 30))
-            ui.text(surf, self.map.name, (r.x + 14, r.y + 7))
+            w = ui.text_width(self.map.name) + 32
+            r = ui.box(surf, (8, 8, w, 34))
+            ui.text(surf, self.map.name, (r.x + 16, r.y + 9))
 
         if self.fade > 0:
             veil = pygame.Surface(surf.get_size())
             veil.set_alpha(int(255 * self.fade))
             surf.blit(veil, (0, 0))
+
+
+class Snowfall:
+    """Flakes in three depths: near ones are bigger, faster and move more with the camera."""
+
+    def __init__(self, count=90, seed=7):
+        r = random.Random(seed)
+        self.flakes = [(r.random() * settings.VIEW_W, r.random() * settings.VIEW_H, r.choice((0, 0, 1, 1, 2)),
+                        r.random() * 6.28) for _ in range(count)]
+
+    def draw(self, surf, cam, t):
+        w, h = settings.VIEW_W, settings.VIEW_H
+        for x0, y0, depth, phase in self.flakes:
+            speed = (14, 26, 44)[depth]
+            parallax = (0.3, 0.6, 1.0)[depth]
+            x = (x0 + math.sin(t * 0.9 + phase) * 6 - cam[0] * parallax + t * 8) % w
+            y = (y0 + t * speed - cam[1] * parallax) % h
+            if depth == 2:
+                surf.fill((255, 255, 255), (int(x), int(y), 2, 2))
+            elif depth == 1:
+                surf.fill((240, 246, 255), (int(x), int(y), 1, 2) if int(t * 4 + phase) % 2 else (int(x), int(y), 2, 1))
+            else:
+                surf.set_at((int(x), int(y)), (214, 226, 246))
