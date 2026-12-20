@@ -20,5 +20,5 @@ def app():
     from game.engine import art, ui
     pygame.quit()
     # Fonts and images belong to the pygame session that made them.
-    ui._fonts.clear()
-    art._cache.clear()
+    ui._boxes.clear()
+    art.clear()
