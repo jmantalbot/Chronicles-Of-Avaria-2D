@@ -18,26 +18,28 @@ from game.engine.pixel import OUTLINE, outline, rnd
 SIZE = 96
 LIGHT = (-0.56, -0.66, 0.5)
 
-# Material ramps, dark to light. Shadows lean blue/purple, highlights warm.
-NAVY = [(18, 18, 40), (30, 36, 66), (46, 58, 94), (70, 86, 122), (104, 120, 150)]
-FUR = [(56, 52, 76), (92, 88, 108), (136, 130, 138), (184, 176, 168), (228, 222, 206)]
-LEATHER = [(36, 20, 30), (66, 38, 38), (102, 62, 46), (142, 94, 62), (180, 134, 88)]
-SKIN = [(70, 36, 50), (124, 68, 64), (174, 108, 86), (210, 148, 112), (236, 188, 148)]
-STEEL = [(34, 38, 60), (70, 78, 104), (116, 126, 150), (172, 182, 198), (238, 242, 248)]
-RED = [(48, 14, 34), (90, 24, 42), (142, 38, 46), (190, 66, 56), (226, 112, 80)]
-ROPE = [(50, 36, 38), (94, 72, 56), (140, 112, 80), (184, 158, 112), (218, 200, 152)]
-BRASS = [(58, 34, 32), (120, 78, 42), (182, 132, 58), (226, 188, 96), (250, 232, 168)]
-WOOL = [(26, 22, 32), (46, 40, 48), (70, 62, 66), (96, 88, 86), (124, 114, 106)]
-STUBBLE = [(34, 22, 30), (58, 36, 40), (86, 54, 50), (114, 76, 62)]
-GINGER = [(62, 26, 30), (112, 50, 36), (164, 86, 44), (206, 130, 64), (236, 178, 104)]
-BEAR = [(30, 20, 30), (56, 36, 40), (86, 56, 48), (120, 84, 62), (154, 118, 84)]
-QUILT = [(46, 38, 48), (82, 70, 70), (120, 104, 90), (158, 144, 118), (192, 182, 150)]
-IRON = [(22, 22, 34), (42, 44, 60), (72, 76, 96), (114, 120, 138), (172, 178, 190)]
-WOOD = [(40, 26, 30), (74, 46, 38), (112, 74, 50), (150, 106, 66), (184, 144, 94)]
-CLOAK = [(14, 6, 18), (34, 8, 26), (64, 14, 34), (104, 22, 40), (148, 40, 50)]
-SHROUD = [(10, 6, 16), (22, 10, 26), (40, 16, 40), (64, 26, 56), (92, 40, 72)]
-BONE = [(60, 48, 58), (108, 94, 92), (158, 146, 130), (204, 196, 172), (238, 234, 214)]
-BLOODSTEEL = [(30, 14, 28), (68, 30, 46), (120, 70, 84), (180, 160, 170), (244, 238, 240)]
+# Material ramps, dark to light: muted, weathered and low (dark fantasy). Shadows lean
+# blue-violet; the only warm, saturated colours are blood and the Aicra's crimson.
+NAVY = [(16, 16, 28), (26, 30, 44), (40, 48, 64), (58, 68, 86), (82, 92, 110)]
+FUR = [(30, 30, 42), (54, 54, 64), (84, 82, 88), (118, 114, 112), (156, 150, 140)]
+LEATHER = [(22, 16, 22), (40, 28, 30), (62, 44, 38), (88, 64, 48), (116, 88, 64)]
+SKIN = [(40, 28, 36), (72, 50, 52), (106, 80, 72), (138, 110, 92), (166, 140, 116)]
+STEEL = [(24, 26, 38), (48, 52, 66), (82, 88, 102), (124, 130, 142), (196, 200, 208)]
+RED = [(34, 16, 22), (58, 26, 28), (86, 38, 34), (114, 54, 42), (140, 74, 54)]
+ROPE = [(30, 24, 26), (54, 44, 40), (82, 70, 56), (110, 96, 74), (138, 124, 96)]
+BRASS = [(36, 28, 26), (70, 56, 38), (100, 82, 52), (138, 112, 64), (176, 148, 90)]
+WOOL = [(18, 16, 24), (30, 28, 36), (46, 42, 48), (64, 60, 64), (84, 80, 80)]
+STUBBLE = [(20, 16, 22), (34, 26, 30), (50, 38, 38), (68, 52, 48)]
+GINGER = [(36, 20, 22), (62, 34, 30), (90, 52, 38), (118, 74, 50), (144, 98, 66)]
+BEAR = [(18, 14, 20), (32, 24, 28), (50, 38, 38), (72, 56, 48), (96, 76, 60)]
+QUILT = [(30, 28, 34), (52, 48, 50), (78, 72, 66), (106, 98, 84), (134, 126, 106)]
+IRON = [(14, 14, 22), (28, 30, 40), (48, 50, 62), (76, 80, 92), (120, 124, 134)]
+WOOD = [(24, 18, 20), (42, 30, 30), (62, 46, 40), (88, 66, 52), (116, 90, 68)]
+CLOAK = [(10, 4, 12), (26, 6, 16), (46, 10, 22), (74, 14, 26), (108, 22, 32)]
+SHROUD = [(6, 4, 10), (14, 8, 16), (24, 10, 22), (38, 14, 30), (54, 20, 40)]
+BONE = [(40, 34, 40), (72, 64, 64), (108, 100, 90), (150, 140, 120), (190, 180, 158)]
+BLOODSTEEL = [(18, 10, 18), (40, 20, 28), (70, 44, 52), (108, 92, 100), (168, 160, 166)]
+EBONY = [(12, 8, 14), (24, 16, 22), (38, 28, 32), (56, 42, 44), (76, 60, 58)]
 VOID = (6, 2, 10)
 
 
@@ -225,9 +227,20 @@ class Canvas:
         return s
 
 
-def _finish(c, color=OUTLINE):
-    """Outline, then crop to the figure, keeping the bottom row as the feet line."""
-    s = outline(c.render(), color)
+def _finish(c, color=OUTLINE, rim=(70, 84, 116), rim_mix=0.4):
+    """Cool rim light, outline, then crop to the figure, keeping the bottom row as the feet line.
+
+    The rim is the cold sky catching the side away from the light, so the dark
+    figures still read against a dark ground.
+    """
+    s = c.render()
+    edge = [(x, y) for y in range(c.h - 1) for x in range(c.w - 1)
+            if s.get_at((x, y))[3] and not s.get_at((x + 1, y))[3] and s.get_at((x, y + 1))[3]]
+    for x, y in edge:
+        r, g, b, a = s.get_at((x, y))
+        s.set_at((x, y), (int(r + (rim[0] - r) * rim_mix), int(g + (rim[1] - g) * rim_mix),
+                          int(b + (rim[2] - b) * rim_mix), a))
+    s = outline(s, color)
     for (x, y), col in c.post.items():
         if 0 <= x < c.w and 0 <= y < c.h and s.get_at((x, y))[3] == 0:
             s.set_at((x, y), col)
@@ -318,13 +331,12 @@ def _pirate():
     c.shade([(30, 29), (56, 29), (56, 33), (30, 33)], -1)       # under the mantle
     c.shade([(28, 56), (58, 56), (58, 59), (28, 59)], -1)       # under the belt
     c.line((45, 16), (51, 18), (34, 18, 26))                    # scowling brow
-    c.px(48, 19, (226, 218, 204))
+    c.px(48, 19, (150, 144, 136))
     c.px(49, 19, (24, 14, 24))
     c.px(50, 19, (24, 14, 24))
     c.line((42, 19), (44, 24), SKIN[1])                         # an old scar
-    c.px(56, 21, (196, 96, 84))                                 # nose red from the cold
-    c.px(55, 22, (176, 80, 74))
-    c.line((50, 27), (53, 27), (100, 40, 48))                   # sneer
+    c.line((50, 27), (53, 27), (44, 28, 34))                    # a hard, thin mouth
+    c.shade([(44, 20), (52, 20), (52, 22), (44, 22)], -1)       # hollow under the brow
     c.px(39, 25, BRASS[4])                                      # gold earring
     c.px(39, 26, BRASS[2])
     c.line((72, 40), (85, 9), STEEL[4])                         # light along the back of the blade
@@ -333,7 +345,7 @@ def _pirate():
     c.line((16, 84), (31, 83), LEATHER[0])
     c.line((15, 88), (32, 88), LEATHER[0])
     for x, y in ((59, 23), (61, 22), (60, 25), (62, 24), (64, 21), (63, 23), (66, 23)):
-        c.post[(x, y)] = (236, 242, 250)                        # breath in the cold
+        c.post[(x, y)] = (124, 134, 156)                        # breath in the cold
     return _finish(c)
 
 
@@ -427,12 +439,11 @@ def _brute():
         c.line((x, 46), (x + 1, 56), QUILT[1])
     # Eyes deep under the bear's brow, glinting.
     c.line((53, 20), (60, 21), (30, 16, 26))
-    c.px(57, 22, (236, 226, 196))
+    c.px(57, 22, (150, 144, 136))
     c.px(58, 22, (20, 12, 20))
     c.px(59, 22, (20, 12, 20))
     c.line((52, 23), (49, 29), SKIN[1])                         # an old scar
-    c.px(65, 22, (190, 92, 80))                                 # nose red from the cold
-    c.px(61, 9, (240, 210, 120))                                # the bear's glass eye
+    c.px(61, 9, (150, 122, 74))                                 # the bear's glass eye
     c.px(60, 9, (20, 12, 20))
     c.px(72, 12, (16, 10, 16))                                  # its nose
     c.px(73, 13, (16, 10, 16))
@@ -442,14 +453,14 @@ def _brute():
     for x, y in ((50, 57), (55, 57), (50, 62), (55, 62)):
         c.px(x, y, IRON[4])
     for x, y in ((70, 20), (72, 21), (71, 19), (74, 20), (73, 22), (76, 21)):
-        c.post[(x, y)] = (236, 242, 250)                        # breath like a bull's
+        c.post[(x, y)] = (124, 134, 156)                        # breath like a bull's
     return _finish(c)
 
 
 # ---------------------------------------------------------------- Crusada Aicra
 def _aicra():
     c = Canvas(SIZE, SIZE, "aicra")
-    snath = c.part(WOOD, 1.8, kind="leather", bias=-0.3)
+    snath = c.part(EBONY, 1.8, kind="leather", bias=-0.2)
     c.stroke(snath, [(72, 90, 2), (18, 8, 2)])  # behind the cloak, emerging at the top
     # Ragged cloak: no body inside, only the shape it keeps.
     cloak = c.part(CLOAK, 9, folds=1.5, fold_len=8, fold_dir=(1, -0.2), amb=0.05)
@@ -477,7 +488,7 @@ def _aicra():
     hollow = c.part(SHROUD, 1.5, line=False, bias=-0.6, amb=0.0, dither=False)
     c.ellipse(hollow, (54, 53, 11, 6))
     c.ellipse(hollow, (43, 60, 9, 6))
-    snath_f = c.part(WOOD, 1.8, kind="leather", bias=-0.15)
+    snath_f = c.part(EBONY, 1.8, kind="leather")
     c.stroke(snath_f, [(72, 90, 2), (46, 50, 2)])  # the snath in front, below the sleeves
     ring = c.part(BONE, 1.2, kind="metal", line=False)
     for t in (0.12, 0.17, 0.85, 0.9):
@@ -493,24 +504,27 @@ def _aicra():
     c.poly(tang, [(14, 5), (21, 5), (22, 12), (15, 13)])
 
     for x, y in ((50, 21), (51, 21), (56, 21), (57, 21)):
-        c.px(x, y, (255, 238, 190))
+        c.px(x, y, (226, 92, 64))
     for x, y in ((49, 20), (52, 22), (55, 20), (58, 22), (49, 21), (58, 21)):
-        c.px(x, y, (236, 56, 44))
+        c.px(x, y, (150, 24, 32))
     for x, y in ((48, 20), (53, 23), (54, 20), (59, 23), (51, 24), (56, 24)):
-        c.px(x, y, (120, 16, 32))
-    c.line((24, 3), (68, 4), BLOODSTEEL[4])                    # bright back of the blade
+        c.px(x, y, (70, 10, 22))
+    c.line((30, 2), (60, 2), BLOODSTEEL[4])                    # a thin cold glint on the blade
+    for x, y in ((47, 19), (52, 19), (55, 19), (60, 20), (48, 23), (53, 25), (57, 24), (59, 23),
+                 (50, 26), (55, 27), (46, 21), (61, 22)):
+        c.px(x, y, (34, 6, 16))                                # the faint glow in the empty hood
     for x, y in ((88, 25), (88, 27), (88, 29), (88, 31)):
-        c.post[(x, y)] = (200, 20, 34)                         # blood running off the point
-    c.post[(88, 33)] = (150, 12, 30)
+        c.post[(x, y)] = (128, 16, 28)                         # blood running off the point
+    c.post[(88, 33)] = (84, 10, 22)
     for x, y in ((53, 50), (56, 60), (52, 68), (58, 70), (54, 78), (50, 62)):
-        c.px(x, y, (186, 30, 40))                              # embers in the hollow
+        c.px(x, y, (104, 16, 26))                              # embers in the hollow
     rng = rnd("aicra smoke")
     for y in range(76, 95):  # smoke where feet should be
         for x in range(2, 70):
             if (x + y) % 2 == 0 and c.at(x, y) == -1 and rng.random() < 0.55 * (1 - (y - 76) / 19):
                 if any(c.at(x, yy) not in (-1,) for yy in range(y - 7, y)):
-                    c.post[(x, y)] = (58, 14, 36) if rng.random() < 0.6 else (96, 22, 42)
-    return _finish(c, (12, 4, 14))
+                    c.post[(x, y)] = (30, 8, 20) if rng.random() < 0.6 else (52, 12, 26)
+    return _finish(c, (12, 4, 14), rim=(96, 30, 44), rim_mix=0.35)
 
 
 MAKERS = {"pirate": _pirate, "brute": _brute, "aicra": _aicra}

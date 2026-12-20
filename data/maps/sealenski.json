@@ -26,16 +26,16 @@
   ],
   "npcs": [
     {"name": "Sierra", "pos": [4, 7], "facing": "right", "heals": true,
-     "look": {"sprite": "sierra", "skin": [244, 206, 176], "hair": [244, 212, 98], "eyes": [60, 112, 174], "hair_style": "bun", "garment": "dress", "body": [134, 72, 108], "apron": [238, 230, 210], "boots": [96, 62, 44], "tall": -1, "lashes": true, "blush": true, "mouth": "smile", "belt": false},
+     "look": {"sprite": "sierra", "skin": [212, 174, 148], "hair": [198, 168, 86], "eyes": [62, 94, 140], "hair_style": "bun", "garment": "dress", "body": [84, 56, 70], "apron": [160, 150, 130], "boots": [64, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false},
      "lines": ["Sit down and eat something before you freeze. You look like you walked here from Arctos.", "(Your party's HP and Vigor are restored.)"]},
     {"name": "Daniel Danska", "pos": [27, 5], "facing": "down",
-     "look": {"sprite": "daniel", "skin": [228, 172, 138], "hair": [196, 160, 100], "eyes": [70, 60, 50], "hair_style": "cropped", "beard": "full", "body": [150, 152, 166], "legs": [62, 56, 52], "boots": [62, 44, 34], "apron": [118, 74, 46], "apron_style": "leather", "build": "broad", "tall": 1, "sleeves": "rolled", "brows": true},
+     "look": {"sprite": "daniel", "skin": [188, 140, 112], "hair": [146, 120, 82], "eyes": [56, 48, 42], "hair_style": "cropped", "beard": "full", "body": [92, 94, 106], "legs": [44, 40, 40], "boots": [44, 34, 30], "apron": [82, 54, 38], "apron_style": "leather", "build": "broad", "tall": 1, "sleeves": "rolled", "brows": true},
      "lines": ["Back at my forge again, Jason?", "That white sword is heavier than it looks. Most men can't lift it twice."]},
     {"name": "Bishop Alakhine", "pos": [18, 5], "facing": "down",
-     "look": {"sprite": "alakhine", "skin": [232, 192, 164], "hair": [236, 236, 240], "eyes": [70, 70, 90], "hair_style": "bald_fringe", "beard": "long", "garment": "robe", "body": [238, 236, 228], "boots": [120, 84, 56], "stole": [216, 176, 76], "hat": "mitre", "hat_color": [244, 242, 236], "trim": [216, 176, 76], "sleeves": "wide", "eyes_style": "kind", "brows": true},
+     "look": {"sprite": "alakhine", "skin": [198, 162, 140], "hair": [196, 196, 204], "eyes": [60, 58, 72], "hair_style": "bald_fringe", "beard": "long", "garment": "robe", "body": [206, 204, 198], "boots": [76, 56, 44], "stole": [150, 120, 70], "hat": "mitre", "hat_color": [212, 210, 204], "trim": [150, 120, 70], "sleeves": "wide", "eyes_style": "kind", "brows": true},
      "lines": ["Peace be with you, Brother Jason.", "Whatever you are carrying, you need not carry it alone."]},
     {"name": "Amelia", "pos": [10, 15], "facing": "up",
-     "look": {"sprite": "amelia", "skin": [250, 226, 212], "hair": [200, 72, 42], "eyes": [62, 162, 136], "hair_style": "long", "garment": "dress", "body": [44, 100, 68], "cloak": [112, 130, 156], "ribbon": [150, 202, 238], "boots": [92, 64, 48], "tall": -1, "lashes": true, "blush": true, "mouth": "smile", "belt": false},
+     "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false},
      "lines": ["You came out to the pier just to stand there?", "One more day, Jason. That's all I'm giving you."]}
   ],
   "signs": [
