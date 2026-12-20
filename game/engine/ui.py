@@ -73,8 +73,8 @@ def _make_box(w, h, top, bottom):
             y = 4 + i * band + band - 1
             for x in range(4 + (i % 2), w - 4, 2):
                 s.set_at((x, y), nxt)
-    # Bevelled frame: dark edge, bright rim, grey inner rim, dark inner line.
-    frame = [(0, OUTLINE), (1, (250, 250, 252)), (2, (206, 208, 224)), (3, (44, 44, 84))]
+    # Bevelled frame of tarnished brass: dark edge, lit rim, shaded rim, dark inner line.
+    frame = [(0, OUTLINE), (1, (186, 156, 96)), (2, (112, 88, 54)), (3, (10, 10, 16))]
     for inset, c in frame:
         pygame.draw.rect(s, c, (inset, inset, w - 2 * inset, h - 2 * inset), 1)
     # Round the corners off.
@@ -86,10 +86,14 @@ def _make_box(w, h, top, bottom):
         s.set_at((cx + sx, cy + sy), OUTLINE)
         s.set_at((cx + 2 * sx, cy + sy), OUTLINE)
         s.set_at((cx + sx, cy + 2 * sy), OUTLINE)
+    # A rivet in each corner.
+    for cx, cy in ((5, 5), (w - 7, 5), (5, h - 7), (w - 7, h - 7)):
+        s.fill((112, 88, 54), (cx, cy, 2, 2))
+        s.set_at((cx, cy), (214, 186, 122))
     return s
 
 
-def box(surf, rect, top=(70, 84, 184), bottom=(22, 26, 96)):
+def box(surf, rect, top=(50, 48, 62), bottom=(16, 16, 26)):
     rect = pygame.Rect(rect)
     key = (rect.w, rect.h, top, bottom)
     if key not in _boxes:
@@ -103,7 +107,7 @@ def bar(surf, rect, frac, color):
     rect = pygame.Rect(rect)
     pygame.draw.rect(surf, OUTLINE, rect)
     inner = rect.inflate(-2, -2)
-    pygame.draw.rect(surf, (40, 36, 60), inner)
+    pygame.draw.rect(surf, (24, 22, 32), inner)
     filled = inner.copy()
     filled.width = max(0, round(inner.width * max(0.0, min(1.0, frac))))
     if filled.width:

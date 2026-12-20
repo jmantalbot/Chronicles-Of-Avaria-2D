@@ -23,8 +23,6 @@ import itertools
 import math
 
 import pygame
-from game.engine.pixel import OUTLINE
-
 W, H = 32, 48
 
 DEFAULT = {
@@ -35,6 +33,8 @@ DEFAULT = {
     "trim": [222, 178, 70], "hat_color": [242, 240, 232],
 }
 _ramps = {}
+_NIGHT = (14, 12, 22)
+_RIM = (128, 142, 172)
 
 
 def _hue_toward(h, target, amt):
@@ -57,14 +57,14 @@ def _ramp(rgb):
         return (round(r * 255), round(g * 255), round(b * 255))
 
     cool, warm = 0.70, 0.12
-    deep = mk(cool if grey else _hue_toward(h, cool, 0.08),
-              0.30 if grey else min(1, s * 1.1 + 0.14), v * 0.46)
-    shadow = mk(cool if grey else _hue_toward(h, cool, 0.04),
-                0.15 if grey else min(1, s * 1.06 + 0.06), v * 0.72)
-    light = mk(warm if grey else _hue_toward(h, warm, 0.025),
-               0.05 if grey else s * 0.82, v + min((1 - v) * 0.45, v * 0.3 + 0.05))
-    hi = mk(warm if grey else _hue_toward(h, warm, 0.045),
-            0.03 if grey else s * 0.55, v + min((1 - v) * 0.78, v * 0.6 + 0.08))
+    deep = mk(cool if grey else _hue_toward(h, cool, 0.11),
+              0.32 if grey else min(0.7, s * 1.05 + 0.16), v * 0.34)
+    shadow = mk(cool if grey else _hue_toward(h, cool, 0.06),
+                0.16 if grey else min(0.75, s * 1.02 + 0.08), v * 0.6)
+    light = mk(warm if grey else _hue_toward(h, warm, 0.02),
+               0.05 if grey else s * 0.85, v + min((1 - v) * 0.3, v * 0.2 + 0.03))
+    hi = mk(warm if grey else _hue_toward(h, warm, 0.035),
+            0.03 if grey else s * 0.6, v + min((1 - v) * 0.55, v * 0.38 + 0.05))
     _ramps[rgb] = r = [deep, shadow, rgb, light, hi]
     return r
 
@@ -109,19 +109,44 @@ class _Canvas:
         q = self.px.get((x, y))
         return q is not None and (part is None or q[2] == part)
 
+    def fray(self, parts):
+        """Worn hems: notch the bottom edge of these parts and dirty the row above."""
+        edge = [(x, y) for (x, y), q in self.px.items()
+                if q[2] in parts and not self.has(x, y + 1, q[2])]
+        for x, y in edge:
+            if (x * 3 + y) % 5 == 0 and self.has(x, y - 1):
+                del self.px[(x, y)]
+            elif (x + y) % 2 == 0:
+                q = self.px.get((x, y - 1))
+                if q and q[2] in parts and q[1] >= 2:
+                    q[1] = 1
+
     def render(self):
         s = pygame.Surface((W, H), pygame.SRCALPHA)
         for (x, y), (rp, i, _) in self.px.items():
-            s.set_at((x, y), rp[i])
+            col = rp[i]
+            if x >= 16 and (x + 1, y) not in self.px and (x - 1, y) in self.px and i <= 2:
+                col = _mix(col, _RIM, 0.32)  # cold light catching the shadowed edge
+            s.set_at((x, y), col)
         for y in range(H):
             for x in range(W):
                 if (x, y) in self.px:
                     continue
-                for n in ((x, y - 1), (x, y + 1), (x - 1, y), (x + 1, y)):
-                    q = self.px.get(n)
-                    if q:
-                        s.set_at((x, y), _mix(OUTLINE, q[0][0], 0.28))
-                        break
+                below, right = self.px.get((x, y + 1)), self.px.get((x + 1, y))
+                above, left = self.px.get((x, y - 1)), self.px.get((x - 1, y))
+                q = below or right or above or left
+                if not q:
+                    continue
+                touching = sum(n is not None for n in (below, right, above, left))
+                lit = (below is not None or right is not None) and above is None and left is None
+                t = 0.12
+                if lit:
+                    t = 0.5
+                if touching >= 2 and lit:
+                    t = 0.62
+                elif touching >= 2:
+                    t = 0.3
+                s.set_at((x, y), _mix(_NIGHT, q[0][0], t))
         return s
 
 
@@ -140,8 +165,19 @@ def _shade(pts, a=0.72, b=0.28, cuts=(0.18, 0.64)):
         t = (x - xl) / (xr - xl) if xr > xl else 0.4
         v = (y - yt) / (yb - yt) if yb > yt else 0.4
         sc = a * t + b * v
+        if xr - xl >= 6 and (x + y) % 2 == 0:
+            for cut in cuts:
+                if abs(sc - cut) < 0.04:
+                    sc = cut - 0.05 if sc >= cut else cut + 0.05
         out[(x, y)] = 3 if sc < cuts[0] else 2 if sc < cuts[1] else 1
     return out
+
+
+def _round_hem(pts):
+    """Lift the two outer pixels of the bottom row, so hems curve instead of ending square."""
+    bot = max(y for _, y in pts)
+    xs = [x for x, y in pts if y == bot]
+    return [p for p in pts if not (p[1] == bot and p[0] in (min(xs), max(xs)))]
 
 
 def _rect(x, y, w, h):
@@ -253,10 +289,11 @@ _HAIR = {
         "side": ([(7, 7), (9, 5), (12, 4), (14, 8), (16, 11), (18, 13), (24, 13), (25, 12)], (22, 5), 0.37, 1),
     },
     "long": {
-        "front": ([(5, 25), (7, 24), (8, 14), (9, 8), (11, 6), (15.5, 4), (20, 6), (22, 8), (23, 14), (24, 24),
-                   (26, 25)], (15.5, -4), 0.31, 2),
-        "back": ([(5, 21), (7, 24), (15.5, 25), (24, 24), (26, 21)], (15.5, 1), 0.33, 3),
-        "side": ([(7, 7), (9, 6), (12, 5), (13, 8), (14, 22), (16, 25), (23, 26), (25, 23)], (17, -3), 0.33, 2),
+        "front": ([(5, 19), (6, 23), (7, 24), (8, 14), (9, 8), (11, 6), (15.5, 4), (20, 6), (22, 8), (23, 14), (24, 24),
+                   (25, 23), (26, 19)], (15.5, -4), 0.31, 2),
+        "back": ([(5, 15), (6, 20), (8, 23), (15.5, 25), (23, 23), (25, 20), (26, 15)], (15.5, 1), 0.33, 3),
+        "side": ([(7, 7), (9, 6), (12, 5), (13, 8), (14, 20), (16, 24), (20, 26), (23, 24), (25, 19)],
+                 (17, -3), 0.33, 2),
     },
     "cropped": {
         "front": ([(6, 8), (8, 7), (10, 5), (21, 5), (23, 7), (25, 8)], (15.5, -4), 0.31, 1),
@@ -277,18 +314,18 @@ def _interp(ctrl, x):
 
 def _head_rows(hy, side=False):
     if side:
-        spec = [(0, 11, 19), (1, 9, 21), (2, 8, 22)] + [(i, 8, 23) for i in range(3, 14)]
-        spec += [(14, 8, 22), (15, 9, 21), (16, 10, 20), (17, 12, 18)]
+        spec = [(0, 12, 18), (1, 10, 20), (2, 9, 22), (3, 8, 22)] + [(i, 8, 23) for i in range(4, 13)]
+        spec += [(13, 8, 23), (14, 8, 22), (15, 9, 21), (16, 10, 20), (17, 12, 18)]
     else:
-        spec = [(0, 11, 20), (1, 9, 22), (2, 8, 23)] + [(i, 7, 24) for i in range(3, 14)]
-        spec += [(14, 8, 23), (15, 9, 22), (16, 10, 21), (17, 12, 19)]
+        spec = [(0, 12, 19), (1, 10, 21), (2, 9, 22), (3, 8, 23)] + [(i, 7, 24) for i in range(4, 13)]
+        spec += [(13, 8, 23), (14, 8, 23), (15, 9, 22), (16, 10, 21), (17, 12, 19)]
     return [(y + hy, a, b) for y, a, b in spec]
 
 
 def _hair_top(x, hy, side=False):
     """The top of the hair mass at column x (one pixel proud of the skull)."""
-    ext = ([(-1, 11, 20), (0, 9, 22), (1, 8, 23), (2, 7, 24), (4, 6, 25)] if side else
-           [(-1, 10, 21), (0, 8, 23), (1, 7, 24), (2, 6, 25), (4, 5, 26)])
+    ext = ([(-1, 12, 19), (0, 10, 21), (1, 8, 23), (2, 7, 24), (4, 6, 25)] if side else
+           [(-1, 12, 19), (0, 9, 22), (1, 7, 24), (3, 6, 25), (5, 5, 26)])
     for dy, a, b in ext:
         if a <= x <= b:
             return hy + dy
@@ -335,9 +372,9 @@ def _hair_mass(c, L, R, hy, view):
             i -= 1
         elif g < 0.3 and y < hy + 6 and i == 2:
             i = 3
-        if hy <= y <= hy + 2 and t < 0.55 and g < 0.62 and view != "back":
+        if hy <= y <= hy + 2 and t < 0.32 and g < 0.5 and view != "back":
             i = 4
-        if view == "back" and hy + 1 <= y <= hy + 3 and t < 0.5 and g < 0.55:
+        if view == "back" and hy + 1 <= y <= hy + 2 and t < 0.3 and g < 0.45:
             i = 4
         if t > 0.88 and y > oy + 4:
             i = 0 if y > hy + 8 and g > 0.4 else 1
@@ -354,8 +391,12 @@ def _hair(c, L, R, hy, view):
             c.draw(_rows([(hy + y, 23, 25) for y in range(5, 13)]), hr, "hair",
                    shade=(0.3, 0.4, (0.05, 0.4)), sep=1)
         else:
-            c.draw(_rows([(hy + y, 6, 25) for y in range(5, 14)]
-                         + [(hy + 14, 8, 23), (hy + 15, 10, 21)]), hr, "hair", shade=(0.7, 0.3), sep=1)
+            pts = _rows([(hy + y, 6, 25) for y in range(5, 12)]
+                        + [(hy + 12, 7, 24), (hy + 13, 8, 23), (hy + 14, 9, 22), (hy + 15, 11, 20)])
+            c.draw(pts, hr, "hair", shade=(0.7, 0.3, (0.2, 0.6)), sep=1)
+            for x, y in pts:  # combed locks
+                if x % 3 == 0 and y > hy + 6:
+                    c.tone(x, y, 1)
         return
     _hair_mass(c, L, R, hy, view)
 
@@ -435,7 +476,7 @@ def _face_front(c, L, R, hy):
                 c.set(outer, y, ey, 0)
         if L["brows"]:
             by = hy + 9 if kind else hy + 10
-            bi = 3 if kind else 0 if L["eyes_style"] == "stern" else 1
+            bi = 3 if kind else 0
             c.set(ex, by, R["hair"], bi)
             c.set(ex + 1, by, R["hair"], bi)
             if L["eyes_style"] == "stern":
@@ -453,7 +494,7 @@ def _face_front(c, L, R, hy):
         c.set(17, hy + 15, sk, 1)
     else:
         c.set(15, hy + 15, sk, 1)
-        c.set(16, hy + 15, sk, 0)
+        c.set(16, hy + 15, sk, 1)
 
 
 def _face_side(c, L, R, hy):
@@ -536,9 +577,9 @@ def _mitre(c, R, hy, view):
             c.draw(_rows([(hy + 1, 13, 18)]), t, "hat", shade=(0.7, 0.3, (0.3, 0.8)))
             c.set(15, hy + 1, t, 4)
         else:  # the lappets
-            for x in (11, 20):
-                c.draw(_rect(x - 1, hy + 7, 2, 10), m, "lappet", shade=(0.6, 0.4), sep=0)
-                c.draw(_rect(x - 1, hy + 16, 2, 2), t, "lappet", idx=2)
+            for x in (14, 19):
+                c.draw(_rect(x - 1, hy + 7, 2, 11), t, "lappet", shade=(0.6, 0.4, (0.4, 0.8)), sep=1)
+                c.draw([(x - 1, hy + 17), (x, hy + 17)], R["feather"], "lappet", idx=1)
     else:
         c.draw(_rows([(hy + y, 10, 11) for y in range(1, 5)] + [(hy, 11, 12)]), t, "hat",
                shade=(0.6, 0.4, (0.5, 0.9)))
@@ -553,7 +594,7 @@ def _sword_front(c, R, ty, back):
     sw, sc = R["sword_color"], R["scabbard"]
     scab = []
     for k in range(13):
-        x = 22 + k * 5 // 12
+        x = 22 + k * 2 // 12 if not back else 21 - k * 4 // 12
         scab += [(x, ty + 10 + k), (x + 1, ty + 10 + k)]
     hilt = [(21, ty + 6), (21, ty + 7), (20, ty + 7), (21, ty + 8), (20, ty + 8)]
     guard = [(19, ty + 9), (20, ty + 9), (21, ty + 9), (22, ty + 9), (23, ty + 9)]
@@ -603,12 +644,17 @@ def _front(c, L, R, frame, back):
     else:
         for i, x0 in enumerate((11, 17)):
             bot = 44 if (st and not fwd[i]) else 46
-            c.draw(_rect(x0, hip - 1, 4, bot - hip + 2), R["legs"], "leg",
-                   shade=(0.8, 0.2, (0.3, 0.7) if i == 0 else (0.05, 0.5)))
+            leg = _limb(hip - 1, bot, x0 + 2 + (0.5 if i == 0 else -0.5), x0 + 2, 5, 3)
+            c.draw(leg, R["legs"], "leg", shade=(0.8, 0.2, (0.3, 0.7) if i == 0 else (0.05, 0.5)))
             bh = L["boot_h"]
             bx = x0 - 1 if i == 0 else x0
-            c.draw(_rect(bx, bot - bh + 1, 5, bh), R["boots"], "boot",
+            boot = [p for p in _rect(bx, bot - bh + 1, 5, bh)
+                    if p not in ((bx if i == 0 else bx + 4, bot), (bx if i == 0 else bx + 4, bot - bh + 2))]
+            if bh >= 7:  # the boot narrows at the ankle under its cuff
+                boot = [p for p in boot if not (p[1] in (bot - 3, bot - 4) and p[0] == (bx if i == 0 else bx + 4))]
+            c.draw(boot, R["boots"], "boot",
                    shade=(0.7, 0.3, (0.3, 0.7) if i == 0 else (0.1, 0.55)), sep=0)
+            c.tone(bx + 1 if i == 0 else bx + 2, bot - 1, 3)
             for x in range(bx, bx + 5):
                 c.tone(x, bot - bh + 1, 3 if x < bx + 3 else 2)
                 c.tone(x, bot, 1)
@@ -619,13 +665,14 @@ def _front(c, L, R, frame, back):
     # Body: tunic, dress or robe.
     if gar == "dress":
         bod = _rows([(ty, 11, 20)] + [(y, 10, 21) for y in range(ty + 1, ty + 9)])
-        skirt = _trapezoid(ty + 9, 44, 10, 21, 7, 24, st)
+        skirt = _round_hem(_trapezoid(ty + 9, 44, 10, 21, 7, 24, st))
     elif gar == "robe":
         bod = _rows([(ty, 10, 21)])
-        skirt = _trapezoid(ty + 1, 44, 9, 22, 6, 25, st)
+        skirt = _round_hem(_trapezoid(ty + 1, 44, 9, 22, 6, 25, st))
     else:
-        bod = _rows([(ty, 10 - b, 21 + b)] + [(y, 9 - b, 22 + b) for y in range(ty + 1, hip - 2)])
-        skirt = _trapezoid(hip - 2, hip, 9 - b, 22 + b, 8 - b, 23 + b, st)
+        bod = _rows([(ty, 11 - b, 20 + b), (ty + 1, 10 - b, 21 + b)]
+                    + [(y, 9 - b, 22 + b) for y in range(ty + 2, hip - 2)])
+        skirt = _round_hem(_trapezoid(hip - 2, hip, 9 - b, 22 + b, 8 - b, 23 + b, st))
     c.draw(bod + skirt, body, "body", shade=(0.74, 0.26, (0.16, 0.66)), sep=0)
     sk_rows = {}
     for x, y in skirt:
@@ -687,6 +734,11 @@ def _front(c, L, R, frame, back):
                     c.tone(x, ty + 13, 0)
                 c.tone(15, ty + 14, 0)
                 c.tone(15, ty + 15, 0)
+                for y in range(ty + 16, 39):
+                    c.tone(12, y, 3 if y % 3 else 2)
+                for x in range(10, 22):
+                    if (x * 5) % 3 == 0:
+                        c.tone(x, 39 + (x % 2), 0)
                 c.draw([(11, ty), (11, ty + 1), (20, ty), (20, ty + 1)], R["strap"], "strap", idx=1)
                 for x in (12, 19):
                     c.set(x, ty + 2, R["buckle"], 3)
@@ -751,6 +803,11 @@ def _front(c, L, R, frame, back):
                 fold = 10 - b if side == 0 else 21 + b
                 for y in range(ty + 11, hemc):
                     c.tone(fold + (st if y >= hemc - 1 else 0), y, 1)
+                    if side == 0 and y < hemc - 1:
+                        c.tone(fold - 1 + (y - ty - 11) // 4, y, 3 if (y - ty) % 2 else 2)
+                if side == 0:
+                    for y in range(ty + 2, ty + 8):
+                        c.tone(9 - b, y, 3)
                 for y in range(ty + 1, hemc + 1):
                     c.set(edge + (st if y >= hemc - 1 else 0), y, lin, 3 if side == 0 else 2, "lining")
                     # stitched pockets / toggles down the front edge
@@ -778,8 +835,12 @@ def _front(c, L, R, frame, back):
             ax = 6 - 2 * b if i == 0 else 23 + b
             sw = (1 if fwd[1 - i] else -1) if st else 0
             a1 = ty + 10 + sw
-            pts = _rect(ax, ty + 1, aw, a1 - ty)
-            pts = [p for p in pts if not (p[1] == ty + 1 and p[0] == (ax if i == 0 else ax + aw - 1))]
+            cx = ax + (aw - 1) / 2
+            out = -0.6 if i == 0 else 0.6
+            pts = _limb(ty + 1, a1, cx - out * 0.6, cx + out, aw + 1, aw)
+            pts = [p for p in pts if not (p[1] == ty + 1 and p[0] in (min(q[0] for q in pts if q[1] == ty + 1),
+                                                                      max(q[0] for q in pts if q[1] == ty + 1)))]
+            ax = round(cx + out - (aw - 1) / 2)
             cuts = (0.3, 0.75) if i == 0 else (0.0, 0.45)
             if L["sleeves"] == "rolled":
                 mid = ty + 5
@@ -799,7 +860,9 @@ def _front(c, L, R, frame, back):
                         else:
                             c.tone(x, y, 1)
             hand = _rect(ax, a1 + 1, aw, 3)
-            hand.remove((ax if i == 0 else ax + aw - 1, a1 + 3))
+            hand.remove((ax, a1 + 3))
+            hand.remove((ax + aw - 1, a1 + 3))
+            hand.append((ax + (aw - 1) // 2, a1 + 3))
             c.draw(hand, R["skin"], "hand", shade=(0.8, 0.2, cuts), sep=0)
 
     # Cloak over the shoulders.
@@ -854,15 +917,27 @@ def _front(c, L, R, frame, back):
             c.set(20, ty - 5, R["white"], 3)
 
     # Head, hair and face.
-    c.draw(_rows(_head_rows(hy)), R["skin"], "head", shade=(0.76, 0.3, (0.1, 0.84)), sep=0)
+    head = _head_rows(hy)
     if back:
+        head = head[:14] + [(hy + 14, 10, 21), (hy + 15, 12, 19), (hy + 16, 13, 18), (hy + 17, 13, 18)]
+    c.draw(_rows(head), R["skin"], "head", shade=(0.76, 0.3, (0.1, 0.84)), sep=0)
+    if back:
+        for x, y in _rows([(hy + 14, 10, 21), (hy + 15, 12, 19), (hy + 16, 13, 18), (hy + 17, 13, 18)]):
+            c.tone(x, y, 1 if y < hy + 17 else 0)
         _hair(c, L, R, hy, "back")
     else:
         _hair(c, L, R, hy, "front")
+        for (x, y), q in list(c.px.items()):
+            if q[2] == "head" and c.has(x, y - 1, "hair") and c.has(x, y + 1, "head") and c.px[(x, y + 1)][1] > 2:
+                c.tone(x, y + 1, 2)
+        for x in (11, 12, 19, 20):
+            if c.has(x, hy + 10, "head"):
+                c.tone(x, hy + 10, 1)
         _face_front(c, L, R, hy)
         _beard(c, L, R, hy, "front")
     if L["hat"] == "mitre":
         _mitre(c, R, hy, "back" if back else "front")
+    c.fray(("coat", "cloak", "cloakback", "apron", "body"))
 
 
 # ---------------------------------------------------------------- side
@@ -953,10 +1028,10 @@ def _side(c, L, R, frame, far):
     # Body.
     if gar == "dress":
         bod = _rows([(ty, 12, 19)] + [(y, 11, 20) for y in range(ty + 1, ty + 9)])
-        skirt = _trapezoid(ty + 9, 44, 11, 20, 9, 22, sway * 2)
+        skirt = _round_hem(_trapezoid(ty + 9, 44, 11, 20, 9, 22, sway * 2))
     elif gar == "robe":
         bod = _rows([(ty, 12, 19)])
-        skirt = _trapezoid(ty + 1, 44, 11, 20, 9, 22, sway * 2)
+        skirt = _round_hem(_trapezoid(ty + 1, 44, 11, 20, 9, 22, sway * 2))
     else:
         bod = _rows([(ty, 12, 19 + b)] + [(y, 11 - b, 20 + b) for y in range(ty + 1, hip - 2)])
         skirt = _trapezoid(hip - 2, hip, 11 - b, 20 + b, 10 - b, 21 + b, sway)
@@ -1055,6 +1130,7 @@ def _side(c, L, R, frame, far):
     _beard(c, L, R, hy, "side")
     if L["hat"] == "mitre":
         _mitre(c, R, hy, "side")
+    c.fray(("coat", "cloak", "apron", "body"))
 
 
 def person(look, facing="down", frame=0):

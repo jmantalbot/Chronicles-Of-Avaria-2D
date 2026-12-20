@@ -1,7 +1,7 @@
 {
   "jason": {
     "name": "Jason",
-    "look": {"sprite": "jason", "skin": [240, 198, 162], "hair": [224, 198, 134], "eyes": [112, 70, 40], "hair_style": "untidy", "body": [138, 96, 60], "legs": [62, 58, 72], "boots": [104, 66, 42], "boot_h": 8, "belt": [74, 48, 32], "coat": [72, 90, 128], "lining": [238, 224, 192], "sword": "white", "scabbard": [214, 208, 196], "brows": true},
+    "look": {"sprite": "jason", "skin": [204, 164, 138], "hair": [172, 158, 120], "eyes": [92, 60, 40], "hair_style": "untidy", "body": [92, 66, 48], "legs": [40, 40, 52], "boots": [70, 48, 36], "boot_h": 8, "belt": [50, 36, 30], "coat": [52, 60, 84], "lining": [176, 164, 138], "sword": "white", "scabbard": [168, 164, 158], "brows": true},
     "stats": {"max_hp": 60, "max_vg": 20, "atk": 10, "defn": 5, "mag": 8, "spd": 7},
     "spells": ["ampta", "na_deylo"],
     "growth": {"max_hp": 8, "max_vg": 3, "atk": 2, "defn": 1, "mag": 2, "spd": 1},
@@ -9,7 +9,7 @@
   },
   "collin": {
     "name": "Collin",
-    "look": {"sprite": "collin", "skin": [232, 186, 150], "hair": [226, 186, 92], "eyes": [70, 104, 146], "hair_style": "neat", "body": [86, 102, 64], "legs": [96, 74, 54], "boots": [84, 56, 40], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"},
+    "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"},
     "stats": {"max_hp": 54, "max_vg": 0, "atk": 9, "defn": 4, "mag": 0, "spd": 9},
     "spells": [],
     "growth": {"max_hp": 7, "atk": 2, "defn": 1, "spd": 1}
