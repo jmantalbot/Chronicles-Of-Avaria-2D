@@ -1,5 +1,6 @@
 {
   "name": "The Beach",
+  "music": "raid",
   "tint": [96, 102, 142],
   "legend": {".": "snow", ",": "path", "T": "pine", "R": "rock", "W": "water"},
   "rows": [

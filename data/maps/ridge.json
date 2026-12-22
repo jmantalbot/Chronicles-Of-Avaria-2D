@@ -1,5 +1,7 @@
 {
   "name": "The Ridge",
+  "music": "road",
+  "night": {"tint": [132, 138, 178], "if": ["raid"]},
   "legend": {".": "snow", ",": "path", "T": "pine", "R": "rock"},
   "rows": [
     "TTTTTTTTTTTTTTTTTTTTTT",
@@ -17,6 +19,15 @@
     "TTTT,TTTTTTTTTTTTTTTTT"
   ],
   "npcs": [
+    {"id": "doe_1", "name": "Cervidæ", "pos": [15, 3], "facing": "left", "unless": ["raid"],
+     "look": {"sprite": "cervidae"},
+     "lines": ["(Her fur is warm under my hand.)"]},
+    {"id": "doe_2", "name": "Cervidæ", "pos": [5, 5], "facing": "right", "unless": ["raid"],
+     "look": {"sprite": "cervidae"},
+     "lines": ["(They have always trusted us, here.)"]},
+    {"id": "cervidae", "name": "Cervidæ", "pos": [5, 10], "facing": "up", "if": ["raid"],
+     "look": {"sprite": "cervidae"},
+     "lines": ["..."]},
     {"name": "Daniel Danska", "pos": [11, 4], "facing": "down", "unless": ["daniel_said_yes"], "look": {"sprite": "daniel", "skin": [188, 140, 112], "hair": [146, 120, 82], "eyes": [56, 48, 42], "hair_style": "cropped", "beard": "full", "body": [92, 94, 106], "legs": [44, 40, 40], "boots": [44, 34, 30], "apron": [82, 54, 38], "apron_style": "leather", "build": "broad", "tall": 1, "sleeves": "rolled", "brows": true}, "lines": ["It's the most beautiful place in the world."]}
   ],
   "signs": [],

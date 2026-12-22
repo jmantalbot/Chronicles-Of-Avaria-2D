@@ -16,14 +16,16 @@ A scene plays once, when its trigger happens and its flags allow:
 
 - **Triggers (`on`):** `{"enter": map}`, `{"talk": npc name}`, `{"step": map, "at": [[x, y], ...]}`.
 - **Flags:** a scene's `id` becomes a flag as it starts. `if` and `unless` work the same on scenes, NPCs, warps and `data/defeat.json`. A warp whose flags aren't met says its `closed` lines instead.
-- **Steps (`do`):** `say` (with `by`), `card`, `warp` (with `at`, `facing`), `set`, `party`, `goal`, `italos`, `give`, `heal`, `losing_battle`, `sparring`, and the staging steps below.
+- **Steps (`do`):** `say` (with `by`), `card`, `warp` (with `at`, `facing`), `set`, `party`, `goal`, `italos`, `give`, `heal`, `losing_battle`, `sparring`, `music`, and the staging steps below.
   - `{"walk": name, "to": [x, y]}` finds the way round walls and people (or give a `path` of directions). `"run": true` hurries; `"wait": false` lets the scene carry on meanwhile.
   - `{"glide": [names], "by": [tiles right, tiles down], "for": seconds}` carries people and boats over any ground. `{"place": name, "at": [x, y]}` puts someone somewhere at once.
+  - `{"mount": name, "on": animal}` climbs onto an NPC animal (`"on": null, "at": [x, y]` gets down); the ride carries on through a `warp`, and `"run": true` gallops. A `glide` with `"leap": pixels` jumps in an arc.
   - `{"toss": name, "to": [x, y], "skips": 3}` throws a stone (`"star": true`: a sea star).
   - A name is a character's, or an NPC's `id` where several share a name. `{"turn": name, "to": "up"}`; `{"pause": seconds}`.
-  - `{"act": name, "pose": ..., "for": seconds}`: `rummage`, `strain`, `struggle`, `sit`, `weep` or `fallen`. Without `for` it holds until `"pose": null`. NPCs can start with a `pose`; `{"carry": name, "sword": true or false}`; `{"wear": party id, "look": {...}}` changes how a member is drawn from then on.
+  - `{"act": name, "pose": ..., "for": seconds}`: `rummage`, `strain`, `struggle`, `sit`, `weep`, `fly` (the dove) or `fallen`. Without `for` it holds until `"pose": null`. NPCs can start with a `pose`; `{"carry": name, "sword": true, false, "white" or "black"}`; `{"weapon": id, "equip": party id}` gives a weapon from `data/weapons.json` (`equip` is optional).
   - `losing_battle`: enemy ids. When they fall, the `then` group arrives with the line `more`, again and again; `defeat` is the closing line. Items used are given back.
   - `sparring`: enemy ids, with `lessons` (each a command to `do` and the lines to `say` first) and `end` lines. Only the lesson's command can be chosen.
+- **The party** walks behind whoever leads, and a scene can move them by name. Anyone holding a pose stays where they are.
 - **Cutting to a new place:** `warp`, then `card`: the card shows before the map fades in.
 - **Doors:** a warp on a solid tile is taken by facing it and pressing confirm.
 
@@ -34,4 +36,5 @@ A scene plays once, when its trigger happens and its flags allow:
 ## Consequences
 - A save file must include `flags`, `goal` and `away`.
 - A walk that would run into something raises an error, so `tests/test_smoke.py` and `tests/test_chapter_2.py` catch it by playing the story.
+- Whoever speaks must be on the map: `tests/test_chapter_2.py` checks every line. A letter speaks as "Amelia's letter".
 - Prefer staging to narration: show it if a step can.

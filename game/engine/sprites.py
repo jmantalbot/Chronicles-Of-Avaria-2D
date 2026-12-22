@@ -26,6 +26,7 @@ import pygame
 
 from game.engine.pixel import ellipse_pixels, outline
 W, H = 32, 48
+SWORDS = {"white": (236, 236, 242), "black": (56, 54, 74), "steel": (176, 184, 200)}
 RUMMAGE = 3  # frames 3 to 5, facing down: digging through a satchel, then the coat
 
 DEFAULT = {
@@ -262,7 +263,7 @@ def _prep(look):
     for k in ("coat", "cloak", "apron", "stole", "ribbon", "sword_color"):
         R[k] = _ramp(col(k)) if look.get(k) else None
     if L["sword"] and not R["sword_color"]:
-        R["sword_color"] = _ramp((236, 236, 242) if L["sword"] == "white" else (176, 184, 200))
+        R["sword_color"] = _ramp(SWORDS.get(L["sword"], SWORDS["steel"]))
     R["white"] = _ramp((246, 244, 250))
     R["blush"] = _ramp(_mix(col("skin"), (232, 96, 104), 0.38))
     R["feather"] = _ramp((206, 70, 56))
@@ -1250,10 +1251,10 @@ def longboat():
     return outline(s)
 
 
-def white_sword():
-    """The white sword hanging point down: marble pale, with signs along the blade no one can read."""
+def held_sword(kind):
+    """The white sword, or its black twin, point down: signs along the blade that no one can read."""
     s = pygame.Surface((11, 42), pygame.SRCALPHA)
-    ramp = _ramp((236, 236, 242))
+    ramp = _ramp(SWORDS[kind])
     for y in range(12, 41):
         half = 1 if y < 38 else 0
         for x in range(5 - half, 6 + half):

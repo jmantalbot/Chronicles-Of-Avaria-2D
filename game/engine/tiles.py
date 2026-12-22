@@ -752,6 +752,45 @@ def rock(s, c):
 FLAME = [(92, 30, 24), (164, 62, 30), (218, 118, 46), (246, 194, 104)]
 
 
+def cliff(s, c):
+    """A bare rock face, some tiles high, with snow lying along its lip and heaped at its foot."""
+    _ground(s, c)
+    first, last = c.n(0, -1) != "cliff", c.n(0, 1) != "cliff"
+    ends = c.n(-1, 0) not in ("cliff", "pine", None), c.n(1, 0) not in ("cliff", "pine", None)
+    points = []
+    for cy in range(-1, 4):       # broken faces around scattered points, repeating every 4 tiles
+        for cx in range(-1, 5):
+            gx, gy = c.x * 4 + cx, c.y * 3 + cy
+            k = (gx % 16, gy % 12)
+            points.append((cx * 8 + 8 * _hash(*k, 170), cy * 11 + 11 * _hash(*k, 171), _hash(*k, 172)))
+    for x in range(T):
+        wx = (c.x % 4) * T + x
+        lip = 5 + int(5 * _hash(wx // 4, 0, 173)) if first else 0
+        foot = T - 4 - int(6 * _hash(wx // 5, 1, 173)) if last else T
+        for y in range(T):
+            if ends[0] and x < 4 * _hash(y // 4, 2, 173) or ends[1] and T - 1 - x < 4 * _hash(y // 4, 3, 173):
+                continue
+            if y < lip:
+                if y >= lip - 2:
+                    s.set_at((x, y), SNOW[5] if y == lip - 2 else SNOW[3])
+                continue
+            if y >= foot:
+                if y < foot + 2:
+                    s.set_at((x, y), SNOW[2])
+                continue
+            (d1, tone), (d2, _) = sorted(((x - px) ** 2 * 2.2 + (y - py) ** 2 * 0.7, k) for px, py, k in points)[:2]
+            lit = 0.3 + (tone - 0.5) * 0.8 + (0.18 if first else 0) - (y / T * 0.2 if last else 0)
+            i = 4 if lit > 0.68 else 3 if lit > 0.42 else 2 if lit > 0.14 else 1
+            if d2 - d1 < 14:
+                i = max(i - 2, 0)
+            if first and y < lip + 3:
+                i = 0
+            col = ROCK[i]
+            if tone > 0.8 and d2 - d1 < 40 and (x + y) % 3:
+                col = SNOW[3]         # snow caught in its cracks
+            s.set_at((x, y), col)
+
+
 def pirate_fire(s, c):
     """Burning oil on a heap of driftwood: the pirates light one for every captive."""
     _ground(s, c)
@@ -1504,7 +1543,8 @@ def _missing(s, c):
 
 MAKERS = {
     "snow": snow, "drift": drift, "path": path, "ice": ice, "water": water,
-    "pine": pine, "rock": rock, "pirate_fire": pirate_fire, "roof": roof, "wall": wall, "chapel": chapel,
+    "pine": pine, "rock": rock, "cliff": cliff, "pirate_fire": pirate_fire,
+    "roof": roof, "wall": wall, "chapel": chapel,
     "door": door, "chapel_door": chapel_door, "pier": pier,
 }
 OUTDOORS = frozenset(MAKERS)  # interiors.py adds the rest

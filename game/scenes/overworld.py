@@ -7,7 +7,7 @@ from functools import cache
 import pygame
 
 from game import data, settings
-from game.engine import art, ui
+from game.engine import art, music, ui
 from game.engine.app import Scene
 from game.engine.backdrops import BAYER
 from game.scenes.card import Card
@@ -30,10 +30,14 @@ class Overworld(Scene):
         self.time = 0.0
         self.script = deque()    # story steps still to play
         self.goal_time = 0.0
+        self.player = None
+        self.followers = []      # the rest of the party, walking behind
+        self.puffs = []          # snow kicked up: [x, y, vx, vy, seconds left]
         self.walks = []          # story walks under way
         self.glides = []         # people and boats being carried along, whatever the ground
         self.stone = None        # a stone in flight
         self.brief = None        # who is holding a pose only until the pause ends
+        self.pace = settings.WALK_SPEED
         self.pause = 0.0         # seconds before the next story step
         self.load_map(app.state.map_id, app.state.pos, app.state.facing)
 
@@ -41,11 +45,22 @@ class Overworld(Scene):
         state = self.app.state
         state.map_id, state.pos, state.facing = map_id, tuple(pos), facing
         self.map = TileMap(map_id)
+        mount = self.player and self.player.mount
         self.player = Actor(*pos, state.party[0].look, facing)
+        self.player.mount = mount if self.script else None  # a story ride carries on into the next map
+        self.puffs.clear()
+        self.tune = None  # a tune a story scene asked for, until the next map
+        self.gather_followers()
         self.place_npcs()
+        night = self.map.night
+        self.tint = night["tint"] if night and state.met(night) else self.map.tint
         self.entered = True  # look for a story scene that starts on arrival
         self.banner = 2.0  # seconds to show the map name
         self.fade = 1.0
+
+    def map_tune(self):
+        tunes = self.map.music
+        return tunes if isinstance(tunes, str) else next(t["play"] for t in tunes if self.app.state.met(t))
 
     def place_npcs(self, keep=False):
         """Who is on the map depends on how far the story has got. Those who stay keep their place."""
@@ -57,6 +72,47 @@ class Overworld(Scene):
                 npc.data = n
                 npc.pose = n.get("pose", npc.pose)
                 self.npcs.append(npc)
+
+    def gather_followers(self):
+        """The rest of the party falls in behind whoever leads."""
+        p = self.player
+        self.trail = [(p.x, p.y)]  # every tile the leader has stood on, on this map
+        self.followers = [Actor(p.x, p.y, m.look, p.facing) for m in self.app.state.party[1:]]
+        for f, m in zip(self.followers, self.app.state.party[1:], strict=True):
+            f.member = m
+        if self.map.horses and self.app.state.met(self.map.horses):
+            for a, coat in zip([p, *self.followers], ("bay", "grey", "bay", "grey"), strict=False):
+                a.mount = Actor(p.x, p.y, {"sprite": coat})
+
+    def follow(self, dt):
+        """Everyone walks in the leader's footsteps."""
+        p, party = self.player, self.app.state.party
+        staged = [w["actor"] for w in self.walks]
+        if [f.member for f in self.followers] != party[1:]:
+            p.look = party[0].look
+            self.gather_followers()
+        if (p.x, p.y) != self.trail[-1]:
+            self.trail.append((p.x, p.y))
+            gap = 2 if p.mount else 1  # horses need more room
+            for i, f in enumerate(self.followers, 1):
+                if self.script and (f.pose or f in staged):
+                    continue  # the scene has them doing something else
+                at = self.trail[max(0, len(self.trail) - 1 - i * gap)]
+                if (f.x, f.y) != at:
+                    dx, dy = at[0] - f.x, at[1] - f.y
+                    f.facing = ("right" if dx > 0 else "left") if abs(dx) > abs(dy) else "down" if dy > 0 else "up"
+                    f.x, f.y = at
+                    f.moving, f.pose = True, None
+        for f in self.followers:
+            if f not in staged:
+                far = max(abs(f.x * T - f.px), abs(f.y * T - f.py)) / T
+                f.update(dt, self.pace * max(1.0, far))
+
+    def kick_up(self, actor, count):
+        """Snow thrown up by hooves."""
+        for _ in range(count):
+            self.puffs.append([actor.px + random.uniform(-14, 46), actor.py + 28 + random.uniform(-2, 4),
+                               random.uniform(-26, 26), random.uniform(-46, -12), 0.4])
 
     # ------------------------------------------------------------- story
     def play(self, **trigger):
@@ -76,6 +132,9 @@ class Overworld(Scene):
         """Whoever a story step means: the player's character, or an NPC by "id" or name."""
         if name == self.app.state.party[0].name:
             return self.player
+        for f in self.followers:
+            if f.member.name == name:
+                return f
         return next(n for n in self.npcs if name in (n.data.get("id"), n.data["name"]))
 
     def route(self, actor, goal):
@@ -103,6 +162,8 @@ class Overworld(Scene):
         for walk in self.walks:
             actor, path = walk["actor"], walk["path"]
             actor.update(dt, walk["speed"])
+            if actor.mount and actor.moving and random.random() < dt * 24:
+                self.kick_up(actor, 2)
             if not actor.moving and path and not actor.try_step(path.pop(0), self.map, []):
                 raise ValueError(f"a story walk on {self.map.id} runs into something at {actor.facing_tile()}")
         self.walks = [w for w in self.walks if w["actor"].moving or w["path"]]
@@ -113,10 +174,15 @@ class Overworld(Scene):
                 a.px += g["by"][0] * T * step / g["for"]
                 a.py += g["by"][1] * T * step / g["for"]
                 a.x, a.y = round(a.px / T), round(a.py / T)
+                if "leap" in g:
+                    a.lift = max(0.0, math.sin(math.pi * (1 - g["left"] / g["for"]))) * g["leap"]
+                    if g["left"] <= 0:
+                        a.lift = 0
+                        self.kick_up(a, 26)
         self.glides = [g for g in self.glides if g["left"] > 0]
         if self.stone and self.stone.done(dt):
             self.stone = None
-        for a in [self.player, *self.npcs]:
+        for a in [self.player, *self.npcs, *self.followers]:
             a.pose_time += dt
         self.pause = max(0.0, self.pause - dt)
         if self.brief and not self.pause:
@@ -132,10 +198,18 @@ class Overworld(Scene):
             actor = self.actor(step["walk"])
             path = list(step["path"]) if "path" in step else self.route(actor, step["to"])
             speed = settings.RUN_SPEED if step.get("run") else settings.WALK_SPEED
+            if actor.mount and step.get("run"):
+                speed = settings.GALLOP_SPEED
+            actor.pose = None
             self.walks.append({"actor": actor, "path": path, "speed": speed, "wait": step.get("wait", True)})
         elif "glide" in step:
             self.glides.append({"actors": [self.actor(n) for n in step["glide"]], "by": step["by"],
-                                "for": step["for"], "left": step["for"], "wait": step.get("wait", True)})
+                                "for": step["for"], "left": step["for"], "wait": step.get("wait", True),
+                                **({"leap": step["leap"]} if "leap" in step else {})})
+        elif "music" in step:
+            self.tune = step["music"]
+        elif "mount" in step:
+            self.mount(self.actor(step["mount"]), step)
         elif "place" in step:
             actor = self.actor(step["place"])
             actor.x, actor.y = step["at"]
@@ -154,11 +228,14 @@ class Overworld(Scene):
             if step["pose"] == "rummage":
                 actor.facing = "down"
         elif "carry" in step:
-            self.actor(step["carry"]).carrying = step["sword"]
-        elif "wear" in step:
-            member = next(m for m in state.party if m.id == step["wear"])
-            member.look = {**member.look, **step["look"]}
-            self.player.look = state.party[0].look
+            actor = self.actor(step["carry"])
+            held = step["sword"]  # true: their own; or "white" or "black"
+            actor.carrying = actor.look.get("sword", "white") if held is True else held
+        elif "weapon" in step:
+            state.weapons.append(step["weapon"])
+            if "equip" in step:
+                next(m for m in state.party if m.id == step["equip"]).equip(step["weapon"])
+                self.player.look = state.party[0].look
         elif "warp" in step:
             self.load_map(step["warp"], step["at"], step.get("facing", "down"))
         elif "card" in step:
@@ -170,6 +247,7 @@ class Overworld(Scene):
         elif "party" in step:
             state.set_party(step["party"])
             self.player.look = state.party[0].look
+            self.gather_followers()
         elif "goal" in step:
             state.goal = step["goal"]
             self.goal_time = GOAL_TIME
@@ -186,9 +264,25 @@ class Overworld(Scene):
         else:
             raise ValueError(f"unknown story step: {step}")
 
+    def mount(self, actor, step):
+        """Climb onto the animal named by "on", or with null get down at a tile and leave it standing."""
+        if step["on"]:
+            animal = self.actor(step["on"])
+            self.npcs.remove(animal)
+            actor.mount, actor.facing = animal, animal.facing
+            actor.x, actor.y = animal.x, animal.y
+        else:
+            animal, actor.mount = actor.mount, None
+            animal.x, animal.y, animal.facing, animal.pose = actor.x, actor.y, actor.facing, None
+            animal.px, animal.py = actor.x * T, actor.y * T
+            self.npcs.append(animal)
+            actor.x, actor.y = step["at"]
+        actor.px, actor.py = actor.x * T, actor.y * T
+
     # ------------------------------------------------------------ update
     def update(self, dt):
         self.time += dt
+        music.play(self.tune or self.map_tune())
         self.banner = max(0.0, self.banner - dt)
         self.goal_time = max(0.0, self.goal_time - dt)
         if self.pending_warp:
@@ -199,6 +293,14 @@ class Overworld(Scene):
                 self.load_map(w["to"], w["dest"], w["facing"])
             return
         self.fade = max(0.0, self.fade - dt * 3)
+        self.pace = settings.RUN_SPEED if self.input.held("run") else settings.WALK_SPEED
+        self.follow(dt)
+        for f in self.puffs:
+            f[0] += f[2] * dt
+            f[1] += f[3] * dt
+            f[3] += 130 * dt
+            f[4] -= dt
+        self.puffs = [f for f in self.puffs if f[4] > 0]
 
         if self.entered and not self.script:
             self.entered = False
@@ -214,8 +316,7 @@ class Overworld(Scene):
             return
 
         p = self.player
-        speed = settings.RUN_SPEED if self.input.held("run") else settings.WALK_SPEED
-        if p.update(dt, speed):
+        if p.update(dt, self.pace):
             self.on_step()
             if self.pending_warp or self.app.scenes[-1] is not self:
                 return
@@ -302,25 +403,29 @@ class Overworld(Scene):
         frame = int(self.time * 3) % len(self.map.ground)
         surf.blit(self.map.ground[frame], (-cam[0], -cam[1]))
         # Draw actors top to bottom so lower ones overlap higher ones.
-        for actor in sorted(self.npcs + [self.player], key=lambda a: a.py):
+        for actor in sorted(self.followers + self.npcs + [self.player], key=lambda a: a.py):
             actor.draw(surf, cam)
+        for x, y, _, _, left in self.puffs:
+            size = 1 + int(left * 8)
+            surf.fill((214, 222, 238), (round(x - cam[0]), round(y - cam[1]), size, size))
         if self.stone:
             self.stone.draw(surf, cam)
         surf.blit(self.map.front, (-cam[0], -cam[1]))
-        if self.map.tint:
-            surf.fill(self.map.tint, special_flags=pygame.BLEND_RGB_MULT)
+        if self.tint:
+            surf.fill(self.tint, special_flags=pygame.BLEND_RGB_MULT)
         for x, y in self.map.fires:
             glow = firelight(int(self.time * 7) % 3)
             surf.blit(glow, glow.get_rect(center=(x * T + T // 2 - cam[0], y * T + T // 2 - cam[1])),
                       special_flags=pygame.BLEND_RGB_ADD)
-        if self.map.light and self.app.state.met(self.map.light):
+        light = self.map.light
+        if light and any(self.app.state.met(when) for when in light.get("when", [light])):
             surf.blit(self.map.light_frames[frame], (-cam[0], -cam[1]), special_flags=pygame.BLEND_RGB_MULT)
         hanging = self.map.white_sword
         if hanging and self.app.state.met(hanging):  # drawn over the dark: it makes its own light
             x, y = hanging["pos"][0] * T + T // 2 - cam[0], hanging["pos"][1] * T + 34 - cam[1]
             glow = swordlight(int(4 + 2 * math.sin(self.time * 1.6)))
             surf.blit(glow, glow.get_rect(center=(x, y)), special_flags=pygame.BLEND_RGB_ADD)
-            surf.blit(art.white_sword(), art.white_sword().get_rect(center=(x, y)))
+            surf.blit(art.held_sword(), art.held_sword().get_rect(center=(x, y)))
         if not self.map.indoors:
             self.snowfall.draw(surf, cam, self.time)
 

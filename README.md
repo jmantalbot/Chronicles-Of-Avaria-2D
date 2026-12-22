@@ -66,6 +66,12 @@ With Claude Code the path is `/plan` → `/implement` → `/validate` → `/revi
 `/create-pr`. GitHub Actions runs lint and tests on every PR. The rules for agents
 (and people) are in [AGENTS.md](AGENTS.md).
 
+## Changing the music
+
+Tunes are written in `data/music.json` and rendered with
+`.venv\Scripts\python tools/compose.py`. To use your own recording, save it as
+`assets/music/<name>.ogg`. How to write one: `docs/decisions/0003-music-as-data.md`.
+
 ## Adding your art
 
 Anything without a PNG is drawn by code as a placeholder (`game/engine/art.py`).

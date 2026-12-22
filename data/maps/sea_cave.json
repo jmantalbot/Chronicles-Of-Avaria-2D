@@ -1,5 +1,6 @@
 {
   "name": "The Sea Cave",
+  "music": "cave",
   "indoors": true,
   "light": {"ambient": [116, 124, 156]},
   "legend": {

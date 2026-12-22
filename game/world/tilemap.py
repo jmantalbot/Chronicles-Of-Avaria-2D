@@ -21,6 +21,7 @@ TILE_RULES = {
     "water": {"solid": True},
     "pine": {"solid": True},
     "rock": {"solid": True},
+    "cliff": {"solid": True},
     "pirate_fire": {"solid": True},
     "wall": {"solid": True},
     "chapel": {"solid": True},
@@ -62,6 +63,12 @@ TILE_RULES = {
     "crag": {"solid": True},
     "cave_mouth": {"solid": True},
     "clock": {"solid": True},
+    "stained_glass": {"solid": True},
+    "crucifix": {"solid": True},
+    "altar": {"solid": True},
+    "candelabra": {"solid": True},
+    "pew": {"solid": True},
+    "bed": {"solid": True},
 }
 
 
@@ -79,10 +86,13 @@ class TileMap:
         self.encounters = d.get("encounters")
         self.white_sword = d.get("white_sword")  # {"pos": ..., "unless": ...}: where it hangs
         self.tint = d.get("tint")  # [r, g, b] the whole view is multiplied by, e.g. for night
+        self.night = d.get("night")  # {"tint": ..., "if": flags}: a tint for part of the story
         self.fires = [(x, y) for y in range(self.h) for x in range(self.w) if self.grid[y][x] == "pirate_fire"]
+        self.music = d["music"]  # a tune, or a list of {"play": tune, "if": flags}: the first that fits
         self.indoors = d.get("indoors", False)
+        self.horses = d.get("horses")  # {"if": flags}: the party rides here
         self.ground, self.front = self._render()
-        # "light": {"ambient": colour, "if"/"unless": flags}: how dark it is away from fires and windows.
+        # "light": {"ambient": colour, "when": [flags, ...]}: how dark it is away from fires and windows.
         self.light = d.get("light")
         self.light_frames = interiors.light(self.grid, self.light["ambient"]) if self.light else []
 

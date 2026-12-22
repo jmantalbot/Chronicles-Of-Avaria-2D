@@ -1,5 +1,6 @@
 {
   "name": "The Inn",
+  "music": [{"play": "lament", "if": ["raid"]}, {"play": "inn"}],
   "indoors": true,
   "light": {"ambient": [114, 100, 118]},
   "legend": {

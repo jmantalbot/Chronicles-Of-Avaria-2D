@@ -19,6 +19,10 @@ def enemies():
     return load("enemies")
 
 
+def weapons():
+    return load("weapons")
+
+
 def eldera():
     return load("eldera")
 

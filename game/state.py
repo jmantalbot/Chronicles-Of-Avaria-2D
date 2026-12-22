@@ -25,6 +25,7 @@ class Combatant:
     hp: int = -1
     vg: int = -1
     is_enemy: bool = False
+    weapon: str = ""  # an id in data/weapons.json
     guarding: bool = False  # chose Defend; lasts until their next turn
 
     def __post_init__(self):
@@ -41,6 +42,11 @@ class Combatant:
         before = self.hp
         self.hp = min(self.max_hp, self.hp + amount)
         return self.hp - before
+
+    def equip(self, weapon_id):
+        """Take up a weapon. How it is drawn, on the map and in battle, follows from it."""
+        self.weapon = weapon_id
+        self.look = {**self.look, **data.weapons()[weapon_id]["look"]}
 
     def restore_all(self):
         self.hp, self.vg = self.max_hp, self.max_vg
@@ -90,6 +96,7 @@ class GameState:
     pos: tuple = (0, 0)
     facing: str = "down"
     flags: set = field(default_factory=set)  # story progress, e.g. {"chapter_1_done"}
+    weapons: list = field(default_factory=list)  # weapon ids the party owns
     goal: str = ""  # what the player should do next
     away: dict = field(default_factory=dict)  # members who left the party, by id, as they were
 

@@ -30,12 +30,24 @@ def _talk(ow, name):
     raise AssertionError(f"nobody can reach {name}")
 
 
+def _hear(monkeypatch):
+    """Whoever speaks in a story scene must be there to be seen. (A letter is only read.)"""
+    run_step = Overworld.run_step
+
+    def check(ow, step):
+        if "by" in step and "say" in step and not step["by"].endswith("letter"):
+            ow.actor(step["by"])  # raises if they aren't on the map
+        run_step(ow, step)
+    monkeypatch.setattr(Overworld, "run_step", check)
+
+
 def _step_to(ow, x, y):
     ow.player.x, ow.player.y = x, y
     ow.on_step()
 
 
-def test_chapter_two_plays_through(app):
+def test_chapter_two_plays_through(app, monkeypatch):
+    _hear(monkeypatch)
     random.seed(0)
     app.state = state = GameState.new_game()
     state.set_party(["jason"])
@@ -68,7 +80,9 @@ def test_chapter_two_plays_through(app):
     assert all(m.hp == m.max_hp for m in state.party) and state.items == {"medicine": 3}
 
     assert not {"Sierra", "Amelia"} & {n.data["name"] for n in ow.npcs}
-    _talk(ow, "Bishop Alakhine")
+    ow.player.x, ow.player.y, ow.player.facing = 16, 5, "up"  # the church door
+    ow.interact()
     _settle(app, ow)
+    assert "horses" in state.flags and [f.member.id for f in ow.followers] == ["collin"]
     assert state.goal.startswith("Take the road east")
     assert all(state.met(w) for w in ow.map.warps.values() if w["to"] == "snowy_plains")

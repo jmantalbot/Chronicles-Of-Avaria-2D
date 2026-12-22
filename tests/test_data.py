@@ -30,7 +30,7 @@ def test_npcs_warps_and_encounters_point_at_real_things(map_id):
     d = data.map_data(map_id)
     for npc in d.get("npcs", []):
         afloat = npc["look"].get("sprite") == "longboat"
-        assert _walkable(map_id, npc["pos"]) != afloat, npc["name"]
+        assert _walkable(map_id, npc["pos"]) != afloat or npc["look"].get("sprite") == "dove", npc["name"]
     for warp in d.get("warps", []):
         assert warp["to"] in MAPS
         assert _walkable(warp["to"], warp["dest"])
@@ -51,8 +51,8 @@ def test_party_spells_and_start_exist():
 
 
 STEPS = {"say", "card", "warp", "set", "party", "goal", "italos", "give", "heal", "losing_battle", "sparring",
-         "walk", "turn", "pause", "act", "carry", "wear",
-         "glide", "place", "toss"}
+         "walk", "turn", "pause", "act", "carry", "weapon",
+         "glide", "place", "toss", "mount", "music"}
 
 
 def _all_flags():
@@ -73,6 +73,8 @@ def test_story_scenes_point_at_real_things():
             assert _walkable(on["step"], pos), scene["id"]
         for step in scene["do"]:
             assert len(STEPS & set(step)) == 1, step
+            if step.get("music"):
+                assert step["music"] in data.load("music")
             if "warp" in step:
                 assert _walkable(step["warp"], step["at"]), step
             for enemy_id in step.get("losing_battle", []) + step.get("then", []) + step.get("sparring", []):
@@ -89,3 +91,16 @@ def test_every_flag_asked_for_is_set_somewhere():
         entries = entries + data.map_data(m).get("npcs", []) + data.map_data(m).get("warps", [])
     asked = {f for e in entries for key in ("if", "unless") for f in e.get(key, [])}
     assert asked <= _all_flags()
+
+
+def test_every_tune_is_recorded_and_its_bars_add_up():
+    scores = data.load("music")
+    for name, score in scores.items():
+        assert (settings.ASSETS / "music" / f"{name}.wav").exists(), f"run tools/compose.py {name}"
+        for part in score["form"]:
+            for _, tune in score[part]:
+                assert sum(int(n.split(":")[1]) for n in tune.split()) == score["steps"], (name, tune)
+    for m in MAPS:
+        tunes = data.map_data(m)["music"]
+        for t in [{"play": tunes}] if isinstance(tunes, str) else tunes:
+            assert t["play"] in scores

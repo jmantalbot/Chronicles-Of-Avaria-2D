@@ -1,5 +1,6 @@
 {
   "name": "The Beach",
+  "music": [{"play": "lament", "if": ["raid_aftermath"]}, {"play": "raid"}],
   "tint": [92, 96, 134],
   "legend": {".": "snow", ",": "path", "T": "pine", "R": "rock", "W": "water", "F": "pirate_fire"},
   "rows": [

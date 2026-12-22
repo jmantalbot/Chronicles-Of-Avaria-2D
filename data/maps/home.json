@@ -1,5 +1,6 @@
 {
   "name": "Home",
+  "music": [{"play": "lament", "if": ["raid"]}, {"play": "home"}],
   "indoors": true,
   "light": {"ambient": [122, 108, 122]},
   "legend": {
@@ -19,21 +20,27 @@
     "vvvvvvvvvvvv"
   ],
   "npcs": [
+    {"name": "Collin", "pos": [8, 6], "facing": "up", "if": ["collin_home"], "unless": ["raid"],
+     "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "brows": true, "mouth": "flat", "eyes_style": "stern"},
+     "lines": ["Sit. Eat. The shop will still be there in the morning.", "I'm proud of you, Jason."]},
+    {"name": "Amelia", "pos": [6, 6], "facing": "up", "if": ["betrothed"], "unless": ["raid"],
+     "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false},
+     "lines": ["We don't have to worry about getting caught."]},
     {"name": "Sierra", "pos": [7, 3], "facing": "left", "heals": true, "unless": ["chapter_1_done"],
      "look": {"sprite": "sierra", "skin": [212, 174, 148], "hair": [198, 168, 86], "eyes": [62, 94, 140], "hair_style": "bun", "garment": "dress", "body": [84, 56, 70], "apron": [160, 150, 130], "boots": [64, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false},
      "lines": ["Warm your hands a moment, then go. And button that coat.", "(Jason's strength is restored.)"]},
-    {"name": "Sierra", "pos": [7, 3], "facing": "left", "heals": true, "if": ["chapter_1_done"], "unless": ["raid_aftermath"],
+    {"name": "Sierra", "pos": [7, 3], "facing": "left", "heals": true, "if": ["chapter_1_done"], "unless": ["raid"],
      "look": {"sprite": "sierra", "skin": [212, 174, 148], "hair": [198, 168, 86], "eyes": [62, 94, 140], "hair_style": "bun", "garment": "dress", "body": [84, 56, 70], "apron": [160, 150, 130], "boots": [64, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false},
      "lines": ["Sit down and eat something before you freeze. You look like you walked here from Arctos.", "(Your strength is restored.)"]}
   ],
   "signs": [
     {"pos": [2, 2], "text": "Collin made the dresser. Mama has filled it with every plate she owns."},
     {"pos": [3, 2], "text": "Collin made the dresser. Mama has filled it with every plate she owns."},
-    {"pos": [8, 2], "text": "Frost has climbed halfway up the glass."},
-    {"pos": [9, 2], "text": "The stairs go up to my room. It is always colder up there."},
-    {"pos": [10, 2], "text": "The stairs go up to my room. It is always colder up there."}
+    {"pos": [8, 2], "text": "Frost has climbed halfway up the glass."}
   ],
   "warps": [
-    {"pos": [5, 8], "to": "sealenski", "dest": [6, 5], "facing": "down"}
+    {"pos": [5, 8], "to": "sealenski", "dest": [6, 5], "facing": "down"},
+    {"pos": [9, 2], "to": "bedroom", "dest": [4, 6], "facing": "up"},
+    {"pos": [10, 2], "to": "bedroom", "dest": [4, 6], "facing": "up"}
   ]
 }

@@ -2,7 +2,7 @@
 import math
 
 from game import settings
-from game.engine import art, ui
+from game.engine import art, music, ui
 from game.engine.app import Scene
 from game.scenes.overworld import Snowfall
 from game.state import GameState
@@ -17,6 +17,7 @@ class Title(Scene):
 
     def update(self, dt):
         self.t += dt
+        music.play("title")
         choice = self.menu.update(self.input)
         if choice == 0:
             from game.scenes.overworld import Overworld

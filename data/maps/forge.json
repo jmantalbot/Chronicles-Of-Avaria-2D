@@ -1,5 +1,6 @@
 {
   "name": "The Danska Forge",
+  "music": [{"play": "lament", "if": ["raid"]}, {"play": "forge"}],
   "indoors": true,
   "light": {"ambient": [112, 104, 128]},
   "white_sword": {"pos": [8, 1], "unless": ["sword_taken"]},
@@ -20,10 +21,16 @@
     "vvvvvvvvvvvvv"
   ],
   "npcs": [
+    {"name": "Daniel Danska", "pos": [7, 3], "facing": "up", "pose": "weep", "if": ["raid"], "unless": ["horses"],
+     "look": {"sprite": "daniel", "skin": [188, 140, 112], "hair": [146, 120, 82], "eyes": [56, 48, 42], "hair_style": "cropped", "beard": "full", "body": [92, 94, 106], "legs": [44, 40, 40], "boots": [44, 34, 30], "apron": [82, 54, 38], "apron_style": "leather", "build": "broad", "tall": 1, "sleeves": "rolled", "brows": true},
+     "lines": ["...", "(He is looking at the empty hook where the white sword hung. He does not turn round.)"]},
+    {"name": "Daniel Danska", "pos": [7, 3], "facing": "up", "if": ["horses"],
+     "look": {"sprite": "daniel", "skin": [188, 140, 112], "hair": [146, 120, 82], "eyes": [56, 48, 42], "hair_style": "cropped", "beard": "full", "body": [92, 94, 106], "legs": [44, 40, 40], "boots": [44, 34, 30], "apron": [82, 54, 38], "apron_style": "leather", "build": "broad", "tall": 1, "sleeves": "rolled", "brows": true},
+     "lines": ["I had a wife and a daughter in that house. Now I can hear the clock.", "Just keep moving forward, son. You are going to see her again. Do everything you can to bring her home."]},
     {"name": "Daniel Danska", "pos": [5, 3], "facing": "down", "unless": ["chapter_1_done"],
      "look": {"sprite": "daniel", "skin": [188, 140, 112], "hair": [146, 120, 82], "eyes": [56, 48, 42], "hair_style": "cropped", "beard": "full", "body": [92, 94, 106], "legs": [44, 40, 40], "boots": [44, 34, 30], "apron": [82, 54, 38], "apron_style": "leather", "build": "broad", "tall": 1, "sleeves": "rolled", "brows": true},
      "lines": ["Five in the morning."]},
-    {"name": "Daniel Danska", "pos": [5, 3], "facing": "down", "if": ["chapter_1_done"],
+    {"name": "Daniel Danska", "pos": [5, 3], "facing": "down", "if": ["chapter_1_done"], "unless": ["raid"],
      "look": {"sprite": "daniel", "skin": [188, 140, 112], "hair": [146, 120, 82], "eyes": [56, 48, 42], "hair_style": "cropped", "beard": "full", "body": [92, 94, 106], "legs": [44, 40, 40], "boots": [44, 34, 30], "apron": [82, 54, 38], "apron_style": "leather", "build": "broad", "tall": 1, "sleeves": "rolled", "brows": true},
      "lines": ["Back at my forge again, Jason?", "That white sword is heavier than it looks. Most men can't lift it twice."]}
   ],

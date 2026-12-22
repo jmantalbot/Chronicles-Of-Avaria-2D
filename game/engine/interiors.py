@@ -34,7 +34,7 @@ NIGHT = [(8, 10, 24), (14, 20, 42), (24, 34, 62), (40, 54, 88), (178, 192, 214)]
 
 FLOORS = {"boards", "dark_boards", "flags", "cave_floor"}
 WALLS = {"log_wall", "oak_wall", "stone_wall", "cave_wall"}
-ANIMATED = {"hearth", "forge_fire", "table", "bar", "tide_pool", "sea_window"}
+ANIMATED = {"hearth", "forge_fire", "table", "bar", "tide_pool", "sea_window", "altar", "candelabra"}
 _pictures = {}
 
 
@@ -1071,6 +1071,117 @@ def _clock(s, w, h, f):
     s.blit(outline(o), (0, 0))
 
 
+def _stained_glass(s, w, h, f):
+    """A tall pointed window, blue and red, with a golden cross in it."""
+    cx = w / 2 - 0.5
+    for y in range(4, h - 8):
+        for x in range(4, w - 4):
+            d = abs(x - cx)
+            arch = 11 if y > 18 else 11 * math.sqrt(max(0.0, 1 - ((18 - y) / 14) ** 2))
+            if d > arch:
+                continue
+            if d > arch - 2.4 or y > h - 11 or (y < 18 and d > arch - 3):
+                col = STONE[4] if x < cx else STONE[2]
+            else:
+                k = (x // 4 + y // 5) % 3
+                col = ((44, 62, 112), (66, 92, 146), (96, 42, 58))[k]
+                if d < 1.6 and 14 < y < h - 16 or abs(y - 25) < 1.6 and d < 6.5:
+                    col = GOLD[-1 if x < cx else -2]
+                elif x % 4 == 0 or y % 5 == 0:
+                    col = (20, 20, 30)
+            s.set_at((x, y), col)
+    fill(s, OUTLINE, 2, h - 8, w - 4, 4)
+    fill(s, STONE[4], 3, h - 8, w - 6, 1)
+
+
+def _crucifix(s, w, h, f):
+    """The Savior on the cross, arms outstretched, carved in pale wood."""
+    cx = w // 2
+    o = pygame.Surface((w, h), pygame.SRCALPHA)
+    fill(o, OAK[3], cx - 3, 1, 7, h - 4)
+    fill(o, OAK[4], cx - 3, 1, 1, h - 4)
+    fill(o, OAK[1], cx + 3, 1, 1, h - 4)
+    fill(o, OAK[3], cx - 30, 13, 61, 6)
+    fill(o, OAK[4], cx - 30, 13, 61, 1)
+    fill(o, OAK[1], cx - 30, 18, 61, 1)
+    for m in (-1, 1):                                              # the arms
+        for k in range(22):
+            y = 17 - round(k * 0.16)
+            fill(o, BONE[2] if m < 0 else BONE[1], cx + m * (4 + k), y - 1, 1, 3 if k < 20 else 2)
+            _put(o, cx + m * (4 + k), y - 1, BONE[3])
+    for y in range(16, 53):                                        # the body, narrowing to the feet
+        half = 5 if y < 21 else 4 if y < 32 else 5 if y < 38 else max(1.6, 4 - (y - 38) * 0.17)
+        for x in range(int(cx - half), int(cx + half) + 1):
+            col = BONE[3] if x < cx - 1 else BONE[2] if x < cx + 2 else BONE[1]
+            if 31 <= y < 38:
+                col = (206, 200, 190) if (x + y // 2) % 3 else (156, 150, 146)
+            o.set_at((x, y), col)
+    for y in (23, 26, 29):
+        fill(o, BONE[1], cx - 2, y, 4, 1)
+    fill(o, BONE[0], cx, 39, 1, 13)
+    for x, y in ellipse_pixels(cx - 1, 11, 3.6, 4.4):              # the head, bowed
+        o.set_at((x, y), BONE[2] if y > 9 else (92, 66, 50))
+    fill(o, (92, 66, 50), cx - 4, 9, 1, 7)
+    fill(o, (64, 48, 38), cx - 4, 8, 8, 1)
+    s.blit(outline(o), (0, 0))
+
+
+def _altar(s, w, h, f):
+    """A stone table under white linen, with two candles and an open book."""
+    _slab(s, STONE, 3, 13, w - 6, h - 15)
+    for x in range(2, w - 2):
+        drop = 21 + (2 if x % 9 < 5 else 0)
+        for y in range(10, drop):
+            s.set_at((x, y), (222, 218, 210) if y < 15 else (176, 172, 172) if x % 9 < 7 else (140, 138, 146))
+    fill(s, GOLD[3], 2, 19, w - 4, 1)
+    fill(s, (232, 226, 206), w // 2 - 8, 8, 16, 6)
+    fill(s, (150, 140, 124), w // 2, 8, 1, 6)
+    fill(s, CLOTH[2], w // 2 + 3, 13, 2, 5)
+    _candle(s, 11, 12, f)
+    _candle(s, w - 13, 12, f)
+
+
+def _candelabra(s, w, h, f):
+    """A tall iron stand of candles."""
+    fill(s, IRON[1], 15, 14, 2, h - 18)
+    fill(s, IRON[2], 15, 14, 1, h - 18)
+    fill(s, OUTLINE, 10, h - 5, 12, 2)
+    fill(s, IRON[1], 7, 16, 18, 2)
+    for x in (7, 15, 23):
+        fill(s, IRON[1], x, 13, 2, 4)
+        _candle(s, x, 13 if x != 15 else 9, f)
+
+
+def _pew(s, w, h, f):
+    """Seen from behind: the high back hides the legs of whoever sits beyond it."""
+    fill(s, OUTLINE, 0, 4, w, h - 8)
+    _grain(s, OAK, 1, 6, w - 2, h - 13, 160)
+    fill(s, OAK[4], 0, 4, w, 2)
+    fill(s, OAK[3], 0, 6, w, 1)
+    for x in range(0, w, 32):
+        fill(s, OAK[1], x + 14, 9, 4, h - 18)
+    for x in (0, w - 5):
+        _slab(s, OAK, x, 2, 5, h - 3)
+
+
+def _bed(s, w, h, f):
+    """A narrow bed under a patched quilt."""
+    _slab(s, OAK, 2, 0, w - 4, 12)
+    fill(s, OUTLINE, 3, 10, w - 6, h - 14)
+    fill(s, (196, 190, 180), 4, 10, w - 8, 13)
+    fill(s, (222, 216, 204), 7, 12, w - 14, 8)
+    for y in range(22, h - 8):
+        for x in range(4, w - 4):
+            k = (x // 6 + y // 7) % 3
+            col = ((56, 66, 92), (84, 60, 62), (74, 80, 92))[k]
+            if y < 25:
+                col = (150, 146, 144)
+            elif x % 6 == 0 or y % 7 == 0:
+                col = (42, 44, 62)
+            s.set_at((x, y), col)
+    _slab(s, OAK, 2, h - 9, w - 4, 8)
+
+
 CRAG = {"crag", "cave_mouth"}
 tiles.MAKERS.update(FLOOR_MAKERS)
 tiles.MAKERS.update({name: _wall for name in WALLS})
@@ -1084,6 +1195,9 @@ tiles.MAKERS.update({
     "table": _picture(_table, _floor, over=10), "bench": _picture(_bench, _floor),
     "bar": _picture(_bar, _floor, over=8), "anvil": _picture(_anvil, _floor, over=8),
     "barrel": _picture(_barrel, _floor, over=8), "quench": _picture(_quench, _floor, over=8),
+    "stained_glass": _picture(_stained_glass, _wall), "crucifix": _picture(_crucifix, _wall),
+    "altar": _picture(_altar, _floor), "candelabra": _picture(_candelabra, _floor, over=12),
+    "pew": _picture(_pew, _floor, over=12), "bed": _picture(_bed, _floor),
     "crate": _picture(_crate, _floor), "coal": _picture(_coal, _floor), "rug": _picture(_rug, _floor),
     "ledge": _picture(_ledge, _floor), "stalagmite": _picture(_stalagmite, _floor, over=16),
     "crag": _picture(_crag, _snow_base, over=26, names=CRAG),
@@ -1101,6 +1215,7 @@ COOL = (120, 156, 214)
 # What gives light: (colour, radius in pixels). A block of the same tile is one light.
 LIGHTS = {
     "hearth": (WARM, 250), "forge_fire": (WARM, 290), "table": (WARM, 96), "bar": (WARM, 110), "door": (WARM, 70),
+    "altar": (WARM, 170), "candelabra": (WARM, 130), "stained_glass": (COOL, 80),
     "sea_window": (COOL, 300), "casement": (COOL, 60), "clock": (WARM, 54), "chapel_door": (WARM, 40),
 }
 _glows = {}

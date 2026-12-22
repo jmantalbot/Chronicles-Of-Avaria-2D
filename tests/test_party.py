@@ -3,6 +3,7 @@ from game import data
 from game.battle import rules
 from game.engine import art, battlers
 from game.scenes.battle import PARTY_SLOTS, Battle
+from game.scenes.overworld import Overworld
 from game.state import GameState, make_party_member
 
 
@@ -47,6 +48,27 @@ def test_every_member_and_the_phoenix_have_their_own_sprites(app):
     for look in looks:
         assert look["sprite"] in battlers.GRIDS
         for frame in range(battlers.FRAMES):
-            assert art.battler(look, frame).get_bounding_rect().h > 0
+            assert art.battler(look, "idle", frame).get_bounding_rect().h > 0
         for facing in ("down", "left", "right", "up"):
             assert art.person(look, facing).get_bounding_rect().h > 0
+
+
+def test_the_party_walks_in_the_leaders_footsteps(app):
+    app.state = state = GameState.new_game()
+    state.set_party(["jason", "collin"])
+    state.map_id, state.pos = "sealenski", (10, 6)
+    ow = Overworld(app)
+    ow.entered = False
+    for d in ("right", "right", "down"):
+        assert ow.player.try_step(d, ow.map, [])
+        ow.follow(0)
+    assert (ow.player.x, ow.player.y) == (12, 7)
+    assert [(f.member.id, f.x, f.y) for f in ow.followers] == [("collin", 12, 6)]
+
+
+def test_changing_swords_changes_what_is_drawn():
+    jason = GameState.new_game().party[0]
+    jason.equip("white_sword")
+    assert jason.look["sword"] == "white"
+    jason.equip("black_sword")
+    assert jason.weapon == "black_sword" and jason.look["sword"] == "black"

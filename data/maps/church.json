@@ -1,0 +1,39 @@
+{
+  "name": "The Church",
+  "music": "church",
+  "indoors": true,
+  "light": {"ambient": [122, 118, 144]},
+  "legend": {
+    "v": "void", "w": "stone_wall", ".": "flags", "G": "stained_glass", "X": "crucifix", "A": "altar",
+    "c": "candelabra", "p": "pew", "r": "rug", "M": "mat"
+  },
+  "rows": [
+    "vvvvvvvvvvvvv",
+    "vwGwwXXXwwGwv",
+    "vwGwwXXXwwGwv",
+    "v.c..AAA..c.v",
+    "v...........v",
+    "v.....r.....v",
+    "v.ppp.r.ppp.v",
+    "v.....r.....v",
+    "v.ppp.r.ppp.v",
+    "v.....r.....v",
+    "v.ppp.r.ppp.v",
+    "v.....r.....v",
+    "vvvvvvMvvvvvv",
+    "vvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Bishop Alakhine", "pos": [6, 4], "facing": "down", "if": ["raid"],
+     "look": {"sprite": "alakhine", "skin": [198, 162, 140], "hair": [196, 196, 204], "eyes": [60, 58, 72], "hair_style": "bald_fringe", "beard": "long", "garment": "robe", "body": [206, 204, 198], "boots": [76, 56, 44], "stole": [150, 120, 70], "hat": "mitre", "hat_color": [212, 210, 204], "trim": [150, 120, 70], "sleeves": "wide", "eyes_style": "kind", "brows": true},
+     "lines": ["God has not forsaken you."]}
+  ],
+  "signs": [
+    {"pos": [5, 3], "text": "The Savior, with his arms outstretched."},
+    {"pos": [6, 3], "text": "The Savior, with his arms outstretched."},
+    {"pos": [7, 3], "text": "The Savior, with his arms outstretched."}
+  ],
+  "warps": [
+    {"pos": [6, 12], "to": "sealenski", "dest": [16, 5], "facing": "down"}
+  ]
+}

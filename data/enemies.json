@@ -1,4 +1,14 @@
 {
+  "wolf": {
+    "name": "Wolf", "sprite": "wolf",
+    "stats": {"max_hp": 24, "max_vg": 0, "atk": 9, "defn": 2, "mag": 0, "spd": 9},
+    "xp": 8, "italos": 0
+  },
+  "arctian_bear": {
+    "name": "Arctian Bear", "sprite": "bear",
+    "stats": {"max_hp": 70, "max_vg": 0, "atk": 13, "defn": 5, "mag": 0, "spd": 4},
+    "xp": 26, "italos": 0
+  },
   "pirate_raider": {
     "name": "Pirate Raider", "sprite": "pirate",
     "stats": {"max_hp": 28, "max_vg": 0, "atk": 9, "defn": 3, "mag": 0, "spd": 6},

@@ -33,7 +33,7 @@
       {"pause": 0.4},
       {"italos": -950},
       {"carry": "Daniel Danska", "sword": false},
-      {"wear": "jason", "look": {"sword": "white", "scabbard": [168, 164, 158]}},
+      {"weapon": "white_sword", "equip": "jason"},
       {"carry": "Jason", "sword": true},
       {"act": "Jason", "pose": "strain", "for": 1.4},
       {"carry": "Jason", "sword": false},
