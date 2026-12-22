@@ -24,6 +24,9 @@ For development (tests and lint), install `requirements-dev.txt` instead:
 **Controls:** arrows/WASD move, Shift runs, Z/Enter/Space confirm or talk,
 X/Backspace go back, Esc/Tab open the menu, F11 toggles fullscreen.
 
+**Xbox controller:** left stick or D-pad moves, hold B or X to run, A confirms or talks,
+B goes back, Start opens the menu. Plug it in before or during play.
+
 ## What's in the demo
 
 - **Sealenski:** Jason's home, the church, the Danska forge, the inn and the pier.

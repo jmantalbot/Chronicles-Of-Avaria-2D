@@ -14,6 +14,8 @@ class PauseMenu(Scene):
         self.page = "party"
 
     def update(self, dt):
+        if self.input.pressed("menu"):
+            return self.app.pop()
         choice = self.menu.update(self.input)
         if choice is None:
             if self.menu.index in (0, 1):

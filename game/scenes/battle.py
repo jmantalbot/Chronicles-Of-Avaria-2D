@@ -220,6 +220,7 @@ class Battle(Scene):
         self._name_duplicates()
         self.queue = []
         self.gone.clear()
+        self.popups.clear()
         self.after_messages = self.next_turn
         self.say([(self.losing["more"], [])])
 
