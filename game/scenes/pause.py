@@ -55,6 +55,8 @@ class PauseMenu(Scene):
                 for i, spell in enumerate(m.spells[:3]):
                     ui.text(surf, data.eldera()[spell]["name"], (col, y + 24 + i * 20))
                 y += 100
+            if state.goal:
+                ui.text(surf, state.goal, (x, panel.bottom - 26), settings.COLOR_HILITE)
         else:
             if not state.items:
                 ui.text(surf, "The bag is empty.", (x, y), settings.COLOR_DIM)

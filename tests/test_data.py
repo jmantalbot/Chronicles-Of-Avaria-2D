@@ -1,10 +1,10 @@
 """Content in data/ must be internally consistent: every id it mentions exists."""
 import pytest
 
-from game import data
+from game import data, settings
 from game.world.tilemap import TILE_RULES
 
-MAPS = ["sealenski", "snowy_plains"]
+MAPS = sorted(p.stem for p in (settings.DATA / "maps").glob("*.json"))
 
 
 @pytest.mark.parametrize("map_id", MAPS)
@@ -47,3 +47,42 @@ def test_party_spells_and_start_exist():
             assert spell in data.eldera()
     for item_id in start["items"]:
         assert item_id in data.items()
+
+
+STEPS = {"say", "card", "warp", "set", "party", "goal", "italos", "give", "heal", "losing_battle"}
+
+
+def _all_flags():
+    scenes = data.story()
+    return {s["id"] for s in scenes} | {step["set"] for s in scenes for step in s["do"] if "set" in step}
+
+
+def test_story_scenes_point_at_real_things():
+    names = {n["name"] for m in MAPS for n in data.map_data(m).get("npcs", [])}
+    ids = [s["id"] for s in data.story()]
+    assert len(ids) == len(set(ids))
+    for scene in data.story():
+        on = scene["on"]
+        assert set(on) in ({"enter"}, {"talk"}, {"step", "at"}), scene["id"]
+        assert on.get("enter", MAPS[0]) in MAPS
+        assert on.get("talk") in names | {None}
+        for pos in on.get("at", []):
+            assert _walkable(on["step"], pos), scene["id"]
+        for step in scene["do"]:
+            assert len(STEPS & set(step)) == 1, step
+            if "warp" in step:
+                assert _walkable(step["warp"], step["at"]), step
+            for enemy_id in step.get("losing_battle", []):
+                assert enemy_id in data.enemies()
+            for member_id in step.get("party", []):
+                assert member_id in data.party()
+            for item_id in step.get("give", {}):
+                assert item_id in data.items()
+
+
+def test_every_flag_asked_for_is_set_somewhere():
+    entries = data.story() + data.load("defeat")
+    for m in MAPS:
+        entries = entries + data.map_data(m).get("npcs", []) + data.map_data(m).get("warps", [])
+    asked = {f for e in entries for key in ("if", "unless") for f in e.get(key, [])}
+    assert asked <= _all_flags()

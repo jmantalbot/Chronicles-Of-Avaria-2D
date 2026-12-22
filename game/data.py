@@ -27,5 +27,11 @@ def items():
     return load("items")
 
 
+@cache
+def story():
+    """Every story scene, in file order. See docs/decisions/0002-story-scenes-as-data.md."""
+    return [s for p in sorted((settings.DATA / "story").glob("*.json")) for s in load(f"story/{p.stem}")]
+
+
 def map_data(map_id):
     return load(f"maps/{map_id}")

@@ -52,16 +52,16 @@ class BattleIntro(Scene):
     """A quick flash before the battle starts, like stepping into tall grass."""
     transparent = True
 
-    def __init__(self, app, enemy_ids, on_defeat=None):
+    def __init__(self, app, enemy_ids, on_defeat=None, losing=None):
         super().__init__(app)
-        self.enemy_ids, self.on_defeat = enemy_ids, on_defeat
+        self.enemy_ids, self.on_defeat, self.losing = enemy_ids, on_defeat, losing
         self.t = 0.0
 
     def update(self, dt):
         self.t += dt
         if self.t >= 0.7:
             self.app.pop()
-            self.app.push(Battle(self.app, self.enemy_ids, self.on_defeat))
+            self.app.push(Battle(self.app, self.enemy_ids, self.on_defeat, self.losing))
 
     def draw(self, surf):
         if int(self.t * 10) % 2 == 0:
@@ -72,9 +72,13 @@ class BattleIntro(Scene):
 
 
 class Battle(Scene):
-    def __init__(self, app, enemy_ids, on_defeat=None):
+    """`losing` is a story step for a fight that only ends in defeat: whenever the enemies
+    fall, more of them arrive ("more"), until the party is down ("defeat")."""
+
+    def __init__(self, app, enemy_ids, on_defeat=None, losing=None):
         super().__init__(app)
         self.state = app.state
+        self.enemy_ids, self.losing = enemy_ids, losing
         self.party = self.state.party[:rules.BATTLE_PARTY_SIZE]
         self.enemies = [make_enemy(e) for e in enemy_ids]
         self._name_duplicates()
@@ -131,7 +135,7 @@ class Battle(Scene):
 
     def next_turn(self):
         if not any(e.alive for e in self.enemies):
-            return self.victory()
+            return self.reinforce() if self.losing else self.victory()
         joined = self.fill_fallen_places()
         if joined:
             return self.say(joined)
@@ -170,12 +174,19 @@ class Battle(Scene):
     def open_commands(self):
         has_items = bool(self.state.items)
         self.menu = ui.Menu(["Fight", "Eldera", "Item", "Swap", "Flee"],
-                            [True, bool(self.actor.spells), has_items, bool(self.reserve()), True])
+                            [True, bool(self.actor.spells), has_items, bool(self.reserve()), not self.losing])
         self.mode = "command"
 
     def act(self, results):
         self.after_messages = self.next_turn
         self.say(results)
+
+    def reinforce(self):
+        self.enemies = [make_enemy(e) for e in self.enemy_ids]
+        self._name_duplicates()
+        self.queue = []
+        self.after_messages = self.next_turn
+        self.say([(self.losing["more"], [])])
 
     def victory(self):
         xp = sum(e.xp_reward for e in self.enemies)
@@ -190,7 +201,7 @@ class Battle(Scene):
 
     def defeat(self):
         self.after_messages = self.end_defeat
-        self.say([("The party has fallen...", [])])
+        self.say([(self.losing["defeat"] if self.losing else "The party has fallen...", [])])
 
     def end(self):
         self.app.pop()

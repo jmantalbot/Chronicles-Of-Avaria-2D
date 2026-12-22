@@ -1,12 +1,14 @@
 """Walking around a map: movement, talking, signs, warps and random battles."""
 import math
 import random
+from collections import deque
 
 import pygame
 
-from game import settings
+from game import data, settings
 from game.engine import ui
 from game.engine.app import Scene
+from game.scenes.card import Card
 from game.scenes.dialogue import Dialogue
 from game.scenes.pause import PauseMenu
 from game.world.actor import Actor
@@ -14,6 +16,7 @@ from game.world.tilemap import TileMap
 
 T = settings.TILE
 DIRECTIONS = ("up", "down", "left", "right")
+GOAL_TIME = 5.0  # seconds a new goal stays on screen
 
 
 class Overworld(Scene):
@@ -23,6 +26,8 @@ class Overworld(Scene):
         self.pending_warp = None
         self.snowfall = Snowfall()
         self.time = 0.0
+        self.script = deque()    # story steps still to play
+        self.goal_time = 0.0
         self.load_map(app.state.map_id, app.state.pos, app.state.facing)
 
     def load_map(self, map_id, pos, facing):
@@ -30,18 +35,70 @@ class Overworld(Scene):
         state.map_id, state.pos, state.facing = map_id, tuple(pos), facing
         self.map = TileMap(map_id)
         self.player = Actor(*pos, state.party[0].look, facing)
-        self.npcs = []
-        for n in self.map.npcs:
-            npc = Actor(*n["pos"], n["look"], n.get("facing", "down"))
-            npc.data = n
-            self.npcs.append(npc)
+        self.place_npcs()
+        self.entered = True  # look for a story scene that starts on arrival
         self.banner = 2.0  # seconds to show the map name
         self.fade = 1.0
+
+    def place_npcs(self):
+        """Who is on the map depends on how far the story has got."""
+        self.npcs = []
+        for n in self.map.npcs:
+            if self.app.state.met(n):
+                npc = Actor(*n["pos"], n["look"], n.get("facing", "down"))
+                npc.data = n
+                self.npcs.append(npc)
+
+    # ------------------------------------------------------------- story
+    def play(self, **trigger):
+        """Start the first story scene waiting for this trigger. Each scene plays once."""
+        state = self.app.state
+        for scene in data.story():
+            on = scene["on"]
+            if scene["id"] in state.flags or not state.met(scene) or on.keys() != trigger.keys():
+                continue
+            if all(trigger[k] in on[k] if k == "at" else trigger[k] == on[k] for k in on):
+                state.flags.add(scene["id"])
+                self.script.extend(scene["do"])
+                return True
+        return False
+
+    def run_step(self, step):
+        state = self.app.state
+        if "say" in step:
+            self.app.push(Dialogue(self.app, step["say"], step.get("by")))
+        elif "warp" in step:
+            self.load_map(step["warp"], step["at"], step.get("facing", "down"))
+        elif "card" in step:
+            self.fade = 1.0
+            self.app.push(Card(self.app, step["card"]))
+        elif "set" in step:
+            state.flags.add(step["set"])
+            self.place_npcs()
+        elif "party" in step:
+            state.set_party(step["party"])
+            self.player.look = state.party[0].look
+        elif "goal" in step:
+            state.goal = step["goal"]
+            self.goal_time = GOAL_TIME
+        elif "italos" in step:
+            state.italos += step["italos"]
+        elif "give" in step:
+            for item, count in step["give"].items():
+                state.items[item] = state.items.get(item, 0) + count
+        elif "heal" in step:
+            self.rest()
+        elif "losing_battle" in step:
+            from game.scenes.battle import BattleIntro  # avoid an import cycle
+            self.app.push(BattleIntro(self.app, step["losing_battle"], losing=step))
+        else:
+            raise ValueError(f"unknown story step: {step}")
 
     # ------------------------------------------------------------ update
     def update(self, dt):
         self.time += dt
         self.banner = max(0.0, self.banner - dt)
+        self.goal_time = max(0.0, self.goal_time - dt)
         if self.pending_warp:
             self.fade = min(1.0, self.fade + dt * 4)
             if self.fade >= 1.0:
@@ -50,6 +107,15 @@ class Overworld(Scene):
                 self.load_map(w["to"], w["dest"], w["facing"])
             return
         self.fade = max(0.0, self.fade - dt * 3)
+
+        if self.entered and not self.script:
+            self.entered = False
+            self.play(enter=self.map.id)
+        if self.script and not self.player.moving:
+            # "warp" then "card" play back to back in the dark; everything else waits for the fade.
+            if self.fade == 0 or "card" in self.script[0]:
+                self.run_step(self.script.popleft())
+            return
 
         p = self.player
         speed = settings.RUN_SPEED if self.input.held("run") else settings.WALK_SPEED
@@ -78,22 +144,30 @@ class Overworld(Scene):
         state.pos, state.facing = (p.x, p.y), p.facing
         warp = self.map.warps.get((p.x, p.y))
         if warp:
-            self.pending_warp = warp
+            self.take_warp(warp)
+            return
+        if self.play(step=self.map.id, at=[p.x, p.y]):
             return
         enemies = self.map.roll_encounter(p.x, p.y)
         if enemies:
             from game.scenes.battle import BattleIntro  # avoid an import cycle
             self.app.push(BattleIntro(self.app, enemies, on_defeat=self.after_defeat))
 
+    def take_warp(self, warp):
+        if self.app.state.met(warp):
+            self.pending_warp = warp
+        else:
+            self.app.push(Dialogue(self.app, warp["closed"]))
+
     def after_defeat(self):
-        """Wake up at home, with Sierra, a little poorer."""
+        """Wake up somewhere safe, a little poorer. Where depends on the story."""
         state = self.app.state
         for m in state.party:
             m.restore_all()
         state.italos //= 2
-        self.load_map("sealenski", (5, 7), "left")
-        self.app.push(Dialogue(self.app, ["You wake by the fire at home. Sierra has been watching over you.",
-                                          "(Half of your Italos were lost.)"], None))
+        wake = next(d for d in data.load("defeat") if state.met(d))
+        self.load_map(wake["map"], wake["pos"], wake["facing"])
+        self.app.push(Dialogue(self.app, wake["lines"]))
 
     def interact(self):
         tx, ty = self.player.facing_tile()
@@ -101,9 +175,15 @@ class Overworld(Scene):
             if (npc.x, npc.y) == (tx, ty):
                 npc.facing = {"up": "down", "down": "up", "left": "right", "right": "left"}[self.player.facing]
                 n = npc.data
+                if self.play(talk=n["name"]):
+                    return
                 on_close = self.rest if n.get("heals") else None
                 self.app.push(Dialogue(self.app, n["lines"], n["name"], on_close))
                 return
+        warp = self.map.warps.get((tx, ty))
+        if warp and self.map.blocked(tx, ty):  # a door: you go in by facing it
+            self.take_warp(warp)
+            return
         sign = self.map.signs.get((tx, ty))
         if sign:
             self.app.push(Dialogue(self.app, [sign]))
@@ -135,6 +215,11 @@ class Overworld(Scene):
             w = ui.text_width(self.map.name) + 32
             r = ui.box(surf, (8, 8, w, 34))
             ui.text(surf, self.map.name, (r.x + 16, r.y + 9))
+
+        if self.goal_time > 0 and self.app.state.goal:
+            w = ui.text_width(self.app.state.goal) + 32
+            r = ui.box(surf, (settings.VIEW_W - w - 8, 8, w, 34))
+            ui.text(surf, self.app.state.goal, (r.x + 16, r.y + 9), settings.COLOR_HILITE)
 
         if self.fade > 0:
             veil = pygame.Surface(surf.get_size())

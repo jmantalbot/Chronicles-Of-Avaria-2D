@@ -1,0 +1,11 @@
+[
+  {
+    "unless": [],
+    "map": "sealenski", "pos": [5, 7], "facing": "left",
+    "lines": ["You wake by the fire at home. Sierra has been watching over you.", "(Half of your Italos were lost.)"]
+  },
+  {
+    "map": "sealenski", "pos": [18, 6], "facing": "up",
+    "lines": ["You wake in the church. Bishop Alakhine has been watching over you.", "(Half of your Italos were lost.)"]
+  }
+]

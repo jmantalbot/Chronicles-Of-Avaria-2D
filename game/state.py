@@ -88,7 +88,9 @@ class GameState:
     map_id: str = "sealenski"
     pos: tuple = (0, 0)
     facing: str = "down"
-    flags: dict = field(default_factory=dict)  # story progress, e.g. {"talked_to_daniel": True}
+    flags: set = field(default_factory=set)  # story progress, e.g. {"chapter_1_done"}
+    goal: str = ""  # what the player should do next
+    away: dict = field(default_factory=dict)  # members who left the party, by id, as they were
 
     @classmethod
     def new_game(cls):
@@ -96,6 +98,15 @@ class GameState:
         party = [make_party_member(m) for m in start["party"]]
         return cls(party=party, items=dict(start["items"]), italos=start["italos"],
                    map_id=start["map"], pos=tuple(start["pos"]), facing=start["facing"])
+
+    def met(self, entry):
+        """Whether an NPC, warp or story scene applies now: all its "if" flags set, none of its "unless"."""
+        return self.flags.issuperset(entry.get("if", [])) and self.flags.isdisjoint(entry.get("unless", []))
+
+    def set_party(self, member_ids):
+        """Change who travels together. Anyone who leaves keeps their level and HP for later."""
+        self.away.update({m.id: m for m in self.party})
+        self.party = [self.away.pop(i, None) or make_party_member(i) for i in member_ids]
 
     def living_party(self):
         return [m for m in self.party if m.alive]
