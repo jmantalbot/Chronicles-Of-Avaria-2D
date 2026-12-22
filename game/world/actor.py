@@ -3,6 +3,8 @@
 Movement is tile-by-tile, like Pokemon: an actor is always heading from one
 tile to the next, and only picks a new direction once it arrives.
 """
+import math
+
 import pygame
 
 from game import settings
@@ -30,6 +32,7 @@ class Actor:
         self.shift = 0       # pixels to one side, to lean on someone
         self.mount = None    # the animal being ridden, itself an Actor
         self.lift = 0        # pixels off the ground, in a leap
+        self.flying = False  # in the air, by a word
         self.carrying = None  # a sword ("white" or "black"), flat across both hands
 
     def try_step(self, direction, tilemap, others):
@@ -96,7 +99,7 @@ class Actor:
             return
         if _shadow is None:
             _shadow = pixel.shadow(22, 7)
-        frame = WALK_CYCLE[int(self.anim * 2) % 4] if self.moving else 0
+        frame = WALK_CYCLE[int(self.anim * 2) % 4] if self.moving and not self.flying else 0
         tick = int(self.pose_time * 6)
         if self.pose == "rummage":
             frame = RUMMAGE[tick % len(RUMMAGE)]
@@ -109,6 +112,8 @@ class Actor:
             img = img.subsurface((0, 0, img.get_width(), img.get_height() - 9))
         elif self.pose == "wade":  # to the waist in water
             img = img.subsurface((0, 0, img.get_width(), img.get_height() - 17))
+        elif self.flying and self.moving and self.facing in ("left", "right"):  # head first
+            img = pygame.transform.rotate(img, 60 if self.facing == "left" else -60)
         if "size" in self.look:  # an angel is larger than a man
             img = pygame.transform.scale_by(img, self.look["size"])
         x = round(self.px - cam[0]) + (T - img.get_width()) // 2 + self.shift
@@ -122,6 +127,8 @@ class Actor:
             y += tick % 2 if tick % 9 < 6 else 0
         if self.pose == "wade":
             y -= 6
+        elif self.flying:
+            y += round(2 * math.sin(self.pose_time * 3))
         elif img.get_width() <= 32:
             surf.blit(_shadow, (x + (img.get_width() - 22) // 2, y + img.get_height() - 5))
         size = self.look.get("size", 1)

@@ -15,7 +15,7 @@ def start(app, scene_id):
     ow = Overworld(app)
     app.replace_all(ow)
     on = next(s for s in data.story() if s["id"] == scene_id)["on"]
-    if "talk" in on:
+    if "talk" in on or "look" in on:
         ow.interact()
     elif "step" in on:
         ow.on_step()
@@ -44,9 +44,15 @@ def state_before(scene_id):
 
 
 def go_to(state, on):
-    """Stand where the scene starts: just inside its map, on its tile, or in front of who it is about."""
+    """Stand where the scene starts: just inside its map, on its tile, or in front of who or what it is about."""
     if "step" in on:
         state.map_id, state.pos = on["step"], tuple(on["at"][0])
+    elif "look" in on:
+        rows, legend = (data.map_data(on["look"])[k] for k in ("rows", "legend"))
+        x, y = on["at"][0]
+        state.map_id = on["look"]
+        state.facing, state.pos = next((facing, (x - dx, y - dy)) for facing, (dx, dy) in STEP.items()
+                                       if not TILE_RULES[legend[rows[y - dy][x - dx]]].get("solid"))
     elif "talk" in on:
         state.map_id, state.pos, state.facing = beside(state, on["talk"])
     elif state.map_id != on["enter"]:

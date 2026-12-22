@@ -5,7 +5,7 @@ from game import data
 
 
 STATS = ("max_hp", "max_mp", "atk", "defn", "mag", "mdef", "spd")
-SAVED = ("id", "level", "xp", "points", "hp", "mp", "weapon", "armour", "spells", "skills")
+SAVED = ("id", "level", "xp", "points", "hp", "mp", "weapon", "armour", "shield", "spells", "skills")
 
 
 @dataclass(eq=False)  # compare by identity: two Pirate Raiders are different people
@@ -34,6 +34,7 @@ class Combatant:
     is_enemy: bool = False
     weapon: str = ""  # an id in data/weapons.json
     armour: str = ""  # an id in data/armour.json
+    shield: str = ""  # and another
     guarding: bool = False  # chose Defend; lasts until their next turn
 
     def __post_init__(self):
@@ -52,13 +53,14 @@ class Combatant:
         return self.hp - before
 
     def gear(self):
-        return [data.load(kind)[item] for kind, item in (("weapons", self.weapon), ("armour", self.armour)) if item]
+        kinds = ("weapons", self.weapon), ("armour", self.armour), ("armour", self.shield)
+        return [data.load(kind)[item] for kind, item in kinds if item]
 
     def bonus(self, stat):
         return sum(g["stats"].get(stat, 0) for g in self.gear())
 
     def equip(self, item_id, slot="weapon"):
-        """Take up a weapon, or put on armour, in place of the last. It changes the stats and how they are drawn."""
+        """Take up a weapon or a shield, or put on armour, in place of the last. It changes the stats and the look."""
         bare = {s: getattr(self, s) - self.bonus(s) for s in STATS}
         setattr(self, slot, item_id)
         for stat, value in bare.items():
@@ -77,7 +79,7 @@ class Combatant:
     @classmethod
     def from_dict(cls, d):
         member = make_party_member(d["id"])
-        gear = {"weapon": d["weapon"], "armour": d.get("armour", "")}  # older saves know no armour
+        gear = {slot: d.get(slot, "") for slot in ("weapon", "armour", "shield")}  # older saves lack the last two
         for k in {*SAVED, *STATS} - gear.keys():  # the saved stats are without gear
             setattr(member, k, d[k])
         for slot, item_id in gear.items():
@@ -224,7 +226,8 @@ class GameState:
             if step["learn"] not in speaker.spells:
                 speaker.spells.append(step["learn"])
         elif "armour" in step:
-            next(m for m in self.party if m.id == step["equip"]).equip(step["armour"], "armour")
+            slot = data.load("armour")[step["armour"]]["slot"]
+            next(m for m in self.party if m.id == step["equip"]).equip(step["armour"], slot)
         else:
             return False
         return True

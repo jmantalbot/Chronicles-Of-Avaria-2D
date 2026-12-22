@@ -1,0 +1,27 @@
+{
+  "name": "",
+  "music": "home",
+  "weather": null,
+  "tint": [128, 136, 190],
+  "legend": {".": "snow", ",": "path", "T": "pine", "R": "rock", "W": "water"},
+  "rows": [
+    "TT..,..........TTTTTTT",
+    "TT..,,...........TTTTT",
+    "T....,,............TTT",
+    "T.....,,,...........RT",
+    "R.......,,...........R",
+    "R........,..R........R",
+    "RR....................",
+    "R....................R",
+    "WR..R...........RWWWRR",
+    "WWWWWWW....WWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWW"
+  ],
+  "npcs": [
+    {"name": "Amelia", "pos": [11, 6], "facing": "left", "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["I just don't get it."]}
+  ],
+  "signs": [],
+  "warps": []
+}

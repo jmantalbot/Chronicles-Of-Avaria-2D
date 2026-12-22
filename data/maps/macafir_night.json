@@ -13,7 +13,7 @@
     "ogggggggggggggggggGGgggggggggo",
     "ogggggSggggggggggggggggggggggo",
     "oggggggggggggggggggggggggggggo",
-    "otttttttttttttttttttttttttttSt",
+    "ottttttttttttttttttttttttttttt",
     "oggggggggggggggggggggggggggggo",
     "ogggggggggggggggggggggggSggggo",
     "ogggggggggggGGGggggggggggggggo",
@@ -25,8 +25,8 @@
   "npcs": [
     {"name": "Amptavæen", "pos": [7, 4], "facing": "down", "unless": ["guarding_her"], "look": {"sprite": "phoenix", "glow": true}, "lines": ["(He sits a little straighter.)"]}
   ],
-  "signs": [
-    {"pos": [28, 6], "text": "The road goes on toward Macafir, another month away. (The story goes no further, for now.)"}
+  "warps": [
+    {"pos": [29, 6], "to": "stream_camp", "dest": [10, 8], "facing": "up"}
   ],
-  "warps": []
+  "signs": []
 }

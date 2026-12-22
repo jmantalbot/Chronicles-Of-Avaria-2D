@@ -1,0 +1,56 @@
+{
+  "name": "",
+  "music": "cave",
+  "indoors": true,
+  "light": {"ambient": [104, 112, 148]},
+  "legend": {"v": "void", "W": "cave_wall", "s": "stalagmite", "_": "cave_floor", "B": "stone_door", "A": "stone_door", "b": "basin"},
+  "rows": [
+    "vvvvvvvvvvvvvvvv",
+    "vWWWWWWWWWWWWWWv",
+    "vWWWWWWWWWWWWWWv",
+    "vs____________sv",
+    "v______________v",
+    "v______________v",
+    "v______________v",
+    "v______________v",
+    "v______________v",
+    "v______________v",
+    "vWWWWWWBBWWWWWWv",
+    "vWWWWWWBBWWWWWWv",
+    "vs_____________v",
+    "v______________v",
+    "v______________v",
+    "v______________v",
+    "v______________v",
+    "v______________v",
+    "v_____________sv",
+    "vWWWWWWAAWWWWWWv",
+    "vWWWWWWAAWWWWWWv",
+    "v_____________sv",
+    "v______________v",
+    "v___b__________v",
+    "v______________v",
+    "v______________v",
+    "vs_____________v",
+    "vvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvv"
+  ],
+  "changes": [
+    {"if": ["door_one"], "tiles": [[7, 19, "open_door"], [8, 19, "open_door"], [7, 20, "open_door"], [8, 20, "open_door"]]},
+    {"if": ["repent_guard"], "tiles": [[7, 19, "stone_door"], [8, 19, "stone_door"], [7, 20, "stone_door"], [8, 20, "stone_door"]]},
+    {"if": ["door_two"], "tiles": [[7, 10, "open_door"], [8, 10, "open_door"], [7, 11, "open_door"], [8, 11, "open_door"]]},
+    {"if": ["death_is_here"], "tiles": [[7, 10, "stone_door"], [8, 10, "stone_door"], [7, 11, "stone_door"], [8, 11, "stone_door"]]}
+  ],
+  "npcs": [
+    {"name": "Amptavæen", "pos": [10, 25], "facing": "left", "unless": ["repent_guard"], "look": {"sprite": "phoenix", "glow": true}, "lines": ["(He ruffles his feathers, and small sparks fall.)"]},
+    {"id": "demon", "name": "Shade", "pos": [2, 24], "facing": "down", "if": ["death_is_here"], "look": {"sprite": "aicra"}, "lines": ["..."]},
+    {"id": "her", "name": "Shade", "pos": [2, 25], "facing": "down", "if": ["death_is_here"], "look": {"sprite": "shade", "skin": [14, 16, 26], "hair": [14, 16, 26], "eyes": [14, 16, 26], "hair_style": "long", "garment": "dress", "body": [14, 16, 26], "cloak": [14, 16, 26], "ribbon": [14, 16, 26], "boots": [14, 16, 26], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["..."]},
+    {"id": "third", "name": "Shade", "pos": [3, 25], "facing": "down", "if": ["death_is_here"], "look": {"sprite": "shade", "skin": [14, 16, 26], "hair": [14, 16, 26], "eyes": [14, 16, 26], "hair_style": "untidy", "body": [14, 16, 26], "legs": [14, 16, 26], "boots": [14, 16, 26], "boot_h": 8, "belt": [14, 16, 26], "coat": [14, 16, 26], "lining": [14, 16, 26], "brows": true}, "lines": ["..."]},
+    {"id": "father", "name": "Shade", "pos": [3, 24], "facing": "down", "if": ["death_is_here"], "look": {"sprite": "shade", "skin": [14, 16, 26], "hair": [14, 16, 26], "eyes": [14, 16, 26], "hair_style": "untidy", "body": [14, 16, 26], "legs": [14, 16, 26], "boots": [14, 16, 26], "boot_h": 8, "belt": [14, 16, 26], "coat": [14, 16, 26], "lining": [14, 16, 26], "brows": true, "tall": 2, "beard": "full"}, "lines": ["..."]}
+  ],
+  "signs": [
+    {"pos": [7, 20], "text": "A stone door, with the sign ꗈ on it. There is a basin of water beside it."},
+    {"pos": [8, 20], "text": "A stone door, with the sign ꗈ on it. There is a basin of water beside it."}
+  ],
+  "warps": []
+}

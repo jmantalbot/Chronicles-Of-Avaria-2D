@@ -9,5 +9,11 @@
   {"name": "X. The Hinshawt Wilderness", "story": "chapter_10", "level": 6},
   {"name": "XI. The Hinshawt Volcano", "story": "chapter_11", "level": 6},
   {"name": "XII. The Last City in Avaria", "story": "chapter_12", "level": 7},
-  {"name": "XIII. Danger", "story": "chapter_13", "level": 8}
+  {"name": "XIII. Danger", "story": "chapter_13", "level": 8},
+  {"name": "XIV. The Lingua Eldera", "story": "chapter_14", "level": 9},
+  {"name": "XV. The Cave on the Cliffs", "story": "chapter_15", "level": 10},
+  {"name": "XVI. The Towering City of Macafir", "story": "chapter_16", "level": 10},
+  {"name": "XVII. The Burden of Destiny", "story": "chapter_17", "level": 10},
+  {"name": "XVIII. The Cave, Part II", "story": "chapter_18", "level": 10},
+  {"name": "XIX. The Meaning of Life", "story": "chapter_19", "level": 11}
 ]

@@ -1,5 +1,7 @@
 {
-  "fenitas_armour": {"name": "Fenitas Armor", "icon": "armour", "desc": "Heavy and uncomfortable. It fits well.",
+  "fenitas_armour": {"name": "Fenitas Armor", "slot": "armour", "icon": "armour", "desc": "Heavy and uncomfortable. It fits well.",
                      "effect": "Def +5, MDef +3.", "stats": {"defn": 5, "mdef": 3},
-                     "look": {"coat": [98, 104, 118], "lining": [70, 74, 88], "body": [132, 138, 150], "legs": [74, 78, 92], "boots": [62, 64, 76]}}
+                     "look": {"coat": [98, 104, 118], "lining": [70, 74, 88], "body": [132, 138, 150], "legs": [74, 78, 92], "boots": [62, 64, 76]}},
+  "shield_of_faith": {"name": "Shield of Faith", "slot": "shield", "icon": "shield", "desc": "The gift of the Altaria. No shield is its equal.",
+                     "effect": "Def +6, MDef +8.", "stats": {"defn": 6, "mdef": 8}, "look": {"shield": true}}
 }

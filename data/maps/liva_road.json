@@ -1,0 +1,42 @@
+{
+  "name": "The Road to Liva",
+  "music": [
+    {"play": "home", "unless": ["on_to_liva"]},
+    {"play": "road"}
+  ],
+  "weather": null,
+  "battle_bg": "fields",
+  "encounters": {"rate": 0.1, "groups": [{"weight": 3, "enemies": ["pack_leader", "old_wolf", "pack_leader"]}, {"weight": 3, "enemies": ["pack_leader", "pack_leader"]}]},
+  "night": {"tint": [140, 144, 192], "unless": ["two_weeks_older"]},
+  "horses": {"if": ["on_to_liva"]},
+  "legend": {"o": "broadleaf", "g": "grass", "A": "tent", "G": "tall_grass", "S": "stone", "t": "trail", "F": "campfire", "L": "log", "E": "brink", "~": "water"},
+  "rows": [
+    "oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+    "ogooooggogoogggooogooogooogggogggogogogooogggooooggoooogoogo",
+    "ogggggggggggogggggggggggAAgggAAgggggggggGGGggggggggggSgggggo",
+    "ogggggggggggggggggggggggAAgggAAgggggggggGGGggggggggggggggggo",
+    "oggggggggggggggggggggggggggggggggggggggggggggggggggggggggggo",
+    "otttttttttttttttttttttttttttttttttttttttttttttttttttttttttSt",
+    "oggggggggggggggggggggggggggggggggggggggggggggggggggggggggggo",
+    "oggggggggggggggggggggggggggFgggggggGGGGgggggggGGGGGggggggggo",
+    "ogggggSggggggggggSggggggLLgggggggggGGGGGgggggggGGGGggggggggo",
+    "ogggggggggggggggggggggggggggggggggggggggggggSggggggggggggggo",
+    "oggggggggggggggggggggggggggggggggggggggggggggggggggggggggggo",
+    "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  ],
+  "npcs": [
+    {"name": "Vithia", "pos": [21, 6], "facing": "left", "unless": ["on_to_liva"], "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2}, "lines": ["Eat quickly, and get some rest."]},
+    {"name": "Tobias", "pos": [22, 4], "facing": "left", "look": {"sprite": "roan"}, "lines": ["(Vithia's horse. He hardly notices me.)"], "unless": ["on_to_liva"]},
+    {"name": "Collin", "pos": [28, 8], "facing": "up", "if": ["back_at_camp"], "unless": ["on_to_liva"], "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"}, "lines": ["I'm glad you're back."]},
+    {"name": "Eric", "pos": [31, 6], "facing": "left", "if": ["back_at_camp"], "unless": ["on_to_liva"], "look": {"sprite": "eric", "skin": [190, 148, 120], "hair": [176, 146, 92], "eyes": [70, 92, 104], "hair_style": "untidy", "body": [70, 78, 92], "legs": [50, 44, 44], "boots": [44, 36, 34], "boot_h": 8, "belt": [62, 46, 36], "strap": [92, 74, 52], "coat": [62, 58, 50], "lining": [120, 108, 90], "scar": true, "brows": true, "sword": "trident"}, "lines": ["You look terrible."]},
+    {"name": "Katelyn", "pos": [26, 9], "facing": "up", "if": ["back_at_camp"], "unless": ["on_to_liva"], "look": {"sprite": "katelyn", "skin": [224, 196, 180], "hair": [190, 166, 108], "eyes": [84, 104, 132], "hair_style": "long", "garment": "dress", "body": [72, 62, 88], "cloak": [96, 92, 96], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["There's more, if you're still hungry."]},
+    {"name": "Amptavæen", "pos": [23, 7], "facing": "right", "if": ["back_at_camp"], "unless": ["peace_offering"], "look": {"sprite": "phoenix", "glow": true}, "lines": ["(He ruffles his feathers, and small sparks fall.)"]}
+  ],
+  "signs": [
+    {"pos": [58, 5], "text": "The road goes on toward Liva, the capital of the empire. (The story goes no further, for now.)"}
+  ],
+  "warps": []
+}

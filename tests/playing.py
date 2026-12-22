@@ -35,7 +35,7 @@ def hear(monkeypatch):
     run_step = Overworld.run_step
 
     def check(ow, step):
-        if "by" in step and "say" in step and not step["by"].endswith("letter"):
+        if "by" in step and "say" in step and not step["by"].endswith(("letter", "diary")):
             ow.actor(step["by"])  # raises if they aren't on the map
         run_step(ow, step)
     monkeypatch.setattr(Overworld, "run_step", check)

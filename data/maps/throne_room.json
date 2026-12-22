@@ -1,0 +1,37 @@
+{
+  "name": "The Hall of the King of the Wind",
+  "music": "church",
+  "indoors": true,
+  "light": {"ambient": [172, 160, 172]},
+  "legend": {"v": "void", "w": "oak_wall", "T": "throne", "c": "candelabra", ".": "dark_boards", "r": "rug", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvvvv",
+    "vwwwwwwwTTTTTwwwwwwv",
+    "vwwwwwwwTTTTTwwwwwwv",
+    "vc................cv",
+    "v..................v",
+    "v.......rrrr.......v",
+    "v.......rrrr.......v",
+    "vc......rrrr......cv",
+    "v.......rrrr.......v",
+    "v.......rrrr.......v",
+    "v.......rrrr.......v",
+    "vc......rrrr......cv",
+    "v.......rrrr.......v",
+    "v.......rrrr.......v",
+    "vvvvvvvvvMMvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Areæa Venta", "pos": [10, 3], "facing": "down", "look": {"sprite": "owl", "tall": 62, "body": [96, 84, 104], "breast": [214, 206, 196], "eyes": [230, 170, 60], "crown": [206, 170, 90]}, "lines": ["My king!"]},
+    {"name": "Altarian", "pos": [5, 5], "facing": "right", "look": {"sprite": "owl", "body": [150, 146, 150], "breast": [222, 220, 214], "eyes": [230, 170, 60]}, "lines": ["(He bows until his beak touches the floor.)"]},
+    {"name": "Altarian", "pos": [6, 5], "facing": "right", "look": {"sprite": "owl", "body": [176, 160, 136], "breast": [232, 224, 208], "eyes": [70, 52, 44]}, "lines": ["(He bows until his beak touches the floor.)"]},
+    {"name": "Altarian", "pos": [13, 5], "facing": "left", "look": {"sprite": "owl", "body": [150, 146, 150], "breast": [222, 220, 214], "eyes": [230, 170, 60]}, "lines": ["(He bows until his beak touches the floor.)"]},
+    {"name": "Altarian", "pos": [14, 5], "facing": "left", "look": {"sprite": "owl", "body": [176, 160, 136], "breast": [232, 224, 208], "eyes": [70, 52, 44]}, "lines": ["(He bows until his beak touches the floor.)"]}
+  ],
+  "warps": [
+    {"pos": [9, 14], "to": "macafir_tree", "dest": [13, 9], "facing": "down", "if": ["the_burden"], "closed": ["The oak doors were a foot thick, and closed."]},
+    {"pos": [10, 14], "to": "macafir_tree", "dest": [13, 9], "facing": "down", "if": ["the_burden"], "closed": ["The oak doors were a foot thick, and closed."]}
+  ],
+  "signs": []
+}

@@ -123,14 +123,16 @@ class PauseMenu(Scene):
                 self.picker.draw(surf, box.x + 12, box.y + 32)
         elif self.page == "weapons":
             gear = [(data.weapons()[w], next((m for m in state.party if m.weapon == w), None)) for w in state.weapons]
-            gear += [(data.load("armour")[m.armour], m) for m in state.party if m.armour]
+            gear += [(data.load("armour")[a], m) for m in state.party for a in (m.armour, m.shield) if a]
+            tight = len(gear) > 5  # no room to describe so many
             for item, owner in gear:
                 surf.blit(art.gear_icon(item["icon"]), (x, y))
                 ui.text(surf, item["name"], (x + 28, y + 4), settings.COLOR_HILITE if owner else settings.COLOR_TEXT)
                 if owner:
                     ui.text(surf, owner.name, (panel.right - 16, y + 4), align="right")
-                ui.text(surf, item["desc"], (x + 28, y + 24), settings.COLOR_DIM)
-                ui.text(surf, item["effect"], (x + 28, y + 44))
+                if not tight:
+                    ui.text(surf, item["desc"], (x + 28, y + 24), settings.COLOR_DIM)
+                ui.text(surf, item["effect"], (x + 28, y + (24 if tight else 44)))
                 y += min(76, 300 // len(gear))
             if len(state.weapons) > 1:
                 ui.text(surf, "Confirm to change swords.", (x, panel.bottom - 26), settings.COLOR_HILITE)

@@ -14,7 +14,7 @@ A scene plays once, when its trigger happens and its flags allow:
 {"id": "raid", "on": {"enter": "beach"}, "if": ["betrothed"], "unless": [], "do": [ ...steps ]}
 ```
 
-- **Triggers (`on`):** `{"enter": map}`, `{"talk": npc name}`, `{"step": map, "at": [[x, y], ...]}`.
+- **Triggers (`on`):** `{"enter": map}`, `{"talk": npc name}`, `{"step": map, "at": [[x, y], ...]}`, `{"look": map, "at": [[x, y], ...]}` (facing one of those tiles and pressing confirm: a door, an arch, a cup).
 - **Flags:** a scene's `id` becomes a flag as it starts. `if` and `unless` work the same on scenes, NPCs, warps and `data/defeat.json`. A warp whose flags aren't met says its `closed` lines instead.
 - **Steps (`do`):** `say` (with `by`), `card`, `warp` (with `at`, `facing`), `set`, `party`, `goal`, `italos`, `give`, `heal`, `battle`, `losing_battle`, `sparring`, `learn`, `armour`, `music`, `companions`, and the staging steps below.
   - `{"walk": name, "to": [x, y]}` finds the way round walls and people (or give a `path` of directions). `"run": true` hurries; `"wait": false` lets the scene carry on meanwhile.
@@ -23,7 +23,10 @@ A scene plays once, when its trigger happens and its flags allow:
   - `{"toss": name, "to": [x, y], "skips": 3}` throws a stone (`"star": true`: a sea star).
   - A name is a character's, or an NPC's `id` where several share a name. `{"turn": name, "to": "up"}`; `{"pause": seconds}`.
   - `{"act": name, "pose": ..., "for": seconds}`: `rummage`, `strain`, `struggle`, `sit`, `weep`, `wade`, `fly` (the dove), `fallen`, or `wait` (stay put while the leader moves). Without `for` it holds until `"pose": null`. NPCs can start with a `pose`; `{"carry": name, "sword": true, false, "white" or "black"}`; `{"weapon": id, "equip": party id}` gives a weapon from `data/weapons.json` (`equip` is optional).
-  - `{"learn": Eldera word, "who": party id}` adds it to their spells; `{"armour": id, "equip": party id}` puts on armour from `data/armour.json`.
+  - `{"learn": Eldera word, "who": party id}` adds it to their spells; `{"armour": id, "equip": party id}` puts on armour or a shield from `data/armour.json` (its `slot` says which).
+  - `{"hear": text, "by": who}` shows words that pass by themselves, without a box to close. The speaker need not be there.
+  - `{"trial": [steps], "moved": [lines]}` plays steps that must be endured standing still: press any direction and everyone goes back to their places, `moved` is said, and it starts over. Use `hear` in it, not `say`.
+  - `{"plain": name}` dresses a party member as they were at home, until the next map. For memories.
   - `{"shake": seconds}` makes the ground tremble, holding the scene for that long.
   - `{"flash": seconds}` whites out the screen and fades back, holding the scene for that long.
   - `{"companions": [ids]}` sets who walks behind the party without fighting (`data/companions.json`). Whoever joins or leaves in the middle of a scene does so where they stand, taking the place of the NPC of the same name: so change the party first, then `set` the flag that removes the NPC.
@@ -31,7 +34,7 @@ A scene plays once, when its trigger happens and its flags allow:
   - Any of the three battle steps takes `"who": [party ids]`: only they fight, and they start it rested. Nobody can flee from the story.
   - `losing_battle`: enemy ids. When they fall, the `then` group arrives with the line `more`, again and again; `defeat` is the closing line. Items used are given back.
   - `sparring`: enemy ids, with `lessons` (each a command to `do` and the lines to `say` first) and `end` lines. Only the lesson's command can be chosen.
-- **Maps that change:** `"horses": {"if": flags}` puts the party on horseback there (`"riders": [ids]`: only those), `"changes": [{"if": flags, "tiles": [[x, y, tile]]}]` swaps tiles as soon as the story sets the flags (`"swap": {"volcano": "eruption"}` swaps every one), `"weather"` is `snow`, `storm`, `ash`, `rain` or `null`, and `"day": {"if": flags}` brings daylight through the windows, as `"night": {"if": flags}` brings the dark.
+- **Maps that change:** `"horses": {"if": flags}` puts the party on horseback there (`"riders": [ids]`: only those), `"changes": [{"if": flags, "tiles": [[x, y, tile]]}]` swaps tiles as soon as the story sets the flags (`"swap": {"volcano": "eruption"}` swaps every one), `"weather"` is `snow`, `storm`, `ash`, `rain` or `null`, and `"day": {"if": flags}` brings daylight through the windows, as `"night": {"if": flags}` brings the dark. On a map with `"flying": true` whoever leads is in the air, and only the edge of the map stops them.
 - **Whose horse is whose** is in `data/horses.json`.
 - **The party** walks behind whoever leads, and a scene can move them by name. Anyone holding a pose stays where they are.
 - **Cutting to a new place:** `warp`, then `card`: the card shows before the map fades in.
