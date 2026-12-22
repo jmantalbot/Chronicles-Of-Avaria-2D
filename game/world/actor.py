@@ -57,6 +57,11 @@ class Actor:
             return True
         return False
 
+    def face(self, tile):
+        dx, dy = tile[0] - self.x, tile[1] - self.y
+        if dx or dy:
+            self.facing = ("right" if dx > 0 else "left") if abs(dx) > abs(dy) else "down" if dy > 0 else "up"
+
     def facing_tile(self):
         dx, dy = STEP[self.facing]
         return self.x + dx, self.y + dy

@@ -1,4 +1,6 @@
 """A party bigger than the battle party: the first few fight, the rest wait in reserve."""
+import pygame
+
 from game import data
 from game.battle import rules
 from game.engine import art, battlers
@@ -61,9 +63,34 @@ def test_the_party_walks_in_the_leaders_footsteps(app):
     ow.entered = False
     for d in ("right", "right", "down"):
         assert ow.player.try_step(d, ow.map, [])
-        ow.follow(0)
+        ow.follow(1)
     assert (ow.player.x, ow.player.y) == (12, 7)
     assert [(f.member.id, f.x, f.y) for f in ow.followers] == [("collin", 12, 6)]
+
+
+def test_a_second_rider_keeps_pace_and_never_shares_a_tile(app, monkeypatch):
+    held = set()
+    monkeypatch.setattr(pygame.key, "get_pressed", lambda: type("Keys", (), {"__getitem__": lambda _, k: k in held})())
+    app.state = state = GameState.new_game()
+    state.set_party(["jason", "collin"])
+    state.flags |= {"chapter_1_done", "raid", "morning_after", "horses"}
+    state.map_id, state.pos = "snowy_plains", (8, 3)
+    ow = Overworld(app)
+    app.push(ow)
+    ow.entered, ow.map.encounters = False, None
+    jason, (collin,) = ow.player, ow.followers
+    assert jason.mount and collin.mount
+    for key, frames in ((pygame.K_RIGHT, 150), (pygame.K_LEFT, 90), (pygame.K_RIGHT, 90)):
+        held.clear()
+        held.add(key)
+        stood = []
+        for _ in range(frames):
+            app.step(1 / 60)
+            assert (jason.x, jason.y) != (collin.x, collin.y)
+            stood.append(not collin.moving)
+        assert not any(stood[-20:])                    # no stopping at each tile
+        assert collin.facing == jason.facing
+        assert abs(jason.px - collin.px) == 64         # two tiles behind, exactly in step
 
 
 def test_changing_swords_changes_what_is_drawn():
