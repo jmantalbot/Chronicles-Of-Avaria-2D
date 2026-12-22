@@ -84,5 +84,10 @@ def test_chapter_two_plays_through(app, monkeypatch):
     ow.interact()
     _settle(app, ow)
     assert "horses" in state.flags and [f.member.id for f in ow.followers] == ["collin"]
+    assert ow.player.mount and ow.followers[0].mount and "Horse" not in {n.data["name"] for n in ow.npcs}
+    ow.load_map("bedroom", (4, 5), "up")
+    assert ow.map.tile(2, 2) == "casement_day" and not ow.player.mount
+    ow.load_map("sealenski", (6, 5), "down")
+    assert ow.player.mount and ow.followers[0].mount
     assert state.goal.startswith("Take the road east")
     assert all(state.met(w) for w in ow.map.warps.values() if w["to"] == "snowy_plains")

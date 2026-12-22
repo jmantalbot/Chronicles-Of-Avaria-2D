@@ -44,7 +44,7 @@ class Overworld(Scene):
     def load_map(self, map_id, pos, facing):
         state = self.app.state
         state.map_id, state.pos, state.facing = map_id, tuple(pos), facing
-        self.map = TileMap(map_id)
+        self.map = TileMap(map_id, state.met)
         mount = self.player and self.player.mount
         self.player = Actor(*pos, state.party[0].look, facing)
         self.player.mount = mount if self.script else None  # a story ride carries on into the next map

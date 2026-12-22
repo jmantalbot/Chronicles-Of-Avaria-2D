@@ -27,6 +27,7 @@
     "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
     "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
   ],
+  "horses": {"if": ["horses"]},
   "npcs": [
     {"name": "Amelia", "pos": [6, 5], "facing": "right", "if": ["betrothed"], "unless": ["amelia_indoors"],
      "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false},
@@ -34,10 +35,10 @@
     {"name": "Daniel Danska", "pos": [6, 7], "facing": "up", "if": ["morning_after"], "unless": ["horses"],
      "look": {"sprite": "daniel", "skin": [188, 140, 112], "hair": [146, 120, 82], "eyes": [56, 48, 42], "hair_style": "cropped", "beard": "full", "body": [92, 94, 106], "legs": [44, 40, 40], "boots": [44, 34, 30], "apron": [82, 54, 38], "apron_style": "leather", "build": "broad", "tall": 1, "sleeves": "rolled", "brows": true},
      "lines": ["Take good care of her, Jason."]},
-    {"id": "horse_1", "name": "Horse", "pos": [8, 7], "facing": "left", "if": ["morning_after"],
+    {"id": "horse_1", "name": "Horse", "pos": [8, 7], "facing": "left", "if": ["morning_after"], "unless": ["horses"],
      "look": {"sprite": "bay"},
      "lines": ["(They're old, mature and gentle.)"]},
-    {"id": "horse_2", "name": "Horse", "pos": [11, 7], "facing": "left", "if": ["morning_after"],
+    {"id": "horse_2", "name": "Horse", "pos": [11, 7], "facing": "left", "if": ["morning_after"], "unless": ["horses"],
      "look": {"sprite": "grey"},
      "lines": ["(They're old, mature and gentle.)"]},
     {"name": "Amelia", "pos": [10, 14], "facing": "up", "if": ["daniel_said_yes"], "unless": ["betrothed"], "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["You came."]},

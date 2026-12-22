@@ -2,6 +2,7 @@
   "name": "My Room",
   "music": [{"play": "lament", "if": ["raid"]}, {"play": "home"}],
   "indoors": true,
+  "day": {"if": ["morning_after"]},
   "light": {"ambient": [104, 104, 136]},
   "legend": {
     "v": "void", "w": "log_wall", ".": "boards", "n": "casement", "s": "shelf", "t": "table", "e": "bench",

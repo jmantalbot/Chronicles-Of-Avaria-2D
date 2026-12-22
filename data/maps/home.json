@@ -2,6 +2,7 @@
   "name": "Home",
   "music": [{"play": "lament", "if": ["raid"]}, {"play": "home"}],
   "indoors": true,
+  "day": {"if": ["morning_after"]},
   "light": {"ambient": [122, 108, 122]},
   "legend": {
     "v": "void", "w": "log_wall", ".": "boards", "H": "hearth", "s": "shelf", "n": "casement", "U": "stairs",

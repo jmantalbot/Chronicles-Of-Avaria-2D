@@ -34,6 +34,7 @@ NIGHT = [(8, 10, 24), (14, 20, 42), (24, 34, 62), (40, 54, 88), (178, 192, 214)]
 
 FLOORS = {"boards", "dark_boards", "flags", "cave_floor"}
 WALLS = {"log_wall", "oak_wall", "stone_wall", "cave_wall"}
+DAY = ((150, 178, 206), (174, 196, 216), (200, 212, 222), (222, 224, 220))  # sky in a window, top to sill
 ANIMATED = {"hearth", "forge_fire", "table", "bar", "tide_pool", "sea_window", "altar", "candelabra"}
 _pictures = {}
 
@@ -567,15 +568,15 @@ def _shelf(s, w, h, f):
         fill(s, GOLD[2], x + (half - 5 if x == 4 else 3), 47, 2, 2)
 
 
-def _casement(s, w, h, f):
-    """A small frosted window with the night behind it."""
+def _casement(s, w, h, f, day=False):
+    """A small frosted window with the night, or a pale winter morning, behind it."""
     _slab(s, OAK, 3, 10, w - 6, 32)
     for y in range(13, 38):
         for x in range(6, w - 6):
             i = 1 if y < 24 else 2
             if _hash(x, y, 104) < 0.02 and y < 28:
                 i = 4
-            s.set_at((x, y), NIGHT[i])
+            s.set_at((x, y), DAY[min(y - 13, 23) // 6] if day else NIGHT[i])
     for x in range(6, w - 6):                                     # frost creeping up from the sill
         top = 37 - int(6 * abs(x - w / 2 + 0.5) / (w / 2) + 3 * _hash(x, 0, 105))
         for y in range(top, 38):
@@ -592,6 +593,10 @@ def _casement(s, w, h, f):
             fill(s, CLOTH[2], x, 12 + k, half, 1)
             fill(s, CLOTH[3] if side == 0 else CLOTH[1], x, 12 + k, 1, 1)
     fill(s, GOLD[1], 1, 10, w - 2, 1)
+
+
+def _casement_day(s, w, h, f):
+    _casement(s, w, h, f, day=True)
 
 
 def _stairs(s, w, h, f):
@@ -1190,6 +1195,7 @@ tiles.MAKERS.update({
     "hearth": _picture(_hearth, _wall), "forge_fire": _picture(_forge_fire, _wall),
     "weapon_rack": _picture(_weapon_rack, _wall), "tools": _picture(_tools, _wall),
     "shelf": _picture(_shelf, _wall), "casement": _picture(_casement, _wall),
+    "casement_day": _picture(_casement_day, _wall),
     "stairs": _picture(_stairs, _wall), "casks": _picture(_casks, _wall),
     "sea_window": _picture(_sea_window, _wall),
     "table": _picture(_table, _floor, over=10), "bench": _picture(_bench, _floor),
@@ -1212,11 +1218,13 @@ tiles.ANIMATED |= ANIMATED
 
 WARM = (205, 122, 52)
 COOL = (120, 156, 214)
+DAYLIGHT = (150, 158, 164)
 # What gives light: (colour, radius in pixels). A block of the same tile is one light.
 LIGHTS = {
     "hearth": (WARM, 250), "forge_fire": (WARM, 290), "table": (WARM, 96), "bar": (WARM, 110), "door": (WARM, 70),
     "altar": (WARM, 170), "candelabra": (WARM, 130), "stained_glass": (COOL, 80),
-    "sea_window": (COOL, 300), "casement": (COOL, 60), "clock": (WARM, 54), "chapel_door": (WARM, 40),
+    "sea_window": (COOL, 300), "casement": (COOL, 60), "casement_day": (DAYLIGHT, 150),
+    "clock": (WARM, 54), "chapel_door": (WARM, 40),
 }
 _glows = {}
 

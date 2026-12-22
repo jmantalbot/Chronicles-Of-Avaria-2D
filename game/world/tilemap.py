@@ -48,6 +48,7 @@ TILE_RULES = {
     "tools": {"solid": True},
     "shelf": {"solid": True},
     "casement": {"solid": True},
+    "casement_day": {"solid": True},
     "stairs": {"solid": True},
     "casks": {"solid": True},
     "sea_window": {"solid": True},
@@ -73,11 +74,13 @@ TILE_RULES = {
 
 
 class TileMap:
-    def __init__(self, map_id):
+    def __init__(self, map_id, met=lambda when: False):
         d = data.map_data(map_id)
         self.id = map_id
         self.name = d["name"]
         self.grid = [[d["legend"][ch] for ch in row] for row in d["rows"]]
+        if "day" in d and met(d["day"]):  # {"if": flags}: when daylight comes through the windows
+            self.grid = [["casement_day" if t == "casement" else t for t in row] for row in self.grid]
         self.h = len(self.grid)
         self.w = len(self.grid[0])
         self.npcs = d.get("npcs", [])

@@ -25,6 +25,7 @@ A scene plays once, when its trigger happens and its flags allow:
   - `{"act": name, "pose": ..., "for": seconds}`: `rummage`, `strain`, `struggle`, `sit`, `weep`, `fly` (the dove) or `fallen`. Without `for` it holds until `"pose": null`. NPCs can start with a `pose`; `{"carry": name, "sword": true, false, "white" or "black"}`; `{"weapon": id, "equip": party id}` gives a weapon from `data/weapons.json` (`equip` is optional).
   - `losing_battle`: enemy ids. When they fall, the `then` group arrives with the line `more`, again and again; `defeat` is the closing line. Items used are given back.
   - `sparring`: enemy ids, with `lessons` (each a command to `do` and the lines to `say` first) and `end` lines. Only the lesson's command can be chosen.
+- **Maps that change:** `"horses": {"if": flags}` puts the party on horseback there, and `"day": {"if": flags}` brings daylight through the windows.
 - **The party** walks behind whoever leads, and a scene can move them by name. Anyone holding a pose stays where they are.
 - **Cutting to a new place:** `warp`, then `card`: the card shows before the map fades in.
 - **Doors:** a warp on a solid tile is taken by facing it and pressing confirm.

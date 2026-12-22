@@ -2,6 +2,7 @@
   "name": "The Inn",
   "music": [{"play": "lament", "if": ["raid"]}, {"play": "inn"}],
   "indoors": true,
+  "day": {"if": ["morning_after"]},
   "light": {"ambient": [114, 100, 118]},
   "legend": {
     "v": "void", "w": "oak_wall", ".": "dark_boards", "H": "hearth", "K": "casks", "n": "casement", "A": "bar",
