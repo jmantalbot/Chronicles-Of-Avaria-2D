@@ -2,7 +2,7 @@
 from game import data, settings
 from game.engine import art, music, ui
 from game.engine.app import Scene
-from game.state import xp_to_next
+from game.state import point_choices, spend_point, xp_to_next
 
 
 class PauseMenu(Scene):
@@ -12,8 +12,12 @@ class PauseMenu(Scene):
         super().__init__(app)
         self.menu = ui.Menu(["Party", "Items", "Weapons", "Music", "Resume", "Quit"])
         self.page = "party"
+        self.picker = None   # the menu for spending points, while it is open
+        self.spender = None  # who is spending; None while choosing who
 
     def update(self, dt):
+        if self.picker and (self.input.pressed("cancel") or not self.input.pressed("menu")):
+            return self.update_points()  # Escape is both cancel and menu: here it backs out one step
         if self.input.pressed("menu"):
             return self.app.pop()
         choice = self.menu.update(self.input)
@@ -21,7 +25,9 @@ class PauseMenu(Scene):
             if self.menu.index < 3:
                 self.page = ("party", "items", "weapons")[self.menu.index]
             return
-        if choice == 2:
+        if choice == 0:
+            self.choose_spender()
+        elif choice == 2:
             self.change_weapon()
         elif choice == 3:
             music.toggle()
@@ -29,6 +35,31 @@ class PauseMenu(Scene):
             self.app.pop()
         elif choice == 5:
             self.app.quit()
+
+    def with_points(self):
+        return [m for m in self.app.state.party if m.points]
+
+    def choose_spender(self):
+        self.spender = None
+        members = self.with_points()
+        self.picker = ui.Menu([m.name for m in members]) if members else None
+
+    def update_points(self):
+        choice = self.picker.update(self.input)
+        if choice is None:
+            return
+        if self.spender is None:
+            if choice == -1:
+                self.picker = None
+                return
+            self.spender = self.with_points()[choice]
+            stats = [data.stat_points()[s] for s in point_choices(self.spender)]
+            self.picker = ui.Menu([f"{s['name']} +{s['gain']}" for s in stats])
+            return
+        if choice >= 0:
+            spend_point(self.spender, point_choices(self.spender)[choice])
+        if choice == -1 or not self.spender.points:
+            self.choose_spender()
 
     def change_weapon(self):
         """Each press hands the next weapon to whoever it belongs to."""
@@ -65,13 +96,20 @@ class PauseMenu(Scene):
                     ui.bar(surf, (tx + 128, y + 48, 110, 8), m.vg / m.max_vg, settings.COLOR_VG)
                 ui.text(surf, f"Atk {m.atk}  Def {m.defn}  Mag {m.mag}  Spd {m.spd}", (tx, y + 66), settings.COLOR_DIM)
                 col = tx + 262
+                if m.points:
+                    ui.text(surf, f"+{m.points}", (tx + 200, y + 2), settings.COLOR_HILITE)
                 ui.text(surf, "Next", (col, y + 2), settings.COLOR_DIM)
                 ui.text(surf, f"{xp_to_next(m.level) - m.xp}", (col + 120, y + 2), align="right")
                 for i, spell in enumerate(m.spells[:3]):
                     ui.text(surf, data.eldera()[spell]["name"], (col, y + 24 + i * 20))
                 y += 100
-            if state.goal:
-                ui.text(surf, state.goal, (x, panel.bottom - 26), settings.COLOR_HILITE)
+            hint = "Confirm to spend points." if self.with_points() else state.goal
+            ui.text(surf, hint, (x, panel.bottom - 26), settings.COLOR_HILITE)
+            if self.picker:
+                box = ui.box(surf, (panel.right - 216, panel.bottom - 146, 208, 138))
+                title = f"{self.spender.name}: {self.spender.points} to spend" if self.spender else "Whose point?"
+                ui.text(surf, title, (box.x + 12, box.y + 10), settings.COLOR_HILITE)
+                self.picker.draw(surf, box.x + 12, box.y + 32)
         elif self.page == "weapons":
             for w in state.weapons:
                 weapon = data.weapons()[w]

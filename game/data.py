@@ -23,6 +23,11 @@ def weapons():
     return load("weapons")
 
 
+def stat_points():
+    """What one point, earned at each level, can buy."""
+    return load("stat_points")
+
+
 def eldera():
     return load("eldera")
 

@@ -38,8 +38,8 @@ B goes back, Start opens the menu. Plug it in before or during play.
   Speaking the Lingua Eldera costs **Vigor**. When Vigor runs out, the word draws
   on the speaker's body instead (2 HP per missing point), and it can knock him out:
   "to every act of magic, there is a cost". The Aicra are weak to *Ampta* (fire).
-  Winning gives XP and Italos; Jason learns *Ircta* at level 3. Losing wakes you at
-  home with half your Italos.
+  Winning gives XP and Italos. Each level gives a point to spend on a stat, from the
+  menu under Party. Losing wakes you at home with half your Italos.
 
 ## Where things are
 
