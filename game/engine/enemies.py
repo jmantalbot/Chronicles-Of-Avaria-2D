@@ -765,6 +765,75 @@ def _daniel(pose):
     return _finish(c, rim=(150, 84, 48), rim_mix=0.35)
 
 
+GREY_HAIR = [(38, 38, 48), (74, 74, 84), (112, 112, 122), (150, 150, 158), (190, 188, 188)]
+MANTLE = [(16, 14, 20), (34, 30, 34), (54, 49, 50), (78, 71, 68), (104, 96, 88)]
+JERKIN = [(14, 18, 24), (26, 32, 36), (42, 50, 50), (60, 70, 66), (84, 94, 86)]
+
+
+def _vithia(pose):
+    """The Guide at practice: tall, gaunt and still, with nothing in his hand but a stick."""
+    c = Canvas(SIZE, SIZE, "vithia", pose)
+    cloak = c.part(MANTLE, 8, folds=1.2, fold_len=8, fold_dir=(1, -0.15), bias=-0.12)
+    c.poly(cloak, [(34, 20), (56, 20), (60, 40), (56, 62), (50, 84), (40, 78), (30, 88), (22, 78), (12, 82), (20, 56),
+                   (26, 34)])
+    arm_f = c.part(JERKIN, 4, folds=0.4, bias=-0.15)
+    c.stroke(arm_f, [(32, 28, 5), (25, 40, 4.4), (28, 51, 3.8)])
+    hand_f = c.part(FAIR, 2.5, kind="skin", bias=-0.1)
+    c.ellipse(hand_f, (26, 49, 7, 8))
+    leg_b = c.part(WOOL, 4, folds=0.4, bias=-0.15)
+    c.stroke(leg_b, [(40, 56, 5.6), (36, 70, 4.8), (32, 82, 4.2)])
+    boot_b = c.part(LEATHER, 4, kind="leather", bias=-0.1)
+    c.poly(boot_b, [(27, 73), (38, 73), (37, 88), (39, 93), (22, 93), (24, 88)])
+    leg_f = c.part(WOOL, 4, folds=0.4)
+    c.stroke(leg_f, [(50, 56, 5.6), (56, 70, 4.8), (58, 82, 4.2)])
+    boot_f = c.part(LEATHER, 4, kind="leather")
+    c.poly(boot_f, [(52, 73), (63, 73), (63, 87), (70, 90), (71, 93), (52, 93)])
+    body = c.part(JERKIN, 7, folds=0.5, fold_len=10, fold_dir=(1, -0.2))
+    c.poly(body, [(34, 22), (45, 26), (56, 22), (61, 27), (60, 42), (57, 52), (60, 66), (47, 69), (34, 66), (36, 50),
+                  (32, 38), (31, 27)])
+    belt = c.part(LEATHER, 2, kind="leather", bias=0.08)
+    c.poly(belt, [(35, 49), (58, 49), (58, 53), (35, 54)])
+    buckle = c.part(BRASS, 1.2, kind="metal")
+    c.ellipse(buckle, (46, 48, 6, 6))
+    neck = c.part(FAIR, 3, kind="skin", bias=-0.25)
+    c.poly(neck, [(42, 13), (52, 13), (53, 26), (41, 26)])
+    mane = c.part(GREY_HAIR, 6, folds=1.0, fold_len=4, fold_dir=(1, 0.1), bias=-0.12)
+    c.poly(mane, [(36, -6), (42, -13), (52, -14), (58, -8), (58, 0), (46, 4), (44, 16), (42, 32), (36, 38), (30, 30),
+                  (28, 14), (31, 2)])
+    face = c.part(FAIR, 6, kind="skin", bias=0.02)
+    c.poly(face, [(42, -6), (56, -6), (58, 2), (57, 9), (52, 17), (47, 16), (42, 8)])
+    ear = c.part(FAIR, 1.6, kind="skin", bias=0.08)
+    c.poly(ear, [(42, 7), (38, 5), (29, -5), (40, 0)])
+    fringe = c.part(GREY_HAIR, 4, folds=0.9, fold_len=4, fold_dir=(0.8, 0.5), bias=0.06)
+    c.poly(fringe, [(38, 4), (37, -6), (43, -13), (52, -14), (58, -9), (59, -2), (54, -5), (47, -4), (43, 0), (42, 5)])
+
+    with c.swing((60, 30)):
+        stick = c.part(WOOD, 1.8)
+        c.stroke(stick, [(74, 44, 1.8), (82, 26, 1.7), (88, 8, 1.6), (97, -14, 1.2)])
+        c.stroke(stick, [(88, 8, 1.1), (94, 4, 0.8)])  # the stub of a twig
+        arm_n = c.part(JERKIN, 5, folds=0.4, bias=0.03)
+        c.stroke(arm_n, [(58, 29, 5.4), (64, 40, 4.8), (72, 41, 4)])
+        cuff = c.part(LEATHER, 2, kind="leather")
+        c.stroke(cuff, [(69, 41, 4.2), (72, 40, 4.2)])
+        fist = c.part(FAIR, 2.6, kind="skin", bias=0.05)
+        c.poly(fist, [(72, 36), (77, 34), (81, 37), (80, 42), (75, 45), (71, 42)])
+        for y in (37, 39, 41):
+            c.line((77, y), (80, y + 1), FAIR[1])
+
+    dark, gold = (30, 24, 30), (214, 164, 58)
+    for x0, x1 in ((45, 49), (52, 56)):  # drawn brows, golden eyes
+        c.line((x0, 0), (x1, 1 if x0 == 45 else 0), GREY_HAIR[1])
+        c.line((x0, 3), (x1 - 1, 3), dark)
+        c.px(x0 + 1, 4, (206, 198, 186))
+        c.px(x0 + 2, 4, gold)
+        c.px(x0 + 3, 4, dark)
+    c.line((51, 3), (52, 8), FAIR[2])
+    c.line((51, 9), (53, 9), FAIR[1])
+    c.line((44, 8), (46, 12), FAIR[2])  # hollow cheeks
+    c.line((48, 12), (54, 12), (86, 50, 48))
+    return _finish(c)
+
+
 # ---------------------------------------------------------------- Wild animals
 def _claws(c, x, y, reach=4):
     for i in range(4):
@@ -1042,6 +1111,7 @@ def _bear(pose):
 
 
 MAKERS = {"pirate": _pirate, "brute": _brute, "aicra": _aicra, "captain": _captain, "daniel": _daniel,
+          "vithia": _vithia,
           "wolf": _wolf, "bear": _bear}
 
 

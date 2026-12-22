@@ -54,10 +54,11 @@ def dove(flap):
     return _cache["dove", flap]
 
 
-def held_sword(kind="white", flat=False):
-    key = ("held_sword", kind, flat)
+def gear_icon(kind="white", flat=False):
+    key = ("gear_icon", kind, flat)
     if key not in _cache:
-        img = _load("sprites", f"{kind}_sword.png") or sprites.held_sword(kind)
+        name = f"{kind}_sword.png" if kind in sprites.SWORDS else f"{kind}.png"
+        img = _load("sprites", name) or sprites.gear_icon(kind)
         _cache[key] = pygame.transform.rotate(img, 90) if flat else img
     return _cache[key]
 

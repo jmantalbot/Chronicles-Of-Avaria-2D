@@ -38,6 +38,8 @@ FIXED = {
 CAST = {
     "jason": {"hair": "hair", "skin": "skin", "coat": "coat", "tunic": "body", "legs": "legs",
               "boot": "boots", "sheep": "lining", "steel": "scabbard"},
+    "eric": {"hair": "hair", "skin": "skin", "coat": "coat", "tunic": "body", "legs": "legs",
+             "boot": "boots", "sheep": "lining"},
     "collin": {"hair": "hair", "skin": "skin", "coat": "body", "legs": "legs", "boot": "boots"},
     "amelia": {"hair": "hair", "skin": "skin", "tunic": "body", "coat": "cloak", "brass": "ribbon",
                "boot": "boots"},
@@ -117,8 +119,26 @@ BLADES = {  # dark, middle, light, edge light; the signs; the guard; the glow
 }
 
 
+def draw_trident(out, hand, angle):
+    """Held at the middle of the shaft, three points outward."""
+    a = math.radians(angle)
+    ux, uy = math.cos(a), -math.sin(a)
+
+    def at(along, across=0):
+        return round(hand[0] + along * ux - across * uy), round(hand[1] + along * uy + across * ux)
+
+    gold, light, dark = (190, 150, 74), (240, 210, 130), (112, 80, 40)
+    lines = [((-46, 0), (44, 0), gold), ((40, -9), (40, 9), gold), ((40, -9), (60, -8), light),
+             ((40, 9), (60, 8), gold), ((40, 0), (68, 0), light), ((-10, 0), (8, 0), dark)]
+    for grow in (2, 0):
+        for (a0, c0), (a1, c1), color in lines:
+            pygame.draw.line(out, OUTLINE if grow else color, at(a0, c0), at(a1, c1), 3 + grow)
+
+
 def draw_sword(out, hand, angle, kind):
     """A long sword held at `hand`, drawn fresh for its angle so the edge stays clean."""
+    if kind == "trident":
+        return draw_trident(out, hand, angle)
     dark, mid, light, edge, signs, guard, glow = BLADES.get(kind, BLADES["steel"])
     a = math.radians(angle)
     ux, uy = math.cos(a), -math.sin(a)
@@ -206,7 +226,7 @@ def pose(look, name="idle", beat=0, sway=0):
     if key == "phoenix":
         p = dict(p, lean=p["lean"] // 2, drop=0)
     arm = None
-    if key == "jason":
+    if key in ("jason", "eric"):
         rows, arm = _split(rows)
     if key == "collin" and name in ("windup", "strike", "follow", "fall", "guard"):  # the arrow has left his hand
         rows = [r if y > 36 else r[:70] + "".join("." if ch in "#STRQXYWVZ67890" else ch for ch in r[70:])
@@ -1615,3 +1635,4 @@ GRIDS = {
         ),
     ),
 }
+GRIDS["eric"] = GRIDS["jason"]  # another young man of Sealenski, in his own colours

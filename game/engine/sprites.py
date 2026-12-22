@@ -24,6 +24,7 @@ import math
 
 import pygame
 
+from game.engine import enemies
 from game.engine.pixel import ellipse_pixels, outline
 W, H = 32, 48
 SWORDS = {"white": (236, 236, 242), "black": (56, 54, 74), "steel": (176, 184, 200)}
@@ -1220,14 +1221,41 @@ def person(look, facing="down", frame=0):
         return longboat()
     if look.get("sprite") == "boulder":
         return boulder()
+    if look.get("sprite") == "aicra":
+        img = pygame.transform.scale_by(enemies.enemy("aicra"), 0.5)
+        return pygame.transform.flip(img, True, False) if facing == "left" else img
     L, R = _prep(look)
     c = _Canvas()
     if facing in ("left", "right"):
         _side(c, L, R, frame, far=(facing == "right"))
         img = c.render()
-        return pygame.transform.flip(img, True, False) if facing == "right" else img
-    _front(c, L, R, frame, back=(facing == "up"))
-    return c.render()
+        img = pygame.transform.flip(img, True, False) if facing == "right" else img
+    else:
+        _front(c, L, R, frame, back=(facing == "up"))
+        img = c.render()
+    return _with_trident(img, facing) if look.get("sword") == "trident" else img
+
+
+def _with_trident(img, facing):
+    """Slung across the back: behind him, unless it is his back we see."""
+    out = pygame.Surface(img.get_size(), pygame.SRCALPHA)
+    if facing != "up":
+        out.blit(trident(), (0, 0))
+        out.blit(img, (0, 0))
+    else:
+        out.blit(img, (0, 0))
+        out.blit(trident(), (0, 0))
+    return out
+
+
+def trident():
+    s = pygame.Surface((32, 48), pygame.SRCALPHA)
+    gold, light = (190, 150, 74), (240, 210, 130)
+    pygame.draw.line(s, gold, (8, 42), (25, 12), 2)
+    pygame.draw.line(s, gold, (21, 9), (30, 14), 2)
+    for x, y in ((21, 9), (25, 11), (29, 14)):
+        pygame.draw.line(s, light, (x, y), (x + 3, y - 6), 1)
+    return outline(s)
 
 
 def longboat():
@@ -1265,8 +1293,27 @@ def boulder():
     return outline(s)
 
 
-def held_sword(kind):
-    """The white sword, or its black twin, point down: signs along the blade that no one can read."""
+def gear_icon(kind):
+    """The white sword, or its black twin, point down: signs along the blade that no one can read.
+
+    The pack also needs pictures of a trident, a bow and a suit of armour.
+    """
+    if kind == "trident":
+        return pygame.transform.scale_by(trident().subsurface((6, 0, 26, 44)), 0.9)
+    if kind == "bow":
+        s = pygame.Surface((20, 42), pygame.SRCALPHA)
+        pygame.draw.arc(s, (116, 84, 58), (-12, 2, 30, 38), -1.4, 1.4, 3)
+        pygame.draw.line(s, (214, 206, 186), (5, 3), (5, 38))
+        return outline(s)
+    if kind == "armour":
+        s = pygame.Surface((24, 34), pygame.SRCALPHA)
+        steel = _ramp((132, 138, 150))
+        pygame.draw.polygon(s, steel[2], [(3, 4), (8, 2), (15, 2), (20, 4), (22, 11), (18, 12), (18, 31), (5, 31),
+                                          (5, 12), (1, 11)])
+        pygame.draw.polygon(s, steel[3], [(6, 5), (11, 7), (11, 28), (6, 28)])
+        for y in (18, 23, 27):
+            pygame.draw.line(s, steel[1], (6, y), (17, y))
+        return outline(s)
     s = pygame.Surface((11, 42), pygame.SRCALPHA)
     ramp = _ramp(SWORDS[kind])
     for y in range(12, 41):
