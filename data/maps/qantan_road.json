@@ -9,7 +9,7 @@
     "TTTT.......TTT.......TTT",
     "TT..............R.....TT",
     "XX.....................T",
-    "GG,,,,,,,,,,,,,,,,,,,,RT",
+    "GG,,,,,,,,,,,,,,,,,,,,,,",
     "GG.....................T",
     "XX....R.........TT....TT",
     "TT..........TTTTTTT..TTT",
@@ -17,11 +17,10 @@
     "TTTTTTTTTTTTTTTTTTTTTTTT"
   ],
   "npcs": [],
-  "signs": [
-    {"pos": [22, 6], "text": "The road goes down toward Qantan. (The story goes no further, for now.)"}
-  ],
+  "signs": [],
   "warps": [
     {"pos": [0, 6], "to": "sofia_pont", "dest": [44, 5], "facing": "left"},
-    {"pos": [0, 7], "to": "sofia_pont", "dest": [44, 5], "facing": "left"}
+    {"pos": [0, 7], "to": "sofia_pont", "dest": [44, 5], "facing": "left"},
+    {"pos": [23, 6], "to": "qantan", "dest": [1, 6], "facing": "right"}
   ]
 }

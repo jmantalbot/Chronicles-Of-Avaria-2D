@@ -1,0 +1,35 @@
+{
+  "name": "The Road to Fenitas",
+  "music": "ride",
+  "weather": null,
+  "battle_bg": "fields",
+  "horses": {"if": ["darwinia"], "unless": ["lesson_one"]},
+  "encounters": {"rate": 0.1, "groups": [{"weight": 3, "enemies": ["wolf", "old_wolf", "wolf"]}, {"weight": 3, "enemies": ["old_wolf", "old_wolf"]}, {"weight": 2, "enemies": ["old_wolf", "wolf", "old_wolf"]}]},
+  "legend": {"T": "pine", "o": "broadleaf", ".": "snow", "g": "grass", "*": "drift", "G": "tall_grass", "S": "stone", ",": "path", "t": "trail", "w": "stream"},
+  "rows": [
+    "TTTTTTTTTTTTTTTooooooooooooooooooooooooo",
+    "TT.T..TTT..TT..ogoggogogooogogoogogooogo",
+    "T.........**...gggGGGgggggggggoggggggggo",
+    "T..**....***...gggGGGGggggggSggggggggggo",
+    "T....T...***...ggggGGggggggggggggggggggo",
+    "T..............ggggggggggggggggggggggggo",
+    ",,,,,,,,,,,,,,,ttttttttttttttttttttttttt",
+    "T....T.........ggggggggggggggggggggggggo",
+    "T...**.......T.gggggggggggGGGGgggggggggo",
+    "T..****..T.....goggggwwwggGGGGGggggSgggo",
+    "TT..**.....**..ggggggwwwgggGGGgggggggggo",
+    "T.....TT..***..ggggggwwwgggggggggggggggo",
+    "TT.TT....TT....ogoggowwwgoooooggoogooggo",
+    "TTTTTTTTTTTTTTToooooowwwoooooooooooooooo"
+  ],
+  "npcs": [
+    {"name": "Darwinia", "pos": [33, 4], "facing": "left", "look": {"sprite": "black"}, "lines": ["(She watches me with a sharp, fiery intelligence.)"], "if": ["lesson_one"]},
+    {"name": "Maxia", "pos": [36, 4], "facing": "left", "look": {"sprite": "white"}, "lines": ["(Eric's horse. She looks royal.)"], "if": ["lesson_one"]},
+    {"name": "Tobias", "pos": [37, 9], "facing": "left", "look": {"sprite": "roan"}, "lines": ["(Nobody had broken him before this morning.)"], "if": ["lesson_one"]}
+  ],
+  "warps": [
+    {"pos": [0, 6], "to": "qantan", "dest": [28, 6], "facing": "left"},
+    {"pos": [39, 6], "to": "hinshawt_camp", "dest": [1, 6], "facing": "right", "if": ["if_losing_is_painful"], "closed": ["We'd come far enough for one day."]}
+  ],
+  "signs": []
+}

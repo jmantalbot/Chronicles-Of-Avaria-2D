@@ -1,0 +1,38 @@
+{
+  "name": "Qantan",
+  "music": "road",
+  "weather": "snow",
+  "night": {"tint": [124, 130, 178], "unless": ["the_rooftop"]},
+  "legend": {"R": "house_roof", "c": "cobble", "K": "house_dark", "H": "house_front", "b": "rubbish", "D": "house_door", "l": "street_lamp", "u": "ruin"},
+  "rows": [
+    "RRRRRRcRRRRRRcRRRRRRRcRRRRRRRR",
+    "RRRRRRcRRRRRRcRRRRRRRcRRRRRRRR",
+    "KKKKKKcHHHHHHcHHHHHHHcHHHHHHHH",
+    "KKKKKKbHHDHHHcHHHDHHHbHHHHDHHH",
+    "cccccccccccccccccccccccccccccc",
+    "cclcccccccclccccccccccclcccccc",
+    "cccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccc",
+    "uuuubbcuuuucccRRRRRRRccuuuubcb",
+    "uuuubccuuuubbcRRRRRRRcbuuuuccc",
+    "uuuucccuuuubccKKKKKKKccuuuucbb",
+    "bbccccbccbbcccKKKKKKKcccbcccbb"
+  ],
+  "npcs": [
+    {"name": "Dwarf", "pos": [5, 7], "facing": "right", "look": {"skin": [194, 146, 120], "hair": [150, 146, 144], "eyes": [62, 56, 50], "hair_style": "untidy", "beard": "full", "body": [70, 66, 70], "legs": [54, 46, 44], "boots": [48, 38, 34], "boot_h": 7, "build": "broad", "tall": -3, "brows": true, "belt": [70, 52, 38]}, "lines": ["Big city, once. You'd not think it, to look at the walls."]},
+    {"name": "Dwarf", "pos": [20, 5], "facing": "left", "look": {"skin": [194, 146, 120], "hair": [142, 70, 44], "eyes": [62, 56, 50], "hair_style": "untidy", "beard": "full", "body": [84, 60, 48], "legs": [54, 46, 44], "boots": [48, 38, 34], "boot_h": 7, "build": "broad", "tall": -3, "brows": true, "belt": [70, 52, 38]}, "lines": ["What are you staring at? Never seen a dwarf before?"]},
+    {"name": "Dwarf", "pos": [12, 8], "facing": "up", "look": {"skin": [208, 164, 140], "hair": [108, 74, 50], "eyes": [74, 84, 80], "hair_style": "bun", "garment": "dress", "body": [74, 66, 84], "apron": [150, 140, 120], "boots": [56, 44, 38], "build": "broad", "tall": -3, "lashes": true, "mouth": "flat", "belt": false}, "lines": ["Mind the walls on that side of the street. They come down when they like."]}
+  ],
+  "signs": [
+    {"pos": [8, 10], "text": "There was a fine house here once."},
+    {"pos": [23, 10], "text": "Nobody has swept this street in years."}
+  ],
+  "warps": [
+    {"pos": [0, 6], "to": "qantan_road", "dest": [22, 6], "facing": "left"},
+    {"pos": [9, 3], "to": "qantan_tavern", "dest": [7, 8], "facing": "up"},
+    {"pos": [17, 3], "to": "qantan_smithy", "dest": [6, 7], "facing": "up"},
+    {"pos": [26, 3], "to": "qantan_stable", "dest": [8, 8], "facing": "up", "if": ["pick_out_something"], "closed": ["Vithia said the blacksmith first."]},
+    {"pos": [29, 6], "to": "hinshawt_road", "dest": [1, 6], "facing": "right", "if": ["darwinia"], "closed": ["Vithia wasn't ready to leave Qantan yet."]}
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "name": "",
+  "music": [
+    {"play": "lament", "unless": ["ash_cleared"]},
+    {"play": "church", "unless": ["on_to_fenitas"]},
+    {"play": "road"}
+  ],
+  "weather": "ash",
+  "night": {"tint": [84, 76, 84], "unless": ["ash_cleared"]},
+  "tint": [196, 182, 184],
+  "battle_bg": "fields",
+  "legend": {"S": "stone", "a": "ash", "L": "log"},
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SaaSaaSaSSaaaSSaSaSaaSSSSSaSaS",
+    "SaaaaaaaaaaaaaaaaaaaaaaaaaaaaS",
+    "SaaaaaaaaaaaaaaaaaSSaaaaaaaaaS",
+    "SaaaaaSaaaaaaaaaaaaaaaaaaaaaaS",
+    "SaaaaaaaaaaaaaaaaaaaaaaaaaaaaS",
+    "SaaaaaaaaaaaaaaSaaaaaaaaaaaaaS",
+    "SaaaaaaaaaaaaaaaaaaaaaaaaaaaaS",
+    "SaaaaaaaaaaaaaaaaaaaaaaaaaaaaS",
+    "SaaaaaaaaaaaaaaaaaaaaaaaaaaaaS",
+    "SaaaaaaaaaaaaaaaaaaaaaaaaaaaaS",
+    "SaaaaaaaaaaSaaaaaaaaaaaaaaaaaS",
+    "SaaaLaaaaaaaaaaaaaaaaaSaaaaaaS",
+    "SaaaaaaaaaaaaaaaaaaaaaaaaaaaaS",
+    "SaaaaaaaaaaaaaaaaaaaaaaaaaaaaS",
+    "SaaaaaaaaaaaaaaaaaaaaaaaaaaaaS",
+    "SaaSaSSaSaSSSaSaaaaaSSSaaSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS"
+  ],
+  "npcs": [
+    {"name": "Amptavæen", "pos": [15, 2], "facing": "down", "if": ["a_light"], "unless": ["ash_cleared"], "look": {"sprite": "phoenix", "size": 2, "glow": true}, "lines": ["..."]},
+    {"name": "Darwinia", "pos": [11, 8], "facing": "right", "look": {"sprite": "black"}, "lines": ["(A cut along her side, and her breath full of ash.)"], "if": ["darwinia_fell"]},
+    {"name": "Collin", "pos": [23, 8], "facing": "left", "if": ["ash_cleared"], "unless": ["on_to_fenitas"], "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"}, "lines": ["Are you alright?"]},
+    {"name": "Eric", "pos": [24, 6], "facing": "left", "if": ["ash_cleared"], "unless": ["on_to_fenitas"], "look": {"sprite": "eric", "skin": [190, 148, 120], "hair": [176, 146, 92], "eyes": [70, 92, 104], "hair_style": "untidy", "body": [70, 78, 92], "legs": [50, 44, 44], "boots": [44, 36, 34], "boot_h": 8, "belt": [62, 46, 36], "strap": [92, 74, 52], "coat": [62, 58, 50], "lining": [120, 108, 90], "scar": true, "brows": true, "sword": "trident"}, "lines": ["Your hand is all burned."]},
+    {"name": "Katelyn", "pos": [25, 9], "facing": "left", "if": ["ash_cleared"], "unless": ["on_to_fenitas"], "look": {"sprite": "katelyn", "skin": [224, 196, 180], "hair": [190, 166, 108], "eyes": [84, 104, 132], "hair_style": "long", "garment": "dress", "body": [72, 62, 88], "cloak": [96, 92, 96], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["We thought we'd lost you."]},
+    {"name": "Vithia", "pos": [22, 5], "facing": "left", "if": ["ash_cleared"], "unless": ["on_to_fenitas"], "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2}, "lines": ["Tell me everything that happened."]},
+    {"name": "Maxia", "pos": [27, 5], "facing": "left", "look": {"sprite": "white"}, "lines": ["(Eric's horse.)"], "if": ["ash_cleared"]},
+    {"name": "Rialto", "pos": [27, 11], "facing": "left", "look": {"sprite": "brown"}, "lines": ["(Collin's horse.)"], "if": ["ash_cleared"]}
+  ],
+  "signs": [],
+  "warps": []
+}

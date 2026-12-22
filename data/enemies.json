@@ -4,6 +4,11 @@
     "stats": {"max_hp": 24, "max_mp": 0, "atk": 9, "defn": 2, "mag": 0, "mdef": 1, "spd": 9},
     "xp": 8, "italos": 0
   },
+  "old_wolf": {
+    "name": "Old Wolf", "sprite": "wolf",
+    "stats": {"max_hp": 72, "max_mp": 0, "atk": 22, "defn": 6, "mag": 0, "mdef": 3, "spd": 13},
+    "xp": 28, "italos": 0
+  },
   "arctian_bear": {
     "name": "Arctian Bear", "sprite": "bear",
     "stats": {"max_hp": 70, "max_mp": 0, "atk": 13, "defn": 5, "mag": 0, "mdef": 2, "spd": 4},
@@ -28,6 +33,16 @@
     "name": "Daniel Danska", "sprite": "daniel",
     "stats": {"max_hp": 120, "max_mp": 0, "atk": 12, "defn": 6, "mag": 0, "mdef": 3, "spd": 5},
     "xp": 0, "italos": 0
+  },
+  "vithia": {
+    "name": "Vithia", "sprite": "vithia",
+    "stats": {"max_hp": 600, "max_mp": 0, "atk": 20, "defn": 12, "mag": 0, "mdef": 9, "spd": 30},
+    "xp": 0, "italos": 0
+  },
+  "aicra_hunter": {
+    "name": "Crusada Aicra", "sprite": "aicra",
+    "stats": {"max_hp": 100, "max_mp": 0, "atk": 25, "defn": 9, "mag": 0, "mdef": 6, "spd": 13},
+    "xp": 60, "italos": 0
   },
   "crusada_aicra": {
     "name": "Crusada Aicra", "sprite": "aicra",

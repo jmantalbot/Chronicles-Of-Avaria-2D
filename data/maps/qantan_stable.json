@@ -1,0 +1,32 @@
+{
+  "name": "The Stable",
+  "music": "forge",
+  "indoors": true,
+  "light": {"ambient": [150, 142, 146]},
+  "legend": {"v": "void", "w": "log_wall", "n": "casement_day", "h": "hay", ".": "boards", "r": "rail", "B": "barrel", "C": "crate", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvv",
+    "vwwnwwwwnwwwwnwwwv",
+    "vwwnwwwwnwwwwnwwwv",
+    "vh..............hv",
+    "vrr.rr.rr.rr.rr.rv",
+    "v................v",
+    "v................v",
+    "v.............hh.v",
+    "vB............hhCv",
+    "vvvvvvvvMvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Stable Owner", "pos": [8, 5], "facing": "down", "look": {"skin": [194, 146, 120], "hair": [108, 74, 50], "eyes": [62, 56, 50], "hair_style": "untidy", "beard": "full", "body": [86, 74, 52], "legs": [54, 46, 44], "boots": [48, 38, 34], "boot_h": 7, "build": "broad", "tall": -3, "brows": true, "belt": [70, 52, 38]}, "lines": ["A hundred and fifty thousand Italos. Ha! Come again, elf!"]},
+    {"name": "Ayala", "pos": [3, 3], "facing": "down", "look": {"sprite": "dark_brown"}, "lines": ["(His name is Ayala. He is dark brown, and bored.)"]},
+    {"name": "Mare", "pos": [6, 3], "facing": "down", "look": {"sprite": "grey"}, "lines": ["(White, with a few brown splotches.)"]},
+    {"name": "Darwinia", "pos": [9, 3], "facing": "down", "look": {"sprite": "black"}, "lines": ["(She watches me with a sharp, fiery intelligence.)"], "if": ["the_best"], "unless": ["bought"]},
+    {"name": "Maxia", "pos": [12, 3], "facing": "down", "look": {"sprite": "white"}, "lines": ["(She looks like a royal horse.)"], "unless": ["bought"]},
+    {"name": "Rialto", "pos": [15, 3], "facing": "down", "look": {"sprite": "brown"}, "lines": ["(Solid brown, and strong.)"], "unless": ["bought"]}
+  ],
+  "warps": [
+    {"pos": [8, 9], "to": "qantan", "dest": [26, 4], "facing": "down"}
+  ],
+  "signs": []
+}

@@ -1,0 +1,26 @@
+{
+  "name": "The Blacksmith",
+  "music": "forge",
+  "indoors": true,
+  "light": {"ambient": [128, 118, 136]},
+  "legend": {"v": "void", "r": "weapon_rack", "w": "stone_wall", "F": "forge_fire", ".": "flags", "k": "coal", "A": "anvil", "q": "quench", "C": "crate", "B": "barrel", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvv",
+    "vrrrwFFFwrrrv",
+    "vrrrwFFFwrrrv",
+    "v.........k.v",
+    "v......A.q..v",
+    "v...........v",
+    "vC..........v",
+    "vB.........Bv",
+    "vvvvvvMvvvvvv",
+    "vvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Blacksmith", "pos": [7, 3], "facing": "down", "look": {"skin": [194, 146, 120], "hair": [142, 70, 44], "eyes": [62, 56, 50], "hair_style": "untidy", "beard": "full", "body": [84, 80, 84], "legs": [54, 46, 44], "boots": [48, 38, 34], "boot_h": 7, "build": "broad", "tall": -3, "brows": true, "belt": [70, 52, 38], "apron": [82, 54, 38], "apron_style": "leather", "sleeves": "rolled"}, "lines": ["Touch nothing you don't mean to pay for."]}
+  ],
+  "warps": [
+    {"pos": [6, 8], "to": "qantan", "dest": [17, 4], "facing": "down"}
+  ],
+  "signs": []
+}

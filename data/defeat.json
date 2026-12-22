@@ -5,6 +5,26 @@
     "lines": ["You wake by the fire at home. Sierra has been watching over you.", "(Half of your Italos were lost.)"]
   },
   {
+    "if": ["the_inn_burns"],
+    "map": "macafir_road", "pos": [2, 6], "facing": "right",
+    "lines": ["You wake on the road, in the rain. Katelyn has been watching over you.", "(Half of your Italos were lost.)"]
+  },
+  {
+    "if": ["na_deylo"],
+    "map": "volcano_road", "pos": [8, 9], "facing": "up",
+    "lines": ["You wake beside the stream. Vithia has been watching over you.", "(Half of your Italos were lost.)"]
+  },
+  {
+    "if": ["camp_packed"],
+    "map": "hinshawt_camp", "pos": [10, 7], "facing": "right",
+    "lines": ["You wake where you camped last night. Katelyn has been watching over you.", "(Half of your Italos were lost.)"]
+  },
+  {
+    "if": ["the_rooftop"],
+    "map": "qantan_tavern", "pos": [7, 7], "facing": "up",
+    "lines": ["You wake in the tavern in Qantan. Katelyn has been watching over you.", "(Half of your Italos were lost.)"]
+  },
+  {
     "if": ["the_angel"],
     "map": "switchbacks", "pos": [1, 23], "facing": "right",
     "lines": ["You wake beside a small fire. Katelyn has been watching over you.", "(Half of your Italos were lost.)"]

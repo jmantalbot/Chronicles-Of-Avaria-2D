@@ -1,0 +1,26 @@
+{
+  "name": "The Armory",
+  "music": "forge",
+  "indoors": true,
+  "light": {"ambient": [128, 118, 136]},
+  "legend": {"v": "void", "r": "weapon_rack", "w": "stone_wall", "F": "forge_fire", ".": "flags", "S": "armour_stand", "A": "anvil", "q": "quench", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvv",
+    "vrrrwFFFwrrrv",
+    "vrrrwFFFwrrrv",
+    "v...........v",
+    "vS...A..q..Sv",
+    "v...........v",
+    "vS.........Sv",
+    "v...........v",
+    "vvvvvvMvvvvvv",
+    "vvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Armorer", "pos": [6, 4], "facing": "down", "look": {"skin": [194, 146, 120], "hair": [150, 146, 144], "eyes": [62, 56, 50], "hair_style": "untidy", "beard": "full", "body": [74, 74, 82], "legs": [54, 46, 44], "boots": [48, 38, 34], "boot_h": 7, "build": "broad", "tall": -3, "brows": true, "belt": [70, 52, 38], "apron": [82, 54, 38], "apron_style": "leather", "sleeves": "rolled"}, "lines": ["Tomorrow morning, I said. Hammers don't hurry."]}
+  ],
+  "warps": [
+    {"pos": [6, 8], "to": "fenitas", "dest": [16, 6], "facing": "down"}
+  ],
+  "signs": []
+}

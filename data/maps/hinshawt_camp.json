@@ -1,0 +1,39 @@
+{
+  "name": "The Hinshawt Wilderness",
+  "music": [
+    {"play": "home", "unless": ["camp_packed"]},
+    {"play": "road"}
+  ],
+  "weather": null,
+  "battle_bg": "fields",
+  "tint": [176, 178, 212],
+  "horses": {"if": ["camp_packed"]},
+  "legend": {"o": "broadleaf", "g": "grass", "A": "tent", "w": "stream", "f": "ford", "S": "stone", "t": "trail", "F": "campfire", "L": "log"},
+  "rows": [
+    "oooooooooooooooooooooooo",
+    "ogooooooggggooogoogoogoo",
+    "ogggAAggAAggggwwwwwwgggo",
+    "ogggAAggAAggggwwffwwgggo",
+    "ogggggggggggSgwwwwwwgggo",
+    "oggggggggggggggggggggggo",
+    "tttttttttttttttttttttttt",
+    "oggggggggggggggggggggggo",
+    "ogggggggFggggggggggggggo",
+    "ogggggLLggggggggggSggggo",
+    "oggoggggggggggggoggggggo",
+    "oooooogogooooggoooogoggo",
+    "oooooooooooooooooooooooo"
+  ],
+  "npcs": [
+    {"name": "Vithia", "pos": [13, 3], "facing": "right", "if": ["if_losing_is_painful"], "unless": ["camp_packed"], "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2}, "lines": ["Wake up the others."]},
+    {"name": "Collin", "pos": [9, 5], "facing": "down", "if": ["if_losing_is_painful"], "unless": ["camp_packed"], "pose": "sit", "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"}, "lines": ["Already?"]},
+    {"name": "Eric", "pos": [5, 5], "facing": "down", "if": ["if_losing_is_painful"], "unless": ["camp_packed"], "pose": "sit", "look": {"sprite": "eric", "skin": [190, 148, 120], "hair": [176, 146, 92], "eyes": [70, 92, 104], "hair_style": "untidy", "body": [70, 78, 92], "legs": [50, 44, 44], "boots": [44, 36, 34], "boot_h": 8, "belt": [62, 46, 36], "strap": [92, 74, 52], "coat": [62, 58, 50], "lining": [120, 108, 90], "scar": true, "brows": true, "sword": "trident"}, "lines": ["You're awake first? That's a first."]},
+    {"name": "Katelyn", "pos": [4, 8], "facing": "right", "if": ["if_losing_is_painful"], "unless": ["camp_packed"], "look": {"sprite": "katelyn", "skin": [224, 196, 180], "hair": [190, 166, 108], "eyes": [84, 104, 132], "hair_style": "long", "garment": "dress", "body": [72, 62, 88], "cloak": [96, 92, 96], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["He's working you down to the bone."]},
+    {"name": "Darwinia", "pos": [20, 8], "facing": "left", "look": {"sprite": "black"}, "lines": ["(She watches me with a sharp, fiery intelligence.)"], "if": ["if_losing_is_painful"], "unless": ["camp_packed"]}
+  ],
+  "warps": [
+    {"pos": [0, 6], "to": "hinshawt_road", "dest": [38, 6], "facing": "left", "if": ["camp_packed"], "closed": ["Not that way. Fenitas was still so far off."]},
+    {"pos": [23, 6], "to": "hinshawt_fields", "dest": [1, 6], "facing": "right", "if": ["camp_packed"], "closed": ["I couldn't leave without the others."]}
+  ],
+  "signs": []
+}

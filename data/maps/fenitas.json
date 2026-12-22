@@ -1,0 +1,64 @@
+{
+  "name": "Fenitas",
+  "music": [
+    {"play": "raid", "if": ["feel_the_door"]},
+    {"play": "city"}
+  ],
+  "weather": null,
+  "light": {"ambient": [88, 96, 146], "when": [{"if": ["feel_the_door"]}]},
+  "horses": {"if": ["feel_the_door"]},
+  "changes": [
+    {"if": ["inn_burning"], "tiles": [[0, 3, "blaze"], [1, 3, "blaze"], [2, 3, "blaze"], [3, 3, "blaze"], [4, 3, "blaze"], [5, 3, "blaze"], [6, 3, "blaze"], [7, 3, "blaze"], [8, 3, "blaze"], [9, 3, "blaze"], [10, 3, "blaze"], [11, 3, "blaze"], [0, 4, "blaze"], [1, 4, "blaze"], [2, 4, "blaze"], [3, 4, "blaze"], [4, 4, "blaze"], [5, 4, "blaze"], [6, 4, "blaze"], [7, 4, "blaze"], [8, 4, "blaze"], [9, 4, "blaze"], [10, 4, "blaze"], [11, 4, "blaze"], [0, 5, "blaze"], [1, 5, "blaze"], [2, 5, "blaze"], [3, 5, "blaze"], [4, 5, "blaze"], [5, 5, "blaze"], [6, 5, "blaze"], [7, 5, "blaze"], [8, 5, "blaze"], [9, 5, "blaze"], [10, 5, "blaze"], [11, 5, "blaze"]]}
+  ],
+  "legend": {"R": "house_roof", "c": "cobble", "H": "house_front", "b": "rubbish", "D": "house_door", "l": "street_lamp", "r": "stall_red", "q": "stall_green"},
+  "rows": [
+    "RRRRRRRRRRRRcRRRRRRRRcRRRRRRRRRcRRRRRRcRRRRR",
+    "RRRRRRRRRRRRcRRRRRRRRcRRRRRRRRRcRRRRRRcRRRRR",
+    "RRRRRRRRRRRRcRRRRRRRRcRRRRRRRRRcRRRRRRcRRRRR",
+    "HHHHHHHHHHHHcHHHHHHHHcHHHHHHHHHcHHHHHHcHHHHH",
+    "HHHHHHHHHHHHbHHHHHHHHbHHHHHHHHHcHHHHHHbHHHHH",
+    "HHHHHHHHDHHHbHHHDHHHHcHHHHHHHHHcHHHDHHbHHHHH",
+    "cccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccc",
+    "ccccccccccclccccccccccclccccccccclcccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccc",
+    "ccccrrccccccccrrrcccccccrrcccccccccrrccccccc",
+    "cccccccccqqcccccccccqqcccccccqqqcccccccccccc",
+    "ccbbccccccccccccccccccccccccccccccccccccbbcc",
+    "cccccccccccccccccccccccccccccccccccccccccccc",
+    "RRRRRRRcRRRRRRRRRRcRRRRRRRcRRRRRRRcRRRRRRRRR",
+    "HHHHHHHcHHHHHHHHHHcHHHHHHHcHHHHHHHcHHHHHHHHH",
+    "HHHHHHHbHHHHHHHHHHcHHHHHHHbHHHHHHHcHHHHHHHHH",
+    "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+  ],
+  "npcs": [
+    {"name": "Old Woman", "pos": [17, 7], "facing": "right", "if": ["she_left"], "unless": ["she_went_in"], "look": {"skin": [186, 168, 152], "hair": [178, 176, 172], "eyes": [92, 104, 70], "hair_style": "long", "garment": "robe", "body": [52, 44, 58], "cloak": [40, 36, 46], "boots": [40, 34, 34], "tall": -1, "gaunt": true, "mouth": "flat", "belt": false}, "lines": ["Follow me."]},
+    {"name": "Collin", "pos": [28, 8], "facing": "left", "if": ["thrown_out"], "unless": ["never_regret"], "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"}, "lines": ["What's going on in there?"]},
+    {"name": "Eric", "pos": [29, 7], "facing": "left", "if": ["thrown_out"], "unless": ["never_regret"], "look": {"sprite": "eric", "skin": [190, 148, 120], "hair": [176, 146, 92], "eyes": [70, 92, 104], "hair_style": "untidy", "body": [70, 78, 92], "legs": [50, 44, 44], "boots": [44, 36, 34], "boot_h": 8, "belt": [62, 46, 36], "strap": [92, 74, 52], "coat": [62, 58, 50], "lining": [120, 108, 90], "scar": true, "brows": true, "sword": "trident"}, "lines": ["What's going on in there?"]},
+    {"name": "Katelyn", "pos": [29, 9], "facing": "left", "if": ["thrown_out"], "unless": ["never_regret"], "look": {"sprite": "katelyn", "skin": [224, 196, 180], "hair": [190, 166, 108], "eyes": [84, 104, 132], "hair_style": "long", "garment": "dress", "body": [72, 62, 88], "cloak": [96, 92, 96], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["Why were you in there?"]},
+    {"name": "Merchant", "pos": [4, 10], "facing": "down", "unless": ["feel_the_door"], "look": {"skin": [194, 146, 120], "hair": [142, 70, 44], "eyes": [62, 56, 50], "hair_style": "untidy", "beard": "full", "body": [104, 54, 46], "legs": [54, 46, 44], "boots": [48, 38, 34], "boot_h": 7, "build": "broad", "tall": -3, "brows": true, "belt": [70, 52, 38]}, "lines": ["Buckles! Hinges! Blades that hold an edge!"]},
+    {"name": "Merchant", "pos": [15, 10], "facing": "down", "unless": ["feel_the_door"], "look": {"skin": [208, 164, 140], "hair": [108, 74, 50], "eyes": [74, 84, 80], "hair_style": "bun", "garment": "dress", "body": [62, 78, 70], "apron": [150, 140, 120], "boots": [56, 44, 38], "build": "broad", "tall": -3, "lashes": true, "mouth": "flat", "belt": false}, "lines": ["You won't find that on the far side of the volcano, my boy. You won't find anything there."]},
+    {"name": "Merchant", "pos": [29, 11], "facing": "down", "unless": ["feel_the_door"], "look": {"skin": [194, 146, 120], "hair": [58, 50, 52], "eyes": [62, 56, 50], "hair_style": "untidy", "beard": "full", "body": [70, 66, 84], "legs": [54, 46, 44], "boots": [48, 38, 34], "boot_h": 7, "build": "broad", "tall": -3, "brows": true, "belt": [70, 52, 38]}, "lines": ["Silver? Of course it's silver. Do I look like a liar?"]},
+    {"name": "Dwarf", "pos": [12, 9], "facing": "right", "unless": ["feel_the_door"], "look": {"skin": [194, 146, 120], "hair": [150, 146, 144], "eyes": [62, 56, 50], "hair_style": "untidy", "beard": "full", "body": [78, 72, 66], "legs": [54, 46, 44], "boots": [48, 38, 34], "boot_h": 7, "build": "broad", "tall": -3, "brows": true, "belt": [70, 52, 38]}, "lines": ["Watch your purse. Watch mine too, if you're standing there."]},
+    {"name": "Dwarf", "pos": [22, 10], "facing": "left", "unless": ["feel_the_door"], "look": {"skin": [194, 146, 120], "hair": [108, 74, 50], "eyes": [62, 56, 50], "hair_style": "untidy", "beard": "full", "body": [66, 60, 58], "legs": [54, 46, 44], "boots": [48, 38, 34], "boot_h": 7, "build": "broad", "tall": -3, "brows": true, "belt": [70, 52, 38]}, "lines": ["Out of the way, tall one!"]},
+    {"name": "Dwarf", "pos": [26, 13], "facing": "up", "unless": ["feel_the_door"], "look": {"skin": [208, 164, 140], "hair": [142, 70, 44], "eyes": [74, 84, 80], "hair_style": "bun", "garment": "dress", "body": [88, 70, 60], "apron": [150, 140, 120], "boots": [56, 44, 38], "build": "broad", "tall": -3, "lashes": true, "mouth": "flat", "belt": false}, "lines": ["Four Italos for that? Four?"]},
+    {"name": "Dwarf", "pos": [38, 9], "facing": "down", "unless": ["feel_the_door"], "look": {"skin": [194, 146, 120], "hair": [58, 50, 52], "eyes": [62, 56, 50], "hair_style": "untidy", "beard": "full", "body": [92, 80, 62], "legs": [54, 46, 44], "boots": [48, 38, 34], "boot_h": 7, "build": "broad", "tall": -3, "brows": true, "belt": [70, 52, 38]}, "lines": ["That road? Macafir, if you go far enough. I never have."]},
+    {"name": "Dwarf", "pos": [7, 13], "facing": "right", "unless": ["feel_the_door"], "look": {"skin": [194, 146, 120], "hair": [142, 70, 44], "eyes": [62, 56, 50], "hair_style": "untidy", "beard": "full", "body": [70, 78, 72], "legs": [54, 46, 44], "boots": [48, 38, 34], "boot_h": 7, "build": "broad", "tall": -3, "brows": true, "belt": [70, 52, 38]}, "lines": ["They say there was ash as far as the walls, ten days back."]}
+  ],
+  "signs": [],
+  "warps": [
+    {"pos": [8, 5], "to": "fenitas_tavern", "dest": [8, 8], "facing": "up", "if": ["the_black_pot"], "unless": ["feel_the_door"], "closed": ["There was no going back in there."]},
+    {"pos": [35, 5], "to": "apothecary", "dest": [5, 7], "facing": "up", "if": ["she_went_in"], "unless": ["the_black_pot"], "closed": ["The apothecary's door. I kept away from it."]},
+    {"pos": [16, 5], "to": "armoury", "dest": [6, 7], "facing": "up", "if": ["never_regret"], "unless": ["the_armoury"], "closed": ["An armory. The hammers inside never stop."]},
+    {"pos": [43, 6], "to": "macafir_road", "dest": [1, 6], "facing": "right", "if": ["the_inn_burns"], "closed": ["I wasn't leaving Fenitas without the others."]},
+    {"pos": [43, 7], "to": "macafir_road", "dest": [1, 6], "facing": "right", "if": ["the_inn_burns"], "closed": ["I wasn't leaving Fenitas without the others."]},
+    {"pos": [43, 8], "to": "macafir_road", "dest": [1, 6], "facing": "right", "if": ["the_inn_burns"], "closed": ["I wasn't leaving Fenitas without the others."]},
+    {"pos": [43, 9], "to": "macafir_road", "dest": [1, 6], "facing": "right", "if": ["the_inn_burns"], "closed": ["I wasn't leaving Fenitas without the others."]},
+    {"pos": [43, 10], "to": "macafir_road", "dest": [1, 6], "facing": "right", "if": ["the_inn_burns"], "closed": ["I wasn't leaving Fenitas without the others."]},
+    {"pos": [43, 11], "to": "macafir_road", "dest": [1, 6], "facing": "right", "if": ["the_inn_burns"], "closed": ["I wasn't leaving Fenitas without the others."]},
+    {"pos": [43, 12], "to": "macafir_road", "dest": [1, 6], "facing": "right", "if": ["the_inn_burns"], "closed": ["I wasn't leaving Fenitas without the others."]},
+    {"pos": [43, 13], "to": "macafir_road", "dest": [1, 6], "facing": "right", "if": ["the_inn_burns"], "closed": ["I wasn't leaving Fenitas without the others."]},
+    {"pos": [43, 14], "to": "macafir_road", "dest": [1, 6], "facing": "right", "if": ["the_inn_burns"], "closed": ["I wasn't leaving Fenitas without the others."]}
+  ]
+}

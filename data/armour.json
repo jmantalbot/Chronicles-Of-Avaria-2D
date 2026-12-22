@@ -1,0 +1,5 @@
+{
+  "fenitas_armour": {"name": "Fenitas Armor", "icon": "armour", "desc": "Heavy and uncomfortable. It fits well.",
+                     "effect": "Def +5, MDef +3.", "stats": {"defn": 5, "mdef": 3},
+                     "look": {"coat": [98, 104, 118], "lining": [70, 74, 88], "body": [132, 138, 150], "legs": [74, 78, 92], "boots": [62, 64, 76]}}
+}

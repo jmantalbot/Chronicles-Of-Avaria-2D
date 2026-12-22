@@ -1,0 +1,32 @@
+{
+  "name": "The Inn at Fenitas",
+  "music": "inn",
+  "indoors": true,
+  "light": {"ambient": [140, 126, 138]},
+  "legend": {"v": "void", "K": "casks", "w": "oak_wall", "n": "casement_day", "H": "hearth", "S": "stairs", ".": "dark_boards", "A": "bar", "e": "bench", "t": "table", "B": "barrel", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvv",
+    "vKKKKwnwHHwnwSSwv",
+    "vKKKKwnwHHwnwSSwv",
+    "v...............v",
+    "v.AAAA..ee......v",
+    "v.......tt..ee..v",
+    "v.eee...ee..tt..v",
+    "v.ttt.......ee..v",
+    "v.eee........BB.v",
+    "vvvvvvvvMvvvvvvvv",
+    "vvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Tavern Keeper", "pos": [3, 3], "facing": "down", "look": {"skin": [194, 146, 120], "hair": [150, 146, 144], "eyes": [62, 56, 50], "hair_style": "untidy", "beard": "full", "body": [80, 62, 50], "legs": [54, 46, 44], "boots": [48, 38, 34], "boot_h": 7, "build": "broad", "tall": -3, "brows": true, "belt": [70, 52, 38], "apron": [120, 108, 90], "apron_style": "leather"}, "lines": ["Eat or drink, or make room for them that will."]},
+    {"name": "Dwarf", "pos": [3, 8], "facing": "up", "look": {"skin": [194, 146, 120], "hair": [142, 70, 44], "eyes": [62, 56, 50], "hair_style": "untidy", "beard": "full", "body": [72, 76, 88], "legs": [54, 46, 44], "boots": [48, 38, 34], "boot_h": 7, "build": "broad", "tall": -3, "brows": true, "belt": [70, 52, 38]}, "lines": ["Best metalwork in Avaria goes through this town. So does the worst. Good luck telling which."]},
+    {"name": "Dwarf", "pos": [9, 6], "facing": "up", "look": {"skin": [194, 146, 120], "hair": [58, 50, 52], "eyes": [62, 56, 50], "hair_style": "untidy", "beard": "full", "body": [88, 64, 52], "legs": [54, 46, 44], "boots": [48, 38, 34], "boot_h": 7, "build": "broad", "tall": -3, "brows": true, "belt": [70, 52, 38]}, "lines": ["Last city in Avaria, this. Drink while you can."]},
+    {"name": "Old Woman", "pos": [15, 8], "facing": "left", "if": ["let_you_sleep"], "unless": ["she_left"], "look": {"skin": [186, 168, 152], "hair": [178, 176, 172], "eyes": [92, 104, 70], "hair_style": "long", "garment": "robe", "body": [52, 44, 58], "cloak": [40, 36, 46], "boots": [40, 34, 34], "tall": -1, "gaunt": true, "mouth": "flat", "belt": false}, "lines": ["You are lost."]}
+  ],
+  "warps": [
+    {"pos": [8, 9], "to": "fenitas", "dest": [8, 6], "facing": "down", "if": ["youre_lost"], "closed": ["I hadn't eaten yet."]},
+    {"pos": [14, 2], "to": "fenitas_room", "dest": [6, 8], "facing": "up", "if": ["never_regret"], "closed": ["The bird would wait until tonight."]},
+    {"pos": [13, 2], "to": "fenitas_room", "dest": [6, 8], "facing": "up", "if": ["never_regret"], "closed": ["The bird would wait until tonight."]}
+  ],
+  "signs": []
+}

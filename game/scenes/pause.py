@@ -88,29 +88,32 @@ class PauseMenu(Scene):
 
         x, y = panel.x + 16, panel.y + 14
         if self.page == "party":
+            tight = len(state.party) > 3  # four sit closer together, without room for the XP they need
+            line, stats_y, row = (16, 52, 75) if tight else (20, 80, 100)
             for m in state.party:
                 surf.blit(art.person(m.look, "down", 0), (x, y))
                 tx = x + 46
                 ui.text(surf, m.name, (tx, y + 2), settings.COLOR_HILITE)
                 ui.text(surf, f"Lv {m.level}", (tx + 120, y + 2))
-                ui.text(surf, "HP", (tx, y + 24), settings.COLOR_DIM)
-                ui.text(surf, f"{m.hp}/{m.max_hp}", (tx + 120, y + 24), align="right")
-                ui.bar(surf, (tx + 128, y + 28, 110, 8), m.hp / m.max_hp, settings.COLOR_HP)
+                ui.text(surf, "HP", (tx, y + 4 + line), settings.COLOR_DIM)
+                ui.text(surf, f"{m.hp}/{m.max_hp}", (tx + 120, y + 4 + line), align="right")
+                ui.bar(surf, (tx + 128, y + 8 + line, 110, 8), m.hp / m.max_hp, settings.COLOR_HP)
                 if m.max_mp:
-                    ui.text(surf, "MP", (tx, y + 44), settings.COLOR_DIM)
-                    ui.text(surf, f"{m.mp}/{m.max_mp}", (tx + 120, y + 44), align="right")
-                    ui.bar(surf, (tx + 128, y + 48, 110, 8), m.mp / m.max_mp, settings.COLOR_MP)
+                    ui.text(surf, "MP", (tx, y + 4 + 2 * line), settings.COLOR_DIM)
+                    ui.text(surf, f"{m.mp}/{m.max_mp}", (tx + 120, y + 4 + 2 * line), align="right")
+                    ui.bar(surf, (tx + 128, y + 8 + 2 * line, 110, 8), m.mp / m.max_mp, settings.COLOR_MP)
                 stats = f"Atk {m.atk}  Def {m.defn}  Mag {m.mag}  MDef {m.mdef}  Spd {m.spd}"
-                ui.text(surf, stats, (tx, y + 80), settings.COLOR_DIM)
+                ui.text(surf, stats, (tx, y + stats_y), settings.COLOR_DIM)
                 col = tx + 262
                 if m.points:
                     ui.text(surf, f"+{m.points}", (tx + 200, y + 2), settings.COLOR_HILITE)
-                ui.text(surf, "Next", (col, y + 2), settings.COLOR_DIM)
-                ui.text(surf, f"{xp_to_next(m.level) - m.xp}", (col + 120, y + 2), align="right")
+                if not tight:
+                    ui.text(surf, "Next", (col, y + 2), settings.COLOR_DIM)
+                    ui.text(surf, f"{xp_to_next(m.level) - m.xp}", (col + 120, y + 2), align="right")
                 known = [data.skills()[s] for s in m.skills] + [data.eldera()[s] for s in m.spells]
                 for i, move in enumerate(known[:3]):
-                    ui.text(surf, move["name"], (col, y + 22 + i * 20))
-                y += 100
+                    ui.text(surf, move["name"], (col, y + 2 + (i + (not tight)) * line))
+                y += row
             hint = "Confirm to spend points." if self.with_points() else state.goal
             ui.text(surf, hint, (x, panel.bottom - 26), settings.COLOR_HILITE)
             if self.picker:
@@ -119,16 +122,16 @@ class PauseMenu(Scene):
                 ui.text(surf, title, (box.x + 12, box.y + 10), settings.COLOR_HILITE)
                 self.picker.draw(surf, box.x + 12, box.y + 32)
         elif self.page == "weapons":
-            for w in state.weapons:
-                weapon = data.weapons()[w]
-                owner = next((m for m in state.party if m.weapon == w), None)
-                surf.blit(art.held_sword(weapon["look"]["sword"]), (x, y))
-                ui.text(surf, weapon["name"], (x + 28, y + 4), settings.COLOR_HILITE if owner else settings.COLOR_TEXT)
+            gear = [(data.weapons()[w], next((m for m in state.party if m.weapon == w), None)) for w in state.weapons]
+            gear += [(data.load("armour")[m.armour], m) for m in state.party if m.armour]
+            for item, owner in gear:
+                surf.blit(art.gear_icon(item["icon"]), (x, y))
+                ui.text(surf, item["name"], (x + 28, y + 4), settings.COLOR_HILITE if owner else settings.COLOR_TEXT)
                 if owner:
-                    ui.text(surf, f"In {owner.name}'s hand", (panel.right - 16, y + 4), align="right")
-                ui.text(surf, weapon["desc"], (x + 28, y + 24), settings.COLOR_DIM)
-                ui.text(surf, weapon["effect"], (x + 28, y + 44))
-                y += 76
+                    ui.text(surf, owner.name, (panel.right - 16, y + 4), align="right")
+                ui.text(surf, item["desc"], (x + 28, y + 24), settings.COLOR_DIM)
+                ui.text(surf, item["effect"], (x + 28, y + 44))
+                y += min(76, 300 // len(gear))
             if len(state.weapons) > 1:
                 ui.text(surf, "Confirm to change swords.", (x, panel.bottom - 26), settings.COLOR_HILITE)
         else:

@@ -16,6 +16,15 @@
     "growth": {"max_hp": 7, "max_mp": 2, "atk": 1, "defn": 1, "mdef": 1, "spd": 1},
     "learns": {"2": ["twin_arrows"], "4": ["arrow_rain"]}
   },
+  "eric": {
+    "name": "Eric",
+    "look": {"sprite": "eric", "skin": [190, 148, 120], "hair": [176, 146, 92], "eyes": [70, 92, 104], "hair_style": "untidy", "body": [70, 78, 92], "legs": [50, 44, 44], "boots": [44, 36, 34], "boot_h": 8, "belt": [62, 46, 36], "strap": [92, 74, 52], "coat": [62, 58, 50], "lining": [120, 108, 90], "scar": true, "brows": true},
+    "stats": {"max_hp": 64, "max_mp": 12, "atk": 10, "defn": 6, "mag": 0, "mdef": 3, "spd": 6},
+    "spells": [],
+    "skills": ["long_thrust"],
+    "growth": {"max_hp": 8, "max_mp": 2, "atk": 1, "defn": 1, "mdef": 1, "spd": 1},
+    "learns": {"7": ["cast_wide"]}
+  },
   "vithia": {
     "name": "Vithia",
     "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2},

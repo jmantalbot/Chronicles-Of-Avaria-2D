@@ -16,18 +16,23 @@ A scene plays once, when its trigger happens and its flags allow:
 
 - **Triggers (`on`):** `{"enter": map}`, `{"talk": npc name}`, `{"step": map, "at": [[x, y], ...]}`.
 - **Flags:** a scene's `id` becomes a flag as it starts. `if` and `unless` work the same on scenes, NPCs, warps and `data/defeat.json`. A warp whose flags aren't met says its `closed` lines instead.
-- **Steps (`do`):** `say` (with `by`), `card`, `warp` (with `at`, `facing`), `set`, `party`, `goal`, `italos`, `give`, `heal`, `losing_battle`, `sparring`, `music`, `companions`, and the staging steps below.
+- **Steps (`do`):** `say` (with `by`), `card`, `warp` (with `at`, `facing`), `set`, `party`, `goal`, `italos`, `give`, `heal`, `battle`, `losing_battle`, `sparring`, `learn`, `armour`, `music`, `companions`, and the staging steps below.
   - `{"walk": name, "to": [x, y]}` finds the way round walls and people (or give a `path` of directions). `"run": true` hurries; `"wait": false` lets the scene carry on meanwhile.
   - `{"glide": [names], "by": [tiles right, tiles down], "for": seconds}` carries people and boats over any ground. `{"place": name, "at": [x, y]}` puts someone somewhere at once.
   - `{"mount": name, "on": animal}` climbs onto an NPC animal (`"on": null, "at": [x, y]` gets down); the ride carries on through a `warp`, and `"run": true` gallops. A `glide` with `"leap": pixels` jumps in an arc.
   - `{"toss": name, "to": [x, y], "skips": 3}` throws a stone (`"star": true`: a sea star).
   - A name is a character's, or an NPC's `id` where several share a name. `{"turn": name, "to": "up"}`; `{"pause": seconds}`.
-  - `{"act": name, "pose": ..., "for": seconds}`: `rummage`, `strain`, `struggle`, `sit`, `weep`, `fly` (the dove), `fallen`, or `wait` (stay put while the leader moves). Without `for` it holds until `"pose": null`. NPCs can start with a `pose`; `{"carry": name, "sword": true, false, "white" or "black"}`; `{"weapon": id, "equip": party id}` gives a weapon from `data/weapons.json` (`equip` is optional).
+  - `{"act": name, "pose": ..., "for": seconds}`: `rummage`, `strain`, `struggle`, `sit`, `weep`, `wade`, `fly` (the dove), `fallen`, or `wait` (stay put while the leader moves). Without `for` it holds until `"pose": null`. NPCs can start with a `pose`; `{"carry": name, "sword": true, false, "white" or "black"}`; `{"weapon": id, "equip": party id}` gives a weapon from `data/weapons.json` (`equip` is optional).
+  - `{"learn": Eldera word, "who": party id}` adds it to their spells; `{"armour": id, "equip": party id}` puts on armour from `data/armour.json`.
+  - `{"shake": seconds}` makes the ground tremble, holding the scene for that long.
   - `{"flash": seconds}` whites out the screen and fades back, holding the scene for that long.
   - `{"companions": [ids]}` sets who walks behind the party without fighting (`data/companions.json`). Whoever joins or leaves in the middle of a scene does so where they stand, taking the place of the NPC of the same name: so change the party first, then `set` the flag that removes the NPC.
+  - `battle`: enemy ids. Won or lost (`defeat` is the closing line), the story goes on, and a beaten party is rested. So write the next line to fit both.
+  - Any of the three battle steps takes `"who": [party ids]`: only they fight, and they start it rested. Nobody can flee from the story.
   - `losing_battle`: enemy ids. When they fall, the `then` group arrives with the line `more`, again and again; `defeat` is the closing line. Items used are given back.
   - `sparring`: enemy ids, with `lessons` (each a command to `do` and the lines to `say` first) and `end` lines. Only the lesson's command can be chosen.
-- **Maps that change:** `"horses": {"if": flags}` puts the party on horseback there (`"riders": [ids]`: only those), `"changes": [{"if": flags, "tiles": [[x, y, tile]]}]` swaps tiles as soon as the story sets the flags, `"weather"` is `snow`, `storm`, `ash` or `null`, and `"day": {"if": flags}` brings daylight through the windows.
+- **Maps that change:** `"horses": {"if": flags}` puts the party on horseback there (`"riders": [ids]`: only those), `"changes": [{"if": flags, "tiles": [[x, y, tile]]}]` swaps tiles as soon as the story sets the flags (`"swap": {"volcano": "eruption"}` swaps every one), `"weather"` is `snow`, `storm`, `ash`, `rain` or `null`, and `"day": {"if": flags}` brings daylight through the windows, as `"night": {"if": flags}` brings the dark.
+- **Whose horse is whose** is in `data/horses.json`.
 - **The party** walks behind whoever leads, and a scene can move them by name. Anyone holding a pose stays where they are.
 - **Cutting to a new place:** `warp`, then `card`: the card shows before the map fades in.
 - **Doors:** a warp on a solid tile is taken by facing it and pressing confirm.

@@ -1,0 +1,28 @@
+{
+  "name": "The Tavern in Qantan",
+  "music": "inn",
+  "indoors": true,
+  "light": {"ambient": [150, 136, 146]},
+  "legend": {"v": "void", "K": "casks", "w": "oak_wall", "n": "casement_day", "H": "hearth", ".": "dark_boards", "A": "bar", "e": "bench", "t": "table", "B": "barrel", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvvvv",
+    "vKKKwwnwwHHwnwv",
+    "vKKKwwnwwHHwnwv",
+    "v.............v",
+    "v.AAA...eee...v",
+    "v.......ttt..Bv",
+    "v.eee...eee..Bv",
+    "v.ttt.........v",
+    "v.eee.........v",
+    "vvvvvvvMvvvvvvv",
+    "vvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Tavern Keeper", "pos": [3, 3], "facing": "down", "look": {"skin": [194, 146, 120], "hair": [58, 50, 52], "eyes": [62, 56, 50], "hair_style": "untidy", "beard": "full", "body": [92, 72, 56], "legs": [54, 46, 44], "boots": [48, 38, 34], "boot_h": 7, "build": "broad", "tall": -3, "brows": true, "belt": [70, 52, 38], "apron": [120, 108, 90], "apron_style": "leather"}, "lines": ["A bath and a bed, that's what you wanted. You looked like four corpses and a ghost."]},
+    {"name": "Dwarf", "pos": [3, 6], "facing": "down", "look": {"skin": [194, 146, 120], "hair": [150, 146, 144], "eyes": [62, 56, 50], "hair_style": "untidy", "beard": "full", "body": [66, 74, 70], "legs": [54, 46, 44], "boots": [48, 38, 34], "boot_h": 7, "build": "broad", "tall": -3, "brows": true, "belt": [70, 52, 38]}, "lines": ["Heading for the volcano? Nobody lives within a few hundred miles of that volcano. There's a reason."]}
+  ],
+  "warps": [
+    {"pos": [7, 9], "to": "qantan", "dest": [9, 4], "facing": "down"}
+  ],
+  "signs": []
+}

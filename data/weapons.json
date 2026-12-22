@@ -1,8 +1,12 @@
 {
-  "white_sword": {"name": "White Sword", "for": "jason", "desc": "Marble white, with signs no one can read.",
+  "white_sword": {"name": "White Sword", "for": "jason", "icon": "white", "desc": "Marble white, with signs no one can read.",
                   "effect": "Def +4. Defend stops more of a blow.", "stats": {"defn": 4}, "guard": 0.25,
                   "look": {"sword": "white", "scabbard": [168, 164, 158]}},
-  "black_sword": {"name": "Black Sword", "for": "jason", "desc": "Blacker than midnight on a new moon.",
+  "black_sword": {"name": "Black Sword", "for": "jason", "icon": "black", "desc": "Blacker than midnight on a new moon.",
                   "effect": "Atk +4, Def -2.", "stats": {"atk": 4, "defn": -2},
-                  "look": {"sword": "black", "scabbard": [46, 44, 58]}}
+                  "look": {"sword": "black", "scabbard": [46, 44, 58]}},
+  "golden_trident": {"name": "Golden Trident", "for": "eric", "icon": "trident", "desc": "Golden, and well balanced.",
+                     "effect": "Atk +3.", "stats": {"atk": 3}, "look": {"sword": "trident"}},
+  "medium_bow": {"name": "Medium Bow", "for": "collin", "icon": "bow", "desc": "A medium weight bow, and a shorter sword.",
+                 "effect": "Atk +3.", "stats": {"atk": 3}, "look": {}}
 }

@@ -1,0 +1,30 @@
+{
+  "name": "The Apothecary",
+  "music": "cave",
+  "indoors": true,
+  "light": {"ambient": [84, 92, 90]},
+  "legend": {"v": "void", "k": "skull_shelf", "w": "stone_wall", ".": "dark_boards", "C": "crate", "p": "pot", "B": "barrel", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvv",
+    "vkkkwwwkkkv",
+    "vkkkwwwkkkv",
+    "v.........v",
+    "vC..p...B.v",
+    "v.........v",
+    "vB......C.v",
+    "v.........v",
+    "vvvvvMvvvvv",
+    "vvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Old Woman", "pos": [4, 3], "facing": "down", "unless": ["thrown_out"], "look": {"skin": [186, 168, 152], "hair": [178, 176, 172], "eyes": [92, 104, 70], "hair_style": "long", "garment": "robe", "body": [52, 44, 58], "cloak": [40, 36, 46], "boots": [40, 34, 34], "tall": -1, "gaunt": true, "mouth": "flat", "belt": false}, "lines": ["Look in the pot."]},
+    {"name": "Vithia", "pos": [5, 7], "facing": "up", "if": ["vithia_at_the_door"], "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2}, "lines": ["Leave now!"]}
+  ],
+  "signs": [
+    {"pos": [2, 2], "text": "Skulls. Human ones."},
+    {"pos": [8, 2], "text": "Eyes, tongues and hair, in rows."}
+  ],
+  "warps": [
+    {"pos": [5, 8], "to": "fenitas", "dest": [35, 6], "facing": "down"}
+  ]
+}

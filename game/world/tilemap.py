@@ -8,7 +8,7 @@ import random
 import pygame
 
 from game import data, settings
-from game.engine import interiors, tiles, wilds  # noqa: F401  (importing wilds adds its tiles)
+from game.engine import city, interiors, plains, tiles, wilds  # noqa: F401  (importing these adds their tiles)
 
 T = settings.TILE
 
@@ -85,6 +85,32 @@ TILE_RULES = {
     "candelabra": {"solid": True},
     "pew": {"solid": True},
     "bed": {"solid": True},
+    # Hinshawt: the grass, and the dwarven cities
+    "grass": {},
+    "tall_grass": {"encounter": True},
+    "trail": {},
+    "ford": {},
+    "stream": {"solid": True},
+    "broadleaf": {"solid": True},
+    "stone": {"solid": True},
+    "volcano": {"solid": True},
+    "eruption": {"solid": True},
+    "cobble": {},
+    "slates": {},
+    "house_front": {"solid": True},
+    "house_dark": {"solid": True},
+    "house_door": {"solid": True},
+    "house_roof": {"solid": True},
+    "stall_red": {"solid": True},
+    "stall_green": {"solid": True},
+    "street_lamp": {"solid": True},
+    "rubbish": {"solid": True},
+    "blaze": {"solid": True},
+    "hay": {"solid": True},
+    "rail": {"solid": True},
+    "pot": {"solid": True},
+    "skull_shelf": {"solid": True},
+    "armour_stand": {"solid": True},
 }
 
 
@@ -121,8 +147,10 @@ class TileMap:
             return
         self.made = due
         for c in due:
-            for x, y, tile in c["tiles"]:
+            for x, y, tile in c.get("tiles", []):
                 self.grid[y][x] = tile
+            if "swap" in c:  # {"volcano": "eruption"}: every one of them
+                self.grid = [[c["swap"].get(tile, tile) for tile in row] for row in self.grid]
         self.fires = [(x, y) for y in range(self.h) for x in range(self.w) if self.grid[y][x] in tiles.FIRES]
         self.ground, self.front = self._render()
         self.light_frames = interiors.light(self.grid, self.light["ambient"]) if self.light else []
