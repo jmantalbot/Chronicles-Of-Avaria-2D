@@ -89,7 +89,7 @@ class Ctx:
 
     def key(self):
         around = tuple(self.n(dx, dy) for dy in (-1, 0, 1) for dx in (-1, 0, 1))
-        frame = self.frame if self.name == "water" else 0
+        frame = self.frame if self.name in ("water", "pirate_fire") else 0
         if self.name in BUILDING:
             # Buildings look at their whole row and column (chimney, cross, door).
             return (self.name, around, self.x, self.y)
@@ -743,6 +743,36 @@ def rock(s, c):
         x += r.choice((0, 1))
         y += 1
     s.blit(outline(b), (0, 0))
+
+
+FLAME = [(92, 30, 24), (164, 62, 30), (218, 118, 46), (246, 194, 104)]
+
+
+def pirate_fire(s, c):
+    """Burning oil on a heap of driftwood: the pirates light one for every captive."""
+    _ground(s, c)
+    for x, y in ellipse_pixels(15.5, 25, 15, 6):  # melted snow, lit by the fire
+        if 0 <= x < T and 0 <= y < T:
+            s.set_at((x, y), (112, 72, 62) if (x + y) % 2 else (66, 50, 58))
+    for x, y in ellipse_pixels(15.5, 25, 11, 4):
+        if 0 <= x < T and 0 <= y < T:
+            s.set_at((x, y), (26, 20, 26))
+    for x0, x1 in ((5, 24), (8, 27), (26, 6), (22, 3)):
+        pygame.draw.line(s, (22, 16, 20), (x0, 28), (x1, 20), 3)
+        pygame.draw.line(s, (74, 48, 38), (x0, 27), (x1, 19))
+    front = pygame.Surface((T, 2 * T), pygame.SRCALPHA)  # the flames stand taller than the tile
+    for k, color in enumerate(FLAME):
+        for i in range(-2, 3):
+            sway = 2 * math.sin(c.frame * 1.7 + i * 1.3 + k)
+            half = 4.6 - k
+            top = T + 24 - (30 - abs(i) * 7) * (1 - k * 0.22) + 3 * math.sin(c.frame * 2.3 + i * 2.1)
+            fx = 15.5 + i * (4.2 - k * 0.7)
+            pygame.draw.polygon(front, color, [(fx - half, T + 25), (fx - half * 0.7, T + 18), (fx + sway, top),
+                                               (fx + half * 0.7, T + 18), (fx + half, T + 25)])
+    s.blit(front, (0, -T))
+    top = _surf()
+    top.blit(front, (0, 0))
+    return top
 
 
 # ---------------------------------------------------------------- buildings
@@ -1470,7 +1500,7 @@ def _missing(s, c):
 
 MAKERS = {
     "snow": snow, "drift": drift, "path": path, "ice": ice, "water": water,
-    "pine": pine, "rock": rock, "roof": roof, "wall": wall, "chapel": chapel,
+    "pine": pine, "rock": rock, "pirate_fire": pirate_fire, "roof": roof, "wall": wall, "chapel": chapel,
     "door": door, "chapel_door": chapel_door, "pier": pier,
 }
 

@@ -605,7 +605,8 @@ def _beach(w, h, fires=0):
         pygame.draw.polygon(s, BASALT[0], [(cx - rw, cy), (cx - rw * 0.5, cy - rh * 0.8), (cx - 2, cy - rh),
                                            (cx + rw * 0.6, cy - rh * 0.55), (cx + rw, cy)])
         pygame.draw.polygon(s, BASALT[3], [(cx - rw * 0.8, cy - 2), (cx - rw * 0.45, cy - rh * 0.72),
-                                           (cx - 3, cy - rh + 3), (cx - rw * 0.1, cy - rh * 0.4), (cx - rw * 0.3, cy - 2)])
+                                           (cx - 3, cy - rh + 3), (cx - rw * 0.1, cy - rh * 0.4),
+                                           (cx - rw * 0.3, cy - 2)])
         pygame.draw.line(s, (112, 120, 140), (cx - rw * 0.45, cy - rh * 0.76), (cx - 3, cy - rh + 1), 2)
     spots = ((214, 156, 15), (286, 150, 12))[:fires]
     for i, (x, y, size) in enumerate(spots):

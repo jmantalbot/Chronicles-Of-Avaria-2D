@@ -1,1 +1,155 @@
-[]
+[
+  {
+    "id": "home_from_the_beach", "on": {"enter": "home"}, "if": ["chapter_1_done"],
+    "do": [
+      {"card": ["Chapter II", "Sealenski", "IX March, MDVIII"]},
+      {"by": "Sierra", "say": ["You're back earlier than I expected. Collin isn't even out of the shop yet.", "What's wrong?"]},
+      {"say": ["Each time you try to say it, the world seems to spin."]},
+      {"set": "collin_home"},
+      {"by": "Collin", "say": ["I'm sorry. I was just finishing up the Hawkins' fence.", "What's going on?"]},
+      {"by": "Jason", "say": ["Amelia told me that she loved me."]},
+      {"by": "Collin", "say": ["Did you say it back to her?"]},
+      {"by": "Jason", "say": ["I wanted to."]},
+      {"by": "Collin", "say": ["Good. I'm glad you didn't make that mistake. I know sometimes tradition feels a bit harsh.", "I'm proud of you, Jason."]},
+      {"by": "Sierra", "say": ["You're still going to marry her, right?"]},
+      {"by": "Jason", "say": ["I never considered anything else. I just hope I have the courage."]},
+      {"by": "Sierra", "say": ["Get some food. It'll make you feel better."]},
+      {"say": ["Upstairs, the window is open a hand's width. Amelia's dove is waiting on your desk with a letter tied to its leg."]},
+      {"by": "Amelia", "say": ["I'm mortified, Jason. I wish to release you from your promise to speak with my father tomorrow.", "Even if you do not, I still wish to be with you."]},
+      {"say": ["Tears have smudged the last lines. You write until the candle gutters."]},
+      {"by": "Jason", "say": ["I promised to ask your father for your hand, and the whole world could not prevent me from doing so.", "Meet me at the beach tomorrow at sunset."]},
+      {"say": ["You tie the letter to the dove, and it flies out into the dark."]},
+      {"warp": "sealenski", "at": [6, 5], "facing": "down"},
+      {"card": ["The Answer", "X March, MDVIII", "Before dawn"]},
+      {"heal": true},
+      {"goal": "Meet Daniel at his forge"}
+    ]
+  },
+  {
+    "id": "up_the_mountain", "on": {"talk": "Daniel Danska"}, "if": ["home_from_the_beach"],
+    "do": [
+      {"by": "Jason", "say": ["Hello, sir."]},
+      {"by": "Daniel Danska", "say": ["Hello, son.", "Let's go."]},
+      {"say": ["He doesn't open the forge. He walks toward the mountain, and you follow him in silence."]},
+      {"warp": "ridge", "at": [10, 5], "facing": "up"},
+      {"card": ["The Ridge", "Above Sealenski, at sunrise"]},
+      {"by": "Daniel Danska", "say": ["It's beautiful, isn't it?", "It's where I proposed to my wife."]},
+      {"say": ["She died of the plague eight months ago. You have never heard him speak of her."]},
+      {"by": "Daniel Danska", "say": ["I brought you here to remind you of just how special she is.", "You and Amelia have been good friends for a while, have you not?"]},
+      {"say": ["The words stick, as they did yesterday. This time you say them anyway."]},
+      {"by": "Jason", "say": ["May I have her hand in marriage?", "I don't have very much. But she means everything to me."]},
+      {"by": "Daniel Danska", "say": ["She's... all I have left now, Jason. You understand the weight of what you're asking me?"]},
+      {"by": "Jason", "say": ["Yes sir. I do."]},
+      {"by": "Daniel Danska", "say": ["You're a good man. I couldn't imagine anything better for her. I'm just surprised it took you so long to ask."]},
+      {"by": "Daniel Danska", "say": ["That sword has been in my wife's family for a very long time. It has a pair."]},
+      {"say": ["He draws a second sword, blacker than midnight on a new moon. It weighs precisely the same as the first."]},
+      {"by": "Daniel Danska", "say": ["And this. It's Amelia's mother's ring.", "Treat her well."]},
+      {"by": "Jason", "say": ["I shall."]},
+      {"by": "Daniel Danska", "say": ["Why don't you go and visit her, and leave an old man to his penitence."]},
+      {"set": "daniel_said_yes"},
+      {"warp": "sealenski", "at": [10, 11], "facing": "down"},
+      {"goal": "Find Amelia by the water"}
+    ]
+  },
+  {
+    "id": "betrothal", "on": {"talk": "Amelia"}, "if": ["daniel_said_yes"],
+    "do": [
+      {"by": "Jason", "say": ["I spoke with your father."]},
+      {"by": "Amelia", "say": ["And?"]},
+      {"by": "Jason", "say": ["He said yes."]},
+      {"by": "Amelia", "say": ["I told you he would! You were all nervous for nothing!"]},
+      {"by": "Jason", "say": ["I love you, Amelia.", "I couldn't say that yesterday. I wish I had your courage."]},
+      {"by": "Amelia", "say": ["I love you too, Jason.", "The bishop will want to call a feast. Would you mind hunting something for it?"]},
+      {"by": "Jason", "say": ["I'll hunt you a King of the Forest if you ask."]},
+      {"warp": "home", "at": [5, 6], "facing": "up"},
+      {"by": "Sierra", "say": ["So?"]},
+      {"by": "Jason", "say": ["We're getting married."]},
+      {"by": "Collin", "say": ["It's about time. Congratulations.", "Welcome to the family, Amelia."]},
+      {"by": "Sierra", "say": ["This calls for a proper village feast tomorrow!"]},
+      {"warp": "sealenski", "at": [6, 5], "facing": "right"},
+      {"by": "Amelia", "say": ["Thank you for keeping your promise."]},
+      {"by": "Jason", "say": ["Do you mind if I make another one?", "I promise I'll do everything I can to keep you safe."]},
+      {"say": ["She kisses you, then turns back quickly into the house, blushing.", "You walk up into the forest, smiling, to look for a Cervidæ."]},
+      {"set": "raid"},
+      {"party": ["collin"]},
+      {"warp": "beach", "at": [5, 1], "facing": "down"}
+    ]
+  },
+  {
+    "id": "collin_at_the_beach", "on": {"enter": "beach"}, "if": ["raid"],
+    "do": [
+      {"card": ["Despair", "X March, MDVIII", "After nightfall. Collin."]},
+      {"say": ["The bell is ringing. The door of the house stands open, and the fire is still going, and Sierra is not beside it."]},
+      {"say": ["There is a black ship off the rocks."]},
+      {"goal": "Reach Sierra"}
+    ]
+  },
+  {
+    "id": "collin_falls", "on": {"step": "beach", "at": [[1, 5], [2, 5], [3, 5], [4, 5], [5, 5], [6, 5], [7, 5], [8, 5], [9, 5], [10, 5], [11, 5], [13, 5], [14, 5], [15, 5], [16, 5], [17, 5], [18, 5], [19, 5], [20, 5]]}, "if": ["collin_at_the_beach"],
+    "do": [
+      {"by": "Sierra", "say": ["Collin!"]},
+      {"say": ["They have her at the waterline, and Amelia with her. The boats are already half afloat."]},
+      {"by": "Collin", "say": ["Let them go."]},
+      {"by": "Pirate Raider", "say": ["Go home, carpenter."]},
+      {"losing_battle": ["pirate_raider"], "then": ["pirate_raider", "pirate_raider"], "backdrop": "beach", "more": "More of them come up from the boats!", "defeat": "Collin's knees strike the stones. He can still hear her calling."},
+      {"say": ["The last thing he sees is a torch, and a pirate stooping to pour out the oil."]},
+      {"heal": true},
+      {"party": ["jason"]},
+      {"warp": "ridge", "at": [5, 8], "facing": "up"},
+      {"card": ["On the mountain", "The same hour. Jason."]},
+      {"say": ["Something nudges you gently in the back: a Cervidæ, her great antlers trembling.", "They say the Cervidæ can feel danger in their horns before it comes."]},
+      {"by": "Jason", "say": ["Easy. What is it? Is it the village?"]},
+      {"say": ["You climb onto her back, and she runs. She does not go around the cliffs. She leaps straight down them."]},
+      {"warp": "beach_raid", "at": [8, 3], "facing": "down"},
+      {"say": ["You smell the burning oil first.", "For every person they take, the pirates light one fire. There are two."]},
+      {"goal": "Get to the fires"}
+    ]
+  },
+  {
+    "id": "jason_falls", "on": {"step": "beach_raid", "at": [[1, 5], [2, 5], [3, 5], [4, 5], [5, 5], [6, 5], [7, 5], [8, 5], [9, 5], [10, 5], [11, 5], [13, 5], [14, 5], [15, 5], [16, 5], [17, 5], [18, 5], [19, 5], [20, 5]]}, "if": ["collin_falls"],
+    "do": [
+      {"say": ["Collin lies between the fires. Over him, the last man ashore is wiping his blade."]},
+      {"by": "Jason", "say": ["Where are they?"]},
+      {"by": "Pirate Captain", "say": ["Aboard. One fire each. That's our custom, boy, so that you'll know the count."]},
+      {"say": ["Your father died on these stones, trying to stop them."]},
+      {"by": "Pirate Captain", "say": ["A fine white sword. Let's see if you can lift it."]},
+      {"losing_battle": ["pirate_captain"], "then": ["pirate_captain"], "backdrop": "beach_fires", "more": "He gets up again, laughing.", "defeat": "The white sword is too heavy. It falls, and you fall after it."},
+      {"by": "Pirate Captain", "say": ["Stay down. Dead men can't grieve, and grief is what we leave here."]},
+      {"set": "raid_aftermath"},
+      {"heal": true},
+      {"warp": "beach_raid", "at": [11, 7], "facing": "right"},
+      {"card": ["The fires are still burning."]},
+      {"by": "Jason", "say": ["Collin! Collin, talk to me. Who did they take?"]},
+      {"by": "Collin", "say": ["Amelia. Sierra."]},
+      {"say": ["The despair is a cold so deep it burns. Then something else catches over it, hot and sharp."]},
+      {"by": "Jason", "say": ["Let's go. After the pirates."]},
+      {"by": "Collin", "say": ["Are you crazy? They're going to kill you."]},
+      {"by": "Jason", "say": ["So let them kill me! What is a man if not his greatest sacrifice?", "Let's at least try to save them."]},
+      {"by": "Collin", "say": ["Alright... Let's do it."]},
+      {"party": ["jason", "collin"]},
+      {"warp": "sealenski", "at": [10, 10], "facing": "up"},
+      {"goal": "Take Collin to the church"}
+    ]
+  },
+  {
+    "id": "the_bishops_counsel", "on": {"talk": "Bishop Alakhine"}, "if": ["raid_aftermath"],
+    "do": [
+      {"by": "Bishop Alakhine", "say": ["What happened? Who did they take?"]},
+      {"by": "Jason", "say": ["Sierra and Amelia."]},
+      {"say": ["Collin begins to weep. You have never seen him do it, not even when your father died. The bishop holds him."]},
+      {"by": "Jason", "say": ["How could God allow this?"]},
+      {"by": "Bishop Alakhine", "say": ["I don't have all the answers. But God is still very much with you."]},
+      {"by": "Jason", "say": ["Do you think that Collin and I should go?"]},
+      {"by": "Bishop Alakhine", "say": ["It will be very dangerous. Sit with your brother, and I'll pray."]},
+      {"say": ["The Savior on the cross has his arms outstretched. You do not feel them. You pray anyway."]},
+      {"by": "Bishop Alakhine", "say": ["You should go. It is a worthwhile cause. You and Collin are to go to Atalanata.", "Do everything in your power to protect each other."]},
+      {"by": "Jason", "say": ["How should we get there?"]},
+      {"by": "Bishop Alakhine", "say": ["To the east, then to the far south.", "God has not forsaken you."]},
+      {"say": ["You walk Collin home and shield the fires from his sight. Nobody in Sealenski ever puts out a pirate fire."]},
+      {"heal": true},
+      {"warp": "sealenski", "at": [6, 5], "facing": "right"},
+      {"card": ["XI March, MDVIII", "Morning"]},
+      {"goal": "Take the road east, toward Qantan"}
+    ]
+  }
+]

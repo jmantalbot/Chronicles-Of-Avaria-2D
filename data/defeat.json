@@ -1,6 +1,6 @@
 [
   {
-    "unless": [],
+    "unless": ["raid"],
     "map": "sealenski", "pos": [5, 7], "facing": "left",
     "lines": ["You wake by the fire at home. Sierra has been watching over you.", "(Half of your Italos were lost.)"]
   },

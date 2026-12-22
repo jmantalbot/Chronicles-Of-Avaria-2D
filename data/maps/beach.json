@@ -1,0 +1,27 @@
+{
+  "name": "The Beach",
+  "tint": [96, 102, 142],
+  "legend": {".": "snow", ",": "path", "T": "pine", "R": "rock", "W": "water"},
+  "rows": [
+    "TT..,..........TTTTTTT",
+    "TT..,,...........TTTTT",
+    "T....,,............TTT",
+    "T.....,,,...........RT",
+    "R.......,,...........R",
+    "R........,..R........R",
+    "RR....................",
+    "R..........R.........R",
+    "WR..R...........RWWWRR",
+    "WWWWWWW....WWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWW"
+  ],
+  "npcs": [
+    {"name": "Pirate Raider", "pos": [9, 7], "facing": "up", "look": {"sprite": "pirate", "skin": [176, 136, 112], "hair": [52, 40, 38], "eyes": [40, 36, 40], "hair_style": "cropped", "beard": "full", "body": [44, 52, 66], "coat": [36, 44, 60], "legs": [34, 32, 40], "boots": [44, 34, 30], "boot_h": 8, "belt": [80, 40, 34], "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"}, "lines": ["..."]},
+    {"name": "Pirate Raider", "pos": [7, 8], "facing": "right", "look": {"sprite": "pirate", "skin": [176, 136, 112], "hair": [96, 60, 42], "eyes": [40, 36, 40], "hair_style": "cropped", "beard": "full", "body": [60, 54, 52], "coat": [52, 46, 48], "legs": [34, 32, 40], "boots": [44, 34, 30], "boot_h": 8, "belt": [80, 40, 34], "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern", "build": "broad"}, "lines": ["..."]},
+    {"name": "Pirate Raider", "pos": [10, 8], "facing": "left", "look": {"sprite": "pirate", "skin": [176, 136, 112], "hair": [52, 40, 38], "eyes": [40, 36, 40], "hair_style": "cropped", "beard": "full", "body": [44, 52, 66], "coat": [36, 44, 60], "legs": [34, 32, 40], "boots": [44, 34, 30], "boot_h": 8, "belt": [80, 40, 34], "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"}, "lines": ["..."]}
+  ],
+  "signs": [],
+  "warps": []
+}

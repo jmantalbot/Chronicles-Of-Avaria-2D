@@ -2,12 +2,14 @@
 import math
 import random
 from collections import deque
+from functools import cache
 
 import pygame
 
 from game import data, settings
 from game.engine import ui
 from game.engine.app import Scene
+from game.engine.backdrops import BAYER
 from game.scenes.card import Card
 from game.scenes.dialogue import Dialogue
 from game.scenes.pause import PauseMenu
@@ -210,6 +212,12 @@ class Overworld(Scene):
             actor.draw(surf, cam)
         surf.blit(self.map.front, (-cam[0], -cam[1]))
         self.snowfall.draw(surf, cam, self.time)
+        if self.map.tint:
+            surf.fill(self.map.tint, special_flags=pygame.BLEND_RGB_MULT)
+        for x, y in self.map.fires:
+            glow = firelight(int(self.time * 7) % 3)
+            surf.blit(glow, glow.get_rect(center=(x * T + T // 2 - cam[0], y * T + T // 2 - cam[1])),
+                      special_flags=pygame.BLEND_RGB_ADD)
 
         if self.banner > 0:
             w = ui.text_width(self.map.name) + 32
@@ -225,6 +233,19 @@ class Overworld(Scene):
             veil = pygame.Surface(surf.get_size())
             veil.set_alpha(int(255 * self.fade))
             surf.blit(veil, (0, 0))
+
+
+@cache
+def firelight(flicker):
+    """A pool of warm light to add over the night, fading out in dithered steps."""
+    rx, ry = 100 + flicker * 3, 68 + flicker * 2
+    s = pygame.Surface((2 * rx, 2 * ry))
+    for y in range(2 * ry):
+        for x in range(2 * rx):
+            k = int(max(0.0, 1 - math.hypot(x / rx - 1, y / ry - 1)) * 8 + BAYER[y & 3][x & 3] / 16)
+            if k:
+                s.set_at((x, y), (17 * k, 8 * k, 2 * k))
+    return s
 
 
 class Snowfall:

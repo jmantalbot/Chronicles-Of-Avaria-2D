@@ -1,0 +1,24 @@
+{
+  "name": "The Ridge",
+  "legend": {".": "snow", ",": "path", "T": "pine", "R": "rock"},
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTT..........TTTTTT",
+    "TTTT..............TTTT",
+    "TTT...R............TTT",
+    "TT..................TT",
+    "TT......,,,,,,,.....TT",
+    "TT....,,,.....,,....TT",
+    "TT...,,..........R..TT",
+    "T....,...............T",
+    "T..R.,..............RT",
+    "TT..,,.........T....TT",
+    "TTT.,....TTTTTTTTTTTTT",
+    "TTTT,TTTTTTTTTTTTTTTTT"
+  ],
+  "npcs": [
+    {"name": "Daniel Danska", "pos": [11, 4], "facing": "down", "unless": ["daniel_said_yes"], "look": {"sprite": "daniel", "skin": [188, 140, 112], "hair": [146, 120, 82], "eyes": [56, 48, 42], "hair_style": "cropped", "beard": "full", "body": [92, 94, 106], "legs": [44, 40, 40], "boots": [44, 34, 30], "apron": [82, 54, 38], "apron_style": "leather", "build": "broad", "tall": 1, "sleeves": "rolled", "brows": true}, "lines": ["It's the most beautiful place in the world."]}
+  ],
+  "signs": [],
+  "warps": []
+}

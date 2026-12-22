@@ -21,6 +21,7 @@ TILE_RULES = {
     "water": {"solid": True},
     "pine": {"solid": True},
     "rock": {"solid": True},
+    "pirate_fire": {"solid": True},
     "wall": {"solid": True},
     "chapel": {"solid": True},
     "roof": {"solid": True},
@@ -41,6 +42,8 @@ class TileMap:
         self.signs = {tuple(s["pos"]): s["text"] for s in d.get("signs", [])}
         self.warps = {tuple(w["pos"]): w for w in d.get("warps", [])}
         self.encounters = d.get("encounters")
+        self.tint = d.get("tint")  # [r, g, b] the whole view is multiplied by, e.g. for night
+        self.fires = [(x, y) for y in range(self.h) for x in range(self.w) if self.grid[y][x] == "pirate_fire"]
         self.ground, self.front = self._render()
 
     def tile(self, x, y):
