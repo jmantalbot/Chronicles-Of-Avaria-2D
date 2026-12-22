@@ -1,0 +1,32 @@
+{
+  "name": "The Danska Forge",
+  "indoors": true,
+  "light": {"ambient": [112, 104, 128]},
+  "legend": {
+    "v": "void", "w": "stone_wall", ".": "flags", "F": "forge_fire", "r": "weapon_rack", "t": "tools",
+    "A": "anvil", "q": "quench", "k": "coal", "B": "barrel", "C": "crate", "M": "mat"
+  },
+  "rows": [
+    "vvvvvvvvvvvvv",
+    "vrrrwFFFwttwv",
+    "vrrrwFFFwttwv",
+    "v.........k.v",
+    "v....A.q....v",
+    "v..........Cv",
+    "v...........v",
+    "vB.........Bv",
+    "vvvvvvMvvvvvv",
+    "vvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Daniel Danska", "pos": [5, 3], "facing": "down", "unless": ["chapter_1_done"],
+     "look": {"sprite": "daniel", "skin": [188, 140, 112], "hair": [146, 120, 82], "eyes": [56, 48, 42], "hair_style": "cropped", "beard": "full", "body": [92, 94, 106], "legs": [44, 40, 40], "boots": [44, 34, 30], "apron": [82, 54, 38], "apron_style": "leather", "build": "broad", "tall": 1, "sleeves": "rolled", "brows": true},
+     "lines": ["Five in the morning."]},
+    {"name": "Daniel Danska", "pos": [5, 3], "facing": "down", "if": ["chapter_1_done"],
+     "look": {"sprite": "daniel", "skin": [188, 140, 112], "hair": [146, 120, 82], "eyes": [56, 48, 42], "hair_style": "cropped", "beard": "full", "body": [92, 94, 106], "legs": [44, 40, 40], "boots": [44, 34, 30], "apron": [82, 54, 38], "apron_style": "leather", "build": "broad", "tall": 1, "sleeves": "rolled", "brows": true},
+     "lines": ["Back at my forge again, Jason?", "That white sword is heavier than it looks. Most men can't lift it twice."]}
+  ],
+  "warps": [
+    {"pos": [6, 8], "to": "sealenski", "dest": [26, 5], "facing": "down"}
+  ]
+}

@@ -1,8 +1,8 @@
 {
-  "party": ["jason", "collin"],
+  "party": ["jason"],
   "items": {"medicine": 3, "dried_fish": 2},
-  "italos": 50,
-  "map": "sealenski",
-  "pos": [6, 5],
-  "facing": "down"
+  "italos": 950,
+  "map": "forge",
+  "pos": [5, 5],
+  "facing": "up"
 }
