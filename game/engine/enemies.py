@@ -56,6 +56,8 @@ FLAX = [(44, 34, 32), (82, 64, 48), (122, 98, 66), (158, 130, 88), (190, 164, 11
 SMOCK = [(24, 26, 36), (42, 46, 58), (66, 70, 82), (92, 96, 106), (120, 122, 128)]
 APRON = [(26, 18, 20), (46, 32, 28), (70, 48, 36), (96, 68, 48), (124, 92, 64)]
 PELT = [(18, 18, 28), (38, 38, 50), (64, 62, 72), (94, 90, 94), (128, 122, 120)]
+WOLFSKIN = [(16, 15, 24), (32, 32, 44), (52, 51, 62), (76, 73, 80), (102, 97, 98), (132, 125, 120), (164, 156, 146),
+            (194, 187, 176)]
 WHITE = [(58, 60, 80), (98, 102, 120), (142, 146, 158), (184, 186, 190), (220, 218, 212)]
 MAW = [(20, 8, 14), (52, 18, 26), (92, 36, 42), (128, 58, 58)]
 VOID = (6, 2, 10)
@@ -769,72 +771,198 @@ def _claws(c, x, y, reach=4):
         c.line((x + i * 3, y), (x + i * 3 + reach, y + 3), BONE[4])
 
 
-# How the wolf stands in each pose: where its hips, shoulders and head are, and its paws (hind, fore; near, far).
+# The wolf's bones in each pose. Spine: rump, hips, loin, ribs, withers, neck, skull. Legs: two joints, then the paw.
 WOLF = {
-    "idle": ((23, 60), (58, 56), (74, 42), ((18, 91), (30, 91)), ((62, 91), (74, 91))),
-    "breathe": ((23, 61), (58, 57), (73, 44), ((18, 91), (30, 91)), ((62, 91), (74, 91))),
-    "windup": ((16, 56), (50, 66), (66, 60), ((14, 91), (26, 91)), ((60, 91), (72, 91))),
-    "strike": ((26, 56), (62, 40), (82, 30), ((0, 88), (8, 91)), ((92, 58), (98, 46))),
-    "hurt": ((22, 64), (52, 58), (60, 36), ((18, 91), (32, 91)), ((62, 91), (52, 91))),
+    "idle": dict(spine=[(11, 50), (20, 49), (35, 49), (49, 49), (62, 46), (73, 42), (83, 39)], tilt=0.1, gape=4,
+                 hind=[(29, 66), (17, 77), (20, 88)], hind_far=[(39, 66), (29, 77), (32, 88)],
+                 fore=[(59, 67), (62, 79), (63, 88)], fore_far=[(68, 66), (73, 78), (75, 88)],
+                 tail=[(9, 47), (1, 54), (-4, 64), (-7, 76)]),
+    "breathe": dict(spine=[(11, 51), (20, 50), (35, 50), (49, 50), (62, 47), (73, 44), (83, 41)], tilt=0.12, gape=4,
+                    hind=[(29, 67), (17, 77), (20, 88)], hind_far=[(39, 67), (29, 77), (32, 88)],
+                    fore=[(59, 68), (62, 79), (63, 88)], fore_far=[(68, 67), (73, 78), (75, 88)],
+                    tail=[(9, 48), (1, 55), (-5, 65), (-9, 76)]),
+    "windup": dict(spine=[(6, 53), (14, 51), (29, 55), (43, 60), (55, 61), (66, 61), (77, 61)], tilt=0.05, gape=5,
+                   hind=[(25, 69), (12, 78), (16, 88)], hind_far=[(35, 69), (24, 78), (28, 88)],
+                   fore=[(50, 76), (58, 84), (65, 88)], fore_far=[(61, 76), (70, 83), (77, 88)],
+                   tail=[(4, 51), (-6, 50), (-15, 54), (-24, 62)]),
+    "strike": dict(spine=[(9, 61), (17, 56), (32, 49), (46, 43), (59, 38), (71, 34), (82, 31)], tilt=0.12, gape=10,
+                   hind=[(16, 71), (3, 77), (-6, 87)], hind_far=[(25, 69), (13, 77), (6, 87)],
+                   fore=[(67, 53), (79, 55), (90, 57)], fore_far=[(74, 46), (87, 45), (98, 45)],
+                   tail=[(7, 58), (-4, 58), (-14, 62), (-24, 70)]),
+    "hurt": dict(spine=[(5, 58), (13, 54), (27, 51), (41, 49), (53, 45), (61, 37), (67, 28)], tilt=-0.35, gape=8,
+                 hind=[(23, 69), (10, 78), (14, 88)], hind_far=[(33, 69), (23, 78), (27, 88)],
+                 fore=[(53, 65), (60, 77), (62, 88)], fore_far=[(62, 60), (72, 68), (79, 77)],
+                 tail=[(3, 56), (-3, 65), (-2, 76), (5, 84)]),
 }
+# How far the fur reaches above and below each point of the spine: a deep chest and a narrow waist.
+WOLF_GIRTH = [(4, 5), (9, 10), (8, 8), (10, 13), (13, 15), (12, 12), (8, 8)]
+
+
+def _curve(pts, steps=6):
+    """A smooth line through the points (Catmull-Rom)."""
+    ends = [pts[0], *pts, pts[-1]]
+    out = []
+    for a, b, d, e in zip(ends, ends[1:], ends[2:], ends[3:], strict=False):
+        for i in range(steps):
+            t = i / steps
+            out.append(tuple(0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - s) * t ** 2
+                                    + (3 * q - p - 3 * r + s) * t ** 3)
+                             for p, q, r, s in zip(a, b, d, e, strict=True)))
+    return [*out, tuple(pts[-1])]
 
 
 def _wolf(pose):
+    """A grey wolf of the snowfields, lean and winter-coated: dark along the back, pale beneath."""
     c = Canvas(SIZE, SIZE, "wolf")
-    (hx, hy), (sx, sy), (ex, ey), (hind_n, hind_f), (fore_n, fore_f) = WOLF[pose]
+    bones = WOLF[pose]
+    rng = rnd("wolf", "coat")
 
-    def leg(top, paw, r, bias):
-        p = c.part(PELT, 4, kind="fur", bias=bias)
-        bend = -6 if top[0] < 40 else 2
-        mid = ((top[0] + paw[0]) / 2 + bend, (top[1] + paw[1]) / 2 + 3)
-        c.stroke(p, [(*top, r), (*mid, r * 0.6), (paw[0], paw[1] - 4, 3.2)])
-        c.ellipse(p, (paw[0] - 5, paw[1] - 4, 13, 6))
-        _claws(c, paw[0] + 1, paw[1], 1)
+    def fringe(pid, line, length, lean, every=4):
+        """Locks of fur along a line, all lying the way `lean` points."""
+        for i in range(0, len(line) - 1):
+            (x0, y0), (x1, y1) = line[i], line[i + 1]
+            n = max(1, round(math.hypot(x1 - x0, y1 - y0) / every))
+            for k in range(n):
+                x, y = x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n
+                reach = length * (0.6 + 0.6 * rng.random())
+                ux, uy = (x1 - x0) / 2 / n + 1, (y1 - y0) / 2 / n
+                c.poly(pid, [(x - ux, y - uy), (x + ux, y + uy), (x + lean[0] * reach, y + lean[1] * reach)])
 
-    leg((hx + 4, hy + 4), hind_f, 8, -0.22)
-    leg((sx + 3, sy + 6), fore_f, 7, -0.22)
-    tail = c.part(PELT, 4, kind="fur", bias=-0.08)
-    c.stroke(tail, [(hx - 9, hy - 2, 4), (hx - 20, hy + 5, 6), (hx - 27, hy + 15, 3)])
-    body = c.part(PELT, 10, kind="fur")
-    c.stroke(body, [(hx, hy, 12), ((hx + sx) / 2, (hy + sy) / 2 + 1, 11), (sx, sy, 15)])
-    belly = c.part(FUR, 4, kind="fur", bias=-0.02)
-    c.poly(belly, [(sx - 22, sy + 9), (sx + 4, sy + 8), (sx + 8, sy + 16), (sx - 6, sy + 17), (sx - 20, sy + 13)])
-    neck = c.part(PELT, 7, kind="fur", bias=0.03)
-    c.stroke(neck, [(sx + 2, sy - 4, 13), ((sx + ex) / 2, (sy + ey) / 2 - 2, 11), (ex - 2, ey, 9)])
-    hackles = c.part(PELT, 3, kind="fur", bias=-0.18)
-    for i in range(9):                                           # raised along its spine
-        t = i / 8
-        x, y = hx + 8 + (ex - 14 - hx - 8) * t, hy - 9 + (min(sy, ey + 8) - 9 - hy + 6) * t
-        c.poly(hackles, [(x - 4, y + 5), (x - 5, y - 7 - 3 * (i % 2)), (x + 5, y + 4)])
-    ruff = c.part(FUR, 5, kind="fur")
-    c.poly(ruff, [(ex - 6, ey + 4), (ex + 5, ey + 8), (ex + 1, ey + 21), (ex - 8, ey + 27), (ex - 14, ey + 17)])
-    leg((hx, hy + 5), hind_n, 10, 0)
-    leg((sx + 1, sy + 7), fore_n, 8, 0)
-    gape = 9 if pose in ("strike", "hurt") else 5
-    jaw = c.part(PELT, 2.5, kind="fur", bias=-0.12)
-    c.poly(jaw, [(ex - 2, ey + 4), (ex + 8, ey + 6), (ex + 19, ey + 6 + gape), (ex + 15, ey + 10 + gape),
-                 (ex, ey + 11)])
+    def leg(pid, top, joints, r):
+        (kx, ky), (hx, hy), (px, py) = joints
+        c.stroke(pid, [(*top, r), (kx, ky, r * 0.62), (hx, hy, 2.9), (px, py - 1, 2.6)])
+        c.poly(pid, [(px - 3, py - 3), (px + 2, py - 3), (px + 6, py - 2), (px + 8, py), (px + 8, py + 2),
+                     (px + 7, py + 3), (px - 2, py + 3), (px - 3, py + 1)])
+
+    spine = _curve([(*p, *g) for p, g in zip(bones["spine"], WOLF_GIRTH, strict=True)])
+    back, under = [], []
+    for i, (x, y, up, down) in enumerate(spine):
+        (ax, ay, *_), (bx, by, *_) = spine[max(0, i - 1)], spine[min(len(spine) - 1, i + 1)]
+        n = math.hypot(bx - ax, by - ay) or 1
+        nx, ny = (by - ay) / n, -(bx - ax) / n                   # away from the belly
+        back.append((x + nx * up, y + ny * up))
+        under.append((x - nx * down, y - ny * down))
+    _, hips, _, _, chest, _, (ex, ey) = bones["spine"]
+
+    far = c.part(WOLFSKIN, 4, bias=-0.3)
+    leg(far, (hips[0] + 9, hips[1] + 6), bones["hind_far"], 8)
+    leg(far, (chest[0] + 7, chest[1] + 9), bones["fore_far"], 7)
+
+    tail = c.part(WOLFSKIN, 5, bias=-0.06, line=False)
+    brush = _curve(bones["tail"])
+    girth = [2.5 + 4 * math.sin(math.pi * min(1, i / (len(brush) - 1) * 0.94) ** 1.2) for i in range(len(brush))]
+    c.stroke(tail, [(*p, r) for p, r in zip(brush, girth, strict=True)])
+    dx, dy = brush[-1][0] - brush[-5][0], brush[-1][1] - brush[-5][1]
+    n = math.hypot(dx, dy)
+    fringe(tail, brush[6:], 8, (dx / n * 0.9 + 0.35, dy / n * 0.9 + 0.2), 3)
+    fringe(tail, brush[8:], 8, (dx / n * 0.9 - 0.3, dy / n * 0.9), 3)
+    for i in range(2, len(brush) - 1):                           # long hairs, and a dark tip
+        (x, y), (x1, y1) = brush[i], brush[i + 1]
+        side = (i % 3 - 1) * girth[i] * 0.55
+        ux, uy = x1 - x, y1 - y
+        n1 = math.hypot(ux, uy) or 1
+        x, y, ux, uy = x - uy / n1 * side, y + ux / n1 * side, ux / n1, uy / n1
+        c.shade([(x - uy, y + ux), (x + ux * 6, y + uy * 6), (x + uy, y - ux)], -1 if i % 2 else 1)
+    tx, ty = brush[-6]
+    c.shade([(tx - 9, ty - 9), (tx + 9, ty - 9), (tx + 9, ty + 22), (tx - 16, ty + 22)] if dy > abs(dx)
+            else [(tx + 1, ty - 10), (tx + 1, ty + 14), (tx - 24, ty + 20), (tx - 24, ty - 8)], -2)
+
+    # The body is one form, neck, shoulder and haunch together, so nothing looks bolted on.
+    body = c.part(WOLFSKIN, 11, line=False)
+    c.poly(body, back + under[::-1])
+    c.stroke(body, [(hips[0] - 3, hips[1] + 2, 9.5), (hips[0], hips[1] + 1, 10)])   # a round rump
+    leg(body, (hips[0] + 1, hips[1] + 5), bones["hind"], 10)
+    leg(body, (chest[0] + 1, chest[1] + 8), bones["fore"], 9)
+    fringe(body, back[16:-3], 5, (-0.9, -0.55), 4)              # hackles, lying back
+    fringe(body, back[2:16], 2.5, (-1, -0.2), 5)
+    fringe(body, under[12:26], 4, (-0.7, 0.75), 4)
+    fringe(body, under[24:-2], 5, (-0.35, 0.95), 4)              # the thick ruff at its throat
+    (kx, ky), (hx, hy), _ = bones["hind"]
+    fringe(body, [(hips[0] - 7, hips[1] + 8), ((hx + hips[0] - 4) / 2, (hy + hips[1] + 8) / 2), (hx, hy - 3)], 2.5,
+           (-0.8, 0.7), 4)
+
+    # Markings: a dark saddle ending in points, a pale belly, throat and lower leg.
+    def saddle(depth, steps):
+        edge = [(b[0] + (u[0] - b[0]) * (depth + (0.13 if i % 3 == 0 else 0)),
+                 b[1] + (u[1] - b[1]) * (depth + (0.13 if i % 3 == 0 else 0)))
+                for i, (b, u) in enumerate(zip(back, under, strict=True))]
+        lifted = [(x - 1, y - 7) for x, y in back]
+        c.shade(lifted[:-9] + edge[:-9][::-1], steps)            # short of the bend in its neck
+
+    saddle(0.2, -1)
+    saddle(0.4, -1)
+    pale = []
+    for i, (b, u) in enumerate(zip(back, under, strict=True)):
+        t = 0.84 if i % 2 else 0.74
+        pale.append((b[0] + (u[0] - b[0]) * t, b[1] + (u[1] - b[1]) * t))
+    c.shade(pale[10:-2] + [(x, y + 8) for x, y in under[10:-2]][::-1], 1)
+    for joints in (bones["hind"], bones["fore"]):
+        (ax, ay), (bx, by) = joints[1:]
+        c.shade([(ax - 5, ay - 2), (ax + 5, ay - 4), (bx + 11, by - 3), (bx + 11, by + 4), (bx - 5, by + 4)], 1)
+    # Where the haunch and the shoulder turn away from the light.
+    c.shade([(hips[0] + 11, hips[1] + 3), (kx + 7, ky - 6), (kx + 4, ky + 3), (kx + 9, ky - 1),
+             (hips[0] + 15, hips[1] + 6)], -2)
+    (wx, wy) = bones["fore"][0]
+    c.shade([(chest[0] - 9, chest[1] + 5), (wx - 6, wy - 3), (wx - 3, wy + 1), (wx - 9, wy - 2),
+             (chest[0] - 13, chest[1] + 7)], -2)
+    for tone in (-1, 1):                                         # single hairs catching the light, or not
+        for _ in range(70):
+            i = rng.randrange(3, len(back) - 3)
+            t = rng.random()
+            x, y = back[i][0] + (under[i][0] - back[i][0]) * t, back[i][1] + (under[i][1] - back[i][1]) * t
+            c.shade([(x, y), (x - 3, y + 1), (x - 4, y + 2), (x - 1, y + 1)], tone)
+
+    # The head, drawn level and then turned to the pose.
+    cos, sin, gape = math.cos(bones["tilt"]), math.sin(bones["tilt"]), bones["gape"]
+
+    def at(x, y):
+        return ex + x * cos - y * sin, ey + x * sin + y * cos
+
+    def shape(pid, pts):
+        c.poly(pid, [at(*p) for p in pts])
+
+    def dot(x, y, color):
+        c.px(*at(x, y), color)
+
+    ear_far = c.part(WOLFSKIN, 2, bias=-0.3)
+    shape(ear_far, [(-1, -6), (0, -18), (2, -15), (6, -7)])
+    jaw = c.part(WOLFSKIN, 2.5, bias=0.02)
+    shape(jaw, [(0, 5), (8, 6), (18, 6 + gape), (17, 9 + gape), (13, 10 + gape), (3, 12)])
     mouth = c.part(MAW, 2, line=False)
-    c.poly(mouth, [(ex + 3, ey + 4), (ex + 20, ey + 3), (ex + 18, ey + 6 + gape), (ex + 6, ey + 7)])
-    ears = c.part(PELT, 2, kind="fur", bias=-0.1)
-    c.poly(ears, [(ex - 6, ey - 5), (ex - 14, ey - 15), (ex + 1, ey - 9)])
-    c.poly(ears, [(ex, ey - 6), (ex - 5, ey - 19), (ex + 7, ey - 7)])
-    head = c.part(PELT, 5, kind="fur", bias=0.08)
-    c.poly(head, [(ex - 8, ey - 6), (ex + 2, ey - 10), (ex + 9, ey - 6), (ex + 21, ey - 2), (ex + 24, ey + 1),
-                  (ex + 22, ey + 5), (ex + 8, ey + 6), (ex - 4, ey + 9)])
-    for x, n in ((9, 3), (13, 2), (17, 3), (21, 4)):             # bared teeth, above and below
-        c.line((ex + x, ey + 5), (ex + x, ey + 5 + n), BONE[4])
-    for x in (10, 14, 17):
-        c.line((ex + x, ey + 5 + gape * 0.75), (ex + x, ey + 3 + gape * 0.75), BONE[3])
-    c.line((ex + 22, ey - 1), (ex + 24, ey + 1), (12, 10, 16))
-    c.line((ex + 4, ey - 5), (ex + 9, ey - 3), PELT[0])
-    c.px(ex + 6, ey - 3, (232, 184, 72))
-    c.px(ex + 7, ey - 3, (232, 184, 72))
-    c.px(ex + 7, ey - 2, (150, 92, 40))
-    c.line((ex + 11, ey - 1), (ex + 14, ey + 2), PELT[1])        # the snarl wrinkling its muzzle
-    c.line((ex + 14, ey - 1), (ex + 17, ey + 2), PELT[1])
-    for x, y in ((27, 7), (29, 5), (30, 8), (32, 6)):
-        c.mist(ex + x, ey + y, (124, 134, 156))
+    shape(mouth, [(6, 4), (20, 3), (17, 6 + gape), (9, 7)])
+    head = c.part(WOLFSKIN, 5, bias=0.05)
+    shape(head, [(-9, -4), (-5, -8), (2, -9), (7, -6), (10, -3), (20, -2), (23, 0), (23, 3), (20, 5), (11, 5), (6, 7),
+                 (3, 12), (0, 8), (-2, 14), (-5, 9), (-8, 13), (-9, 7), (-13, 9), (-11, 2)])
+    ear = c.part(WOLFSKIN, 2.5, bias=0.02)
+    shape(ear, [(-9, -4), (-8, -12), (-6, -19), (-3, -14), (1, -7), (-3, -4)])
+    c.shade([at(*p) for p in [(-10, -10), (3, -10), (8, -6), (21, -3), (21, -1), (9, -2), (2, -5), (-10, -3)]], -1)
+    c.shade([at(*p) for p in [(8, 1), (21, 1), (21, 6), (6, 8), (3, 13), (-4, 14), (-3, 5), (3, 3)]], 1)
+    for x, y in ((-6, -14), (-6, -13), (-6, -12), (-5, -12), (-5, -11), (-5, -10), (-4, -10), (-4, -9), (-4, -8),
+                 (-5, -9)):
+        dot(x, y, WOLFSKIN[1])                                   # inside its ear
+    for x in (21, 22, 23):
+        for y in (-1, 0, 1):
+            dot(x, y, (14, 12, 18))
+    dot(21, -1, (70, 72, 86))
+    for x, y in ((3, -5), (4, -5), (5, -4), (6, -4), (7, -3), (4, -3), (5, -2), (6, -2)):
+        dot(x, y, (14, 12, 18))                                  # a slanted, dark-rimmed eye
+    for x, y, color in ((4, -4, (196, 134, 44)), (5, -3, (240, 192, 84)), (6, -3, (240, 192, 84))):
+        dot(x, y, color)
+    for x, y in ((12, 0), (13, 1), (15, 0), (16, 1)):            # its muzzle wrinkled in a snarl
+        dot(x, y, WOLFSKIN[2])
+    for x, n in ((10, 1), (12, 1), (14, 2), (18, 4), (20, 2)):
+        for y in range(n):
+            dot(x, 5 + y, BONE[4])
+    for x, n in ((11, 1), (13, 1), (16, 3)):
+        for y in range(n):
+            dot(x, 6 + gape * (x - 8) / 10 - y, BONE[4])
+    for paw in (bones["hind_far"][2], bones["fore_far"][2], bones["hind"][2], bones["fore"][2]):
+        for x in (2, 5):                                         # toes, each with a short claw
+            c.line((paw[0] + x, paw[1]), (paw[0] + x, paw[1] + 2), WOLFSKIN[1])
+            c.px(paw[0] + x + 2, paw[1] + 2, BONE[3])
+        c.px(paw[0] + 8, paw[1] + 2, BONE[3])
+    for x, y in ((27, 6), (29, 4), (30, 7), (32, 5)):
+        c.mist(*at(x, y), (124, 134, 156))
     return _finish(c)
 
 
