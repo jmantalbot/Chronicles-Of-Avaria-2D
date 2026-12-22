@@ -1,0 +1,29 @@
+{
+  "name": "The Camp",
+  "music": "lament",
+  "legend": {"C": "cliff", "T": "pine", ".": "snow", "A": "tent", ",": "path", "L": "log", "R": "rock"},
+  "rows": [
+    "CCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCC",
+    "CCTTCCCCCCCCCCCCTTCCCC",
+    "TTTT..TT......TTTTTTCC",
+    "TT..................TT",
+    "TT...........AA.....TT",
+    "T............AA......T",
+    ",,,,.................T",
+    "T..,,......LL........T",
+    "TT.................R.T",
+    "TT....T.............TT",
+    "TTTTTTTT.....T....TTTT",
+    "TTTTTTTTTTTTTTTTTTTTTT"
+  ],
+  "night": {"tint": [96, 104, 148], "unless": ["morning_sick"]},
+  "npcs": [
+    {"id": "horse_1", "name": "Horse", "pos": [4, 5], "facing": "right", "look": {"sprite": "bay"}, "unless": ["into_the_storm"], "lines": ["(Its breath hangs in the air.)"]},
+    {"id": "horse_2", "name": "Horse", "pos": [5, 9], "facing": "right", "look": {"sprite": "grey"}, "unless": ["into_the_storm"], "lines": ["(Its breath hangs in the air.)"]}
+  ],
+  "signs": [],
+  "warps": [
+    {"pos": [0, 7], "to": "mountain_path", "dest": [28, 5], "facing": "left"}
+  ]
+}

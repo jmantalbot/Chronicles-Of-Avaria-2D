@@ -3,7 +3,7 @@ import math
 import random
 from collections import deque
 from functools import cache
-from itertools import pairwise
+from itertools import cycle, pairwise
 
 import pygame
 
@@ -20,6 +20,9 @@ from game.world.tilemap import TileMap
 T = settings.TILE
 DIRECTIONS = ("up", "down", "left", "right")
 GOAL_TIME = 5.0  # seconds a new goal stays on screen
+FLASH_TIME = 0.9
+FLAKES = ((214, 226, 246), (240, 246, 255), (255, 255, 255))  # far, middle, near
+ASH = ((70, 64, 70), (104, 96, 100), (132, 122, 122))
 
 
 class Overworld(Scene):
@@ -27,7 +30,9 @@ class Overworld(Scene):
         super().__init__(app)
         self.fade = 1.0          # 1 = black; fades in on map load
         self.pending_warp = None
-        self.snowfall = Snowfall()
+        self.weather = {"snow": Snowfall(), "storm": Snowfall(420, wind=460, fall=5),
+                        "ash": Snowfall(70, wind=3, fall=0.5, colors=ASH)}
+        self.flash = 0.0         # seconds of white light left
         self.time = 0.0
         self.script = deque()    # story steps still to play
         self.goal_time = 0.0
@@ -78,12 +83,16 @@ class Overworld(Scene):
         """The rest of the party falls in behind whoever leads."""
         p = self.player
         self.lead = (p.x, p.y)  # the leader's tile when the others last looked
-        self.followers = [Actor(p.x, p.y, m.look, p.facing) for m in self.app.state.party[1:]]
-        for f, m in zip(self.followers, self.app.state.party[1:], strict=True):
+        others = self.app.state.others()
+        self.followers = [Actor(p.x, p.y, m.look, p.facing) for m in others]
+        for f, m in zip(self.followers, others, strict=True):
             f.member, f.path = m, []  # path: the tiles between them and the leader, his own last
         if self.map.horses and self.app.state.met(self.map.horses):
-            for a, coat in zip([p, *self.followers], ("bay", "grey", "bay", "grey"), strict=False):
-                a.mount = Actor(p.x, p.y, {"sprite": coat})
+            riders = self.map.horses.get("riders")
+            for a, who, coat in zip([p, *self.followers], [self.app.state.party[0], *others],
+                                    cycle(("bay", "grey")), strict=False):
+                if riders is None or who.id in riders:
+                    a.mount = Actor(p.x, p.y, {"sprite": coat})
             back = {"up": "down", "down": "up", "left": "right", "right": "left"}[p.facing]
             sides = [d for d in DIRECTIONS if d not in (back, p.facing)]
             spots = [(p.x + 2 * STEP[d][0], p.y + 2 * STEP[d][1]) for d in (back, *sides, p.facing)]
@@ -145,9 +154,8 @@ class Overworld(Scene):
 
     def follow(self, dt):
         """Everyone walks in the leader's footsteps, in time with him."""
-        party = self.app.state.party
-        if [f.member for f in self.followers] != party[1:]:
-            self.player.look = party[0].look
+        if [f.member for f in self.followers] != self.app.state.others():
+            self.player.look = self.app.state.party[0].look
             self.gather_followers()
         self.fall_in()
         gap = 2 if self.player.mount else 1
@@ -256,6 +264,9 @@ class Overworld(Scene):
             self.glides.append({"actors": [self.actor(n) for n in step["glide"]], "by": step["by"],
                                 "for": step["for"], "left": step["for"], "wait": step.get("wait", True),
                                 **({"leap": step["leap"]} if "leap" in step else {})})
+        elif "flash" in step:
+            self.flash = FLASH_TIME
+            self.pause = step["flash"]
         elif "music" in step:
             self.tune = step["music"]
         elif "mount" in step:
@@ -281,38 +292,39 @@ class Overworld(Scene):
             actor = self.actor(step["carry"])
             held = step["sword"]  # true: their own; or "white" or "black"
             actor.carrying = actor.look.get("sword", "white") if held is True else held
-        elif "weapon" in step:
-            state.weapons.append(step["weapon"])
-            if "equip" in step:
-                next(m for m in state.party if m.id == step["equip"]).equip(step["weapon"])
-                self.player.look = state.party[0].look
         elif "warp" in step:
             self.load_map(step["warp"], step["at"], step.get("facing", "down"))
         elif "card" in step:
             self.fade = 1.0
             self.app.push(Card(self.app, step["card"]))
-        elif "set" in step:
-            state.flags.add(step["set"])
-            self.place_npcs(keep=True)
-        elif "party" in step:
-            state.set_party(step["party"])
-            self.player.look = state.party[0].look
-            self.gather_followers()
-        elif "goal" in step:
-            state.goal = step["goal"]
-            self.goal_time = GOAL_TIME
-        elif "italos" in step:
-            state.italos += step["italos"]
-        elif "give" in step:
-            for item, count in step["give"].items():
-                state.items[item] = state.items.get(item, 0) + count
-        elif "heal" in step:
-            self.rest()
         elif "losing_battle" in step or "sparring" in step:
             from game.scenes.battle import BattleIntro  # avoid an import cycle
             self.app.push(BattleIntro(self.app, step.get("losing_battle") or step["sparring"], step=step))
+        elif self.apply(step):
+            self.player.look = state.party[0].look
+            if "set" in step:
+                self.map.change(state.met)
+                self.place_npcs(keep=True)
+            elif "goal" in step:
+                self.goal_time = GOAL_TIME
         else:
             raise ValueError(f"unknown story step: {step}")
+
+    def apply(self, step):
+        """A step that changes the state. If that changes who is here, or who rides, they stay where they stood."""
+        state, horses = self.app.state, self.map.horses
+        others, rode = state.others(), horses and state.met(horses)
+        stood = {a.data["name"]: a for a in self.npcs} | {f.member.name: f for f in self.followers}
+        done = state.apply(step)
+        if others != state.others() or rode != (horses and state.met(horses)):
+            self.player.mount = None
+            self.gather_followers()
+            for f in self.followers:
+                if f.member.name in stood:
+                    was = stood[f.member.name]
+                    f.x, f.y, f.px, f.py, f.facing, f.pose = was.x, was.y, was.px, was.py, was.facing, was.pose
+                    f.path = None  # they find their own way when the leader next moves
+        return done
 
     def mount(self, actor, step):
         """Climb onto the animal named by "on", or with null get down at a tile and leave it standing."""
@@ -335,6 +347,7 @@ class Overworld(Scene):
         music.play(self.tune or self.map_tune())
         self.banner = max(0.0, self.banner - dt)
         self.goal_time = max(0.0, self.goal_time - dt)
+        self.flash = max(0.0, self.flash - dt)
         if self.pending_warp:
             self.fade = min(1.0, self.fade + dt * 4)
             if self.fade >= 1.0:
@@ -410,8 +423,7 @@ class Overworld(Scene):
     def after_defeat(self):
         """Wake up somewhere safe, a little poorer. Where depends on the story."""
         state = self.app.state
-        for m in state.party:
-            m.restore_all()
+        state.rest()
         state.italos //= 2
         wake = next(d for d in data.load("defeat") if state.met(d))
         self.load_map(wake["map"], wake["pos"], wake["facing"])
@@ -425,7 +437,7 @@ class Overworld(Scene):
                 n = npc.data
                 if self.play(talk=n["name"]):
                     return
-                on_close = self.rest if n.get("heals") else None
+                on_close = self.app.state.rest if n.get("heals") else None
                 self.app.push(Dialogue(self.app, n["lines"], n["name"], on_close))
                 return
         warp = self.map.warps.get((tx, ty))
@@ -435,10 +447,6 @@ class Overworld(Scene):
         sign = self.map.signs.get((tx, ty))
         if sign:
             self.app.push(Dialogue(self.app, [sign]))
-
-    def rest(self):
-        for m in self.app.state.party:
-            m.restore_all()
 
     # -------------------------------------------------------------- draw
     def camera(self):
@@ -468,6 +476,11 @@ class Overworld(Scene):
             glow = firelight(int(self.time * 7) % 3)
             surf.blit(glow, glow.get_rect(center=(x * T + T // 2 - cam[0], y * T + T // 2 - cam[1])),
                       special_flags=pygame.BLEND_RGB_ADD)
+        for a in self.npcs:
+            if a.look.get("glow"):
+                glow = halo(int(self.time * 3) % 3)
+                surf.blit(glow, glow.get_rect(center=(a.px + T // 2 - cam[0], a.py - 16 - cam[1])),
+                          special_flags=pygame.BLEND_RGB_ADD)
         light = self.map.light
         if light and any(self.app.state.met(when) for when in light.get("when", [light])):
             surf.blit(self.map.light_frames[frame], (-cam[0], -cam[1]), special_flags=pygame.BLEND_RGB_MULT)
@@ -477,10 +490,18 @@ class Overworld(Scene):
             glow = swordlight(int(4 + 2 * math.sin(self.time * 1.6)))
             surf.blit(glow, glow.get_rect(center=(x, y)), special_flags=pygame.BLEND_RGB_ADD)
             surf.blit(art.held_sword(), art.held_sword().get_rect(center=(x, y)))
-        if not self.map.indoors:
-            self.snowfall.draw(surf, cam, self.time)
+        if self.map.weather == "storm":
+            veil = whiteout()
+            surf.blit(veil, veil.get_rect(center=(self.player.px + 16 - cam[0], self.player.py - cam[1])))
+        if self.map.weather:
+            self.weather[self.map.weather].draw(surf, cam, self.time)
+        if self.flash:
+            glare = pygame.Surface(surf.get_size())
+            glare.fill((255, 252, 240))
+            glare.set_alpha(int(255 * self.flash / FLASH_TIME))
+            surf.blit(glare, (0, 0))
 
-        if self.banner > 0:
+        if self.banner > 0 and self.map.name:
             w = ui.text_width(self.map.name) + 32
             r = ui.box(surf, (8, 8, w, 34))
             ui.text(surf, self.map.name, (r.x + 16, r.y + 9))
@@ -507,6 +528,30 @@ def firelight(flicker):
             if k:
                 s.set_at((x, y), (17 * k, 8 * k, 2 * k))
     return s
+
+
+@cache
+def halo(flicker):
+    """The light an angel stands in, falling over everything near."""
+    r = 150 + 4 * flicker
+    s = pygame.Surface((2 * r, 2 * r))
+    for y in range(2 * r):
+        for x in range(2 * r):
+            k = int(max(0.0, 1 - math.hypot(x / r - 1, y / r - 1)) * 10 + BAYER[y & 3][x & 3] / 16)
+            s.set_at((x, y), (13 * k, 12 * k, 9 * k))
+    return s
+
+
+@cache
+def whiteout():
+    """What a snowstorm leaves to see: a little ground around the player, and white beyond it."""
+    w, h = 2 * settings.VIEW_W, 2 * settings.VIEW_H
+    s = pygame.Surface((w // 2, h // 2), pygame.SRCALPHA)  # drawn at half size, so the steps are big and soft
+    for y in range(h // 2):
+        for x in range(w // 2):
+            k = math.hypot((x - w / 4) / 105, (y - h / 4) / 72) * 8 + BAYER[y & 3][x & 3] / 16
+            s.set_at((x, y), (206, 214, 228, min(232, 26 * int(k))))
+    return pygame.transform.scale(s, (w, h))
 
 
 @cache
@@ -559,21 +604,24 @@ class Stone:
 class Snowfall:
     """Flakes in three depths: near ones are bigger, faster and move more with the camera."""
 
-    def __init__(self, count=90, seed=7):
+    def __init__(self, count=90, seed=7, wind=8, fall=1, colors=FLAKES):
+        self.wind, self.fall, self.colors = wind, fall, colors
         r = random.Random(seed)
         self.flakes = [(r.random() * settings.VIEW_W, r.random() * settings.VIEW_H, r.choice((0, 0, 1, 1, 2)),
                         r.random() * 6.28) for _ in range(count)]
 
     def draw(self, surf, cam, t):
         w, h = settings.VIEW_W, settings.VIEW_H
+        streak = self.wind // 60  # driven snow blurs
         for x0, y0, depth, phase in self.flakes:
-            speed = (14, 26, 44)[depth]
+            speed = (14, 26, 44)[depth] * self.fall
             parallax = (0.3, 0.6, 1.0)[depth]
-            x = (x0 + math.sin(t * 0.9 + phase) * 6 - cam[0] * parallax + t * 8) % w
+            x = (x0 + math.sin(t * 0.9 + phase) * 6 - cam[0] * parallax + t * self.wind) % w
             y = (y0 + t * speed - cam[1] * parallax) % h
             if depth == 2:
-                surf.fill((255, 255, 255), (int(x), int(y), 2, 2))
+                surf.fill(self.colors[2], (int(x), int(y), 2 + streak, 2))
             elif depth == 1:
-                surf.fill((240, 246, 255), (int(x), int(y), 1, 2) if int(t * 4 + phase) % 2 else (int(x), int(y), 2, 1))
+                size = (1, 2) if int(t * 4 + phase) % 2 and not streak else (2 + streak, 1)
+                surf.fill(self.colors[1], (int(x), int(y), *size))
             else:
-                surf.set_at((int(x), int(y)), (214, 226, 246))
+                surf.set_at((int(x), int(y)), self.colors[0])

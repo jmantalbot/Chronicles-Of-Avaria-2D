@@ -1,0 +1,37 @@
+{
+  "name": "The Mountainside",
+  "music": "lament",
+  "weather": "storm",
+  "tint": [176, 184, 206],
+  "legend": {"C": "cliff", "c": "crag", ".": "snow", "T": "pine", "m": "cave_mouth", "R": "rock"},
+  "rows": [
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCcccccCCCCCC",
+    "CC....TTCCCCCCCCCccmccCCCCCC",
+    "C.......CCCCCCCC..T...CCCCCC",
+    "C..R.....TCCCCT.......TCCCCC",
+    "CT........TTT......T...TTTCC",
+    "CTT...T.............R....TTC",
+    "CTTT.......R....T.........TC",
+    "CCTTTT.........TTT....T...TC",
+    "CCCCTTTT......TTTTT......TTC",
+    "CCCCCTT....R...TTTTTTTTTTTTC",
+    "CCTTT.............TTTTTTTTTC",
+    "CT......T...............TTTC",
+    "C...R.......TT.....R.....TTC",
+    "C........T.TTTTT........TTTC",
+    "TT.....TTTTTTTTTTT....TTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+  ],
+  "horses": {"if": ["horses"], "riders": ["collin"]},
+  "npcs": [],
+  "signs": [
+    {"pos": [4, 14], "text": "Only a boulder. I had hoped for a cave."},
+    {"pos": [11, 11], "text": "The wind goes around this rock, not under it. There is no shelter here."},
+    {"pos": [11, 8], "text": "Bare rock. Farther along the cliff, perhaps."}
+  ],
+  "warps": [
+    {"pos": [19, 3], "to": "mountain_cave", "dest": [8, 8], "facing": "up"}
+  ]
+}

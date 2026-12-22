@@ -8,7 +8,7 @@ import random
 import pygame
 
 from game import data, settings
-from game.engine import interiors, tiles
+from game.engine import interiors, tiles, wilds  # noqa: F401  (importing wilds adds its tiles)
 
 T = settings.TILE
 
@@ -64,6 +64,21 @@ TILE_RULES = {
     "crag": {"solid": True},
     "cave_mouth": {"solid": True},
     "clock": {"solid": True},
+    # The mountains, the bridge and the visions
+    "golden_bridge": {},
+    "gold_line": {},
+    "ash": {},
+    "furrow": {},
+    "chasm": {"solid": True},
+    "cliff_pine": {"solid": True},
+    "stars": {"solid": True},
+    "campfire": {"solid": True},
+    "tent": {"solid": True},
+    "log": {"solid": True},
+    "ruin": {"solid": True},
+    "mast": {"solid": True},
+    "bars": {"solid": True},
+    "fountain": {"solid": True},
     "stained_glass": {"solid": True},
     "crucifix": {"solid": True},
     "altar": {"solid": True},
@@ -81,6 +96,7 @@ class TileMap:
         self.grid = [[d["legend"][ch] for ch in row] for row in d["rows"]]
         if "day" in d and met(d["day"]):  # {"if": flags}: when daylight comes through the windows
             self.grid = [["casement_day" if t == "casement" else t for t in row] for row in self.grid]
+        self.changes = d.get("changes", [])  # [{"if": flags, "tiles": [[x, y, tile], ...]}]: once the story does that
         self.h = len(self.grid)
         self.w = len(self.grid[0])
         self.npcs = d.get("npcs", [])
@@ -90,13 +106,25 @@ class TileMap:
         self.white_sword = d.get("white_sword")  # {"pos": ..., "unless": ...}: where it hangs
         self.tint = d.get("tint")  # [r, g, b] the whole view is multiplied by, e.g. for night
         self.night = d.get("night")  # {"tint": ..., "if": flags}: a tint for part of the story
-        self.fires = [(x, y) for y in range(self.h) for x in range(self.w) if self.grid[y][x] == "pirate_fire"]
+        self.weather = d.get("weather", None if d.get("indoors") else "snow")  # snow, storm, ash or null
         self.music = d["music"]  # a tune, or a list of {"play": tune, "if": flags}: the first that fits
-        self.indoors = d.get("indoors", False)
-        self.horses = d.get("horses")  # {"if": flags}: the party rides here
-        self.ground, self.front = self._render()
+        self.horses = d.get("horses")  # {"if": flags, "riders": ids}: the party rides here, or only those named
         # "light": {"ambient": colour, "when": [flags, ...]}: how dark it is away from fires and windows.
         self.light = d.get("light")
+        self.made = None  # the changes already made
+        self.change(met)
+
+    def change(self, met):
+        """Make the changes the story has got to, and draw the map if it looks different."""
+        due = [c for c in self.changes if met(c)]
+        if due == self.made:
+            return
+        self.made = due
+        for c in due:
+            for x, y, tile in c["tiles"]:
+                self.grid[y][x] = tile
+        self.fires = [(x, y) for y in range(self.h) for x in range(self.w) if self.grid[y][x] in tiles.FIRES]
+        self.ground, self.front = self._render()
         self.light_frames = interiors.light(self.grid, self.light["ambient"]) if self.light else []
 
     def tile(self, x, y):

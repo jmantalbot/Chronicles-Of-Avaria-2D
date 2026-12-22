@@ -1,0 +1,27 @@
+{
+  "name": "The Road to Qantan",
+  "music": "road",
+  "legend": {"C": "cliff", "T": "pine", ".": "snow", "R": "rock", "X": "chasm", "G": "golden_bridge", ",": "path"},
+  "rows": [
+    "CCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCC",
+    "TTCCCCCTTTCCCCCCCCTTTTTT",
+    "TTTT.......TTT.......TTT",
+    "TT..............R.....TT",
+    "XX.....................T",
+    "GG,,,,,,,,,,,,,,,,,,,,RT",
+    "GG.....................T",
+    "XX....R.........TT....TT",
+    "TT..........TTTTTTT..TTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTT"
+  ],
+  "npcs": [],
+  "signs": [
+    {"pos": [22, 6], "text": "The road goes down toward Qantan. (The story goes no further, for now.)"}
+  ],
+  "warps": [
+    {"pos": [0, 6], "to": "sofia_pont", "dest": [44, 5], "facing": "left"},
+    {"pos": [0, 7], "to": "sofia_pont", "dest": [44, 5], "facing": "left"}
+  ]
+}

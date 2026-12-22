@@ -2,6 +2,7 @@
 import pytest
 
 from game import data, settings
+from game.scenes.battle import ENEMY_SLOTS
 from game.world.tilemap import TILE_RULES
 
 MAPS = sorted(p.stem for p in (settings.DATA / "maps").glob("*.json"))
@@ -29,12 +30,13 @@ def _walkable(map_id, pos):
 def test_npcs_warps_and_encounters_point_at_real_things(map_id):
     d = data.map_data(map_id)
     for npc in d.get("npcs", []):
-        afloat = npc["look"].get("sprite") == "longboat"
+        afloat = npc["look"].get("sprite") in ("longboat", "boulder")
         assert _walkable(map_id, npc["pos"]) != afloat or npc["look"].get("sprite") == "dove", npc["name"]
     for warp in d.get("warps", []):
         assert warp["to"] in MAPS
         assert _walkable(warp["to"], warp["dest"])
     for group in d.get("encounters", {}).get("groups", []):
+        assert len(group["enemies"]) in ENEMY_SLOTS
         for enemy_id in group["enemies"]:
             assert enemy_id in data.enemies()
 
@@ -53,7 +55,7 @@ def test_party_spells_and_start_exist():
 
 STEPS = {"say", "card", "warp", "set", "party", "goal", "italos", "give", "heal", "losing_battle", "sparring",
          "walk", "turn", "pause", "act", "carry", "weapon",
-         "glide", "place", "toss", "mount", "music"}
+         "glide", "place", "toss", "mount", "music", "companions", "flash"}
 
 
 def _all_flags():
@@ -82,6 +84,8 @@ def test_story_scenes_point_at_real_things():
                 assert enemy_id in data.enemies()
             for member_id in step.get("party", []):
                 assert member_id in data.party()
+            for companion_id in step.get("companions", []):
+                assert companion_id in data.load("companions")
             for item_id in step.get("give", {}):
                 assert item_id in data.items()
 
@@ -89,9 +93,15 @@ def test_story_scenes_point_at_real_things():
 def test_every_flag_asked_for_is_set_somewhere():
     entries = data.story() + data.load("defeat")
     for m in MAPS:
-        entries = entries + data.map_data(m).get("npcs", []) + data.map_data(m).get("warps", [])
+        d = data.map_data(m)
+        entries = entries + d.get("npcs", []) + d.get("warps", []) + d.get("changes", []) + [d.get("horses", {})]
     asked = {f for e in entries for key in ("if", "unless") for f in e.get(key, [])}
     assert asked <= _all_flags()
+
+
+def test_every_chapter_can_be_started_from_the_menu():
+    stories = [c["story"] for c in data.load("chapters")]
+    assert stories == sorted(p.stem for p in (settings.DATA / "story").glob("*.json"))
 
 
 def test_every_tune_is_recorded_and_its_bars_add_up():

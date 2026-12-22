@@ -1,7 +1,11 @@
-"""Everything that would go in a save file: the party, the bag, the map position."""
+"""Everything that goes in a save file: the party, the bag, the map position, the story so far."""
 from dataclasses import dataclass, field
 
 from game import data
+
+
+STATS = ("max_hp", "max_mp", "atk", "defn", "mag", "mdef", "spd")
+SAVED = ("id", "level", "xp", "points", "hp", "mp", "weapon", "spells", "skills")
 
 
 @dataclass(eq=False)  # compare by identity: two Pirate Raiders are different people
@@ -58,6 +62,22 @@ class Combatant:
 
     def restore_all(self):
         self.hp, self.mp = self.max_hp, self.max_mp
+
+    def to_dict(self):
+        """What a save file keeps. Names, looks and what a weapon adds are read from data/ again on loading."""
+        bonus = data.weapons()[self.weapon]["stats"] if self.weapon else {}
+        saved = {k: getattr(self, k) for k in SAVED}
+        return {**saved, **{s: getattr(self, s) - bonus.get(s, 0) for s in STATS}}
+
+    @classmethod
+    def from_dict(cls, d):
+        member = make_party_member(d["id"])
+        for k in (*SAVED, *STATS):
+            setattr(member, k, d[k])
+        if d["weapon"]:
+            member.weapon = ""  # the saved stats are without it
+            member.equip(d["weapon"])
+        return member
 
 
 def make_party_member(member_id):
@@ -117,6 +137,29 @@ def gain_xp(member, amount):
     return msgs
 
 
+def raise_to(member, level):
+    while member.level < level:
+        gain_xp(member, xp_to_next(member.level) - member.xp)
+    return member
+
+
+@dataclass(frozen=True)
+class Companion:
+    """Someone who travels with the party but doesn't fight."""
+    id: str
+
+    @property
+    def name(self):
+        return data.load("companions")[self.id]["name"]
+
+    @property
+    def look(self):
+        return data.load("companions")[self.id]["look"]
+
+
+PLAIN = ("items", "italos", "map_id", "pos", "facing", "weapons", "goal")  # saved as they are
+
+
 @dataclass
 class GameState:
     party: list
@@ -129,6 +172,7 @@ class GameState:
     weapons: list = field(default_factory=list)  # weapon ids the party owns
     goal: str = ""  # what the player should do next
     away: dict = field(default_factory=dict)  # members who left the party, by id, as they were
+    companions: list = field(default_factory=list)  # who else is travelling along
 
     @classmethod
     def new_game(cls):
@@ -144,7 +188,53 @@ class GameState:
     def set_party(self, member_ids):
         """Change who travels together. Anyone who leaves keeps their level and HP for later."""
         self.away.update({m.id: m for m in self.party})
-        self.party = [self.away.pop(i, None) or make_party_member(i) for i in member_ids]
+        level = max(m.level for m in self.away.values())  # a newcomer is as seasoned as the best of them
+        self.party = [self.away.pop(i, None) or raise_to(make_party_member(i), level) for i in member_ids]
+
+    def apply(self, step):
+        """Carry out a story step that changes only the state, not the scene. Returns whether it was one."""
+        if "set" in step:
+            self.flags.add(step["set"])
+        elif "party" in step:
+            self.set_party(step["party"])
+        elif "companions" in step:
+            self.companions = [Companion(c) for c in step["companions"]]
+        elif "goal" in step:
+            self.goal = step["goal"]
+        elif "italos" in step:
+            self.italos += step["italos"]
+        elif "give" in step:
+            for item, count in step["give"].items():
+                self.items[item] = self.items.get(item, 0) + count
+        elif "heal" in step:
+            self.rest()
+        elif "weapon" in step:
+            self.weapons.append(step["weapon"])
+            if "equip" in step:
+                next(m for m in self.party if m.id == step["equip"]).equip(step["weapon"])
+        else:
+            return False
+        return True
+
+    def rest(self):
+        for m in self.party:
+            m.restore_all()
+
+    def to_dict(self):
+        return {"party": [m.to_dict() for m in self.party], "away": [m.to_dict() for m in self.away.values()],
+                "companions": [c.id for c in self.companions], "flags": sorted(self.flags),
+                **{k: getattr(self, k) for k in PLAIN}}
+
+    @classmethod
+    def from_dict(cls, d):
+        return cls(party=[Combatant.from_dict(m) for m in d["party"]],
+                   away={m["id"]: Combatant.from_dict(m) for m in d["away"]},
+                   companions=[Companion(c) for c in d["companions"]], flags=set(d["flags"]),
+                   **{**{k: d[k] for k in PLAIN}, "pos": tuple(d["pos"])})
+
+    def others(self):
+        """Everyone who walks behind the leader."""
+        return self.party[1:] + self.companions
 
     def living_party(self):
         return [m for m in self.party if m.alive]

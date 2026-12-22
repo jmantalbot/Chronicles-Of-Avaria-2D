@@ -1,0 +1,24 @@
+{
+  "name": "",
+  "music": "lament",
+  "indoors": true,
+  "light": {"ambient": [132, 136, 168]},
+  "legend": {"v": "void", "w": "oak_wall", ",": "dark_boards", "B": "barrel", "m": "mast"},
+  "rows": [
+    "vvvvvvvvvvvvvvv",
+    "vwwwwwwwwwwwwwv",
+    "vwwwwwwwwwwwwwv",
+    "v,,B,,,,,,,B,,v",
+    "v,,,,,,,,,,,,,v",
+    "v,,,,,,m,,,,,,v",
+    "v,,B,,,,,,,B,,v",
+    "v,,,,,,,,,,,,,v",
+    "v,,B,,,,,,,,,,v",
+    "vvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Amelia", "pos": [7, 6], "facing": "down", "pose": "sit", "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["..."]}
+  ],
+  "signs": [],
+  "warps": []
+}

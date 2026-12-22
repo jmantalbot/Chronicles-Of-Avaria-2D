@@ -60,6 +60,7 @@ BUILDING = {"wall", "chapel", "door", "chapel_door", "roof"}
 WALLS = ("wall", "chapel", "door", "chapel_door")
 ROADLIKE = ("path", "door", "chapel_door", "pier")
 ANIMATED = {"water", "pirate_fire"}
+FIRES = {"pirate_fire", "campfire"}  # they throw light outdoors
 WHOLE_MAP = set()  # tiles whose picture depends on the whole map (see interiors.py)
 
 P = 128           # ground textures repeat every 4 tiles, so tiles join seamlessly
@@ -102,6 +103,8 @@ class Ctx:
         far = ()
         if self.name == "water":
             far = (self.n(0, -2), self.n(0, -3), self.n(-1, -1), self.n(1, -1))
+        elif self.name in ("chasm", "cliff_pine"):
+            far = (self.n(0, -2), self.n(0, -3))
         # Ground is sampled in world coordinates that repeat every 4 tiles.
         return (self.name, around, self.x % 4, self.y % 4, frame) + far
 

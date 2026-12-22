@@ -1,0 +1,48 @@
+{
+  "name": "The Switchbacks",
+  "music": "road",
+  "horses": {"if": ["the_angel"], "unless": ["made_camp"]},
+  "night": {"tint": [140, 146, 184], "if": ["made_camp"]},
+  "legend": {"C": "cliff", "T": "pine", ".": "snow", ",": "path", "*": "drift", "R": "rock"},
+  "rows": [
+    "CCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCTTT........TTTTCCCCCCC",
+    "CCTTT............TTTCCCCCC",
+    "CTT....TT..TT.......TCCCCC",
+    "CT..................,,TCCC",
+    "CTT........,,,,,,,,,,,,TCC",
+    "CCCCCCCCCCCCCCCCCCCCC,,CCC",
+    "CCCCCCCCCCCCCCCCCCCCC,,CCC",
+    "C***......**.......,,,,**C",
+    "C,,,,,,,,,,,,,,,,,,,,***TC",
+    "C,,....****...R.*****..TTC",
+    "C,,CCCCCCCCCCCCCCCCCCCCCCC",
+    "C,,CCCCCCCCCCCCCCCCCCCCCCC",
+    "C,,,.....***.....***..**CC",
+    "C**,,,,,,,,,,,,,,,,,,,***C",
+    "CT***..R..*****...***,,**C",
+    "CCCCCCCCCCCCCCCCCCCCC,,CCC",
+    "CCCCCCCCCCCCCCCCCCCCC,,CCC",
+    "C***........***.....,,,**C",
+    "C,,,,,,,,,,,,,,,,,,,,,***C",
+    "C,,...R***......****..TTTC",
+    "C,,CCCCCCCCCCCCCCCCCCCCCCC",
+    "C,,CCCCCCCCCCCCCCCCCCCCCCC",
+    ",,,,...***..TTTTTTTTTTTTTT",
+    "T*****......TTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTT"
+  ],
+  "changes": [
+    {"if": ["made_camp"], "tiles": [[9, 3, "campfire"]]}
+  ],
+  "npcs": [
+    {"id": "horse_1", "name": "Horse", "pos": [14, 3], "facing": "left", "if": ["made_camp"], "look": {"sprite": "bay"}, "lines": ["(It has earned its rest.)"]},
+    {"id": "horse_2", "name": "Horse", "pos": [16, 4], "facing": "left", "if": ["made_camp"], "look": {"sprite": "grey"}, "lines": ["(It has earned its rest.)"]},
+    {"id": "horse_3", "name": "Horse", "pos": [5, 4], "facing": "right", "if": ["made_camp"], "look": {"sprite": "grey"}, "lines": ["(It has earned its rest.)"]}
+  ],
+  "signs": [],
+  "warps": [
+    {"pos": [0, 23], "to": "the_pass", "dest": [22, 6], "facing": "left"}
+  ],
+  "encounters": {"rate": 0.12, "groups": [{"weight": 3, "enemies": ["wolf", "wolf", "wolf"]}, {"weight": 4, "enemies": ["arctian_bear", "wolf"]}, {"weight": 3, "enemies": ["arctian_bear", "wolf", "wolf"]}, {"weight": 2, "enemies": ["arctian_bear", "arctian_bear"]}]}
+}

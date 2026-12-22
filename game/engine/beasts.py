@@ -188,7 +188,8 @@ def beast(kind, facing, frame, rider=None, look=None):
         if rider:
             _seat(out, rider, 32 + 21, 60 + 6 + by)
             hip, knee, heel = (32 + 21, 60 + 5 + by), (32 + 26, 60 + 11 + by), (32 + 23, 60 + 19 + by)
-            for grow, legs, boot in ((2, (14, 10, 16), (14, 10, 16)), (0, look["legs"], look["boots"])):
+            cloth = look.get("legs", look["body"])  # a skirt covers the leg
+            for grow, legs, boot in ((2, (14, 10, 16), (14, 10, 16)), (0, cloth, look["boots"])):
                 pygame.draw.line(out, legs, hip, knee, 5 + grow)
                 pygame.draw.line(out, boot, knee, heel, 4 + grow)
                 pygame.draw.line(out, boot, heel, (heel[0] + 3, heel[1] + 1), 3 + grow)
