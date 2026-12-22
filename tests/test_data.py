@@ -23,7 +23,7 @@ def _walkable(map_id, pos):
     d = data.map_data(map_id)
     x, y = pos
     tile = d["legend"][d["rows"][y][x]]
-    return not TILE_RULES[tile].get("solid")
+    return d.get("flying") or not TILE_RULES[tile].get("solid")
 
 
 @pytest.mark.parametrize("map_id", MAPS)
@@ -55,7 +55,8 @@ def test_party_spells_and_start_exist():
 
 STEPS = {"say", "card", "warp", "set", "party", "goal", "italos", "give", "heal", "losing_battle", "sparring",
          "walk", "turn", "pause", "act", "carry", "weapon",
-         "glide", "place", "toss", "mount", "music", "companions", "flash", "battle", "learn", "armour", "shake"}
+         "glide", "place", "toss", "mount", "music", "companions", "flash", "battle", "learn", "armour", "shake",
+         "trial", "hear", "plain"}
 
 
 def _choices(value):
@@ -76,11 +77,11 @@ def test_story_scenes_point_at_real_things():
     assert len(ids) == len(set(ids))
     for scene in data.story():
         on = scene["on"]
-        assert set(on) in ({"enter"}, {"talk"}, {"step", "at"}), scene["id"]
+        assert set(on) in ({"enter"}, {"talk"}, {"step", "at"}, {"look", "at"}), scene["id"]
         assert on.get("enter", MAPS[0]) in MAPS
         assert on.get("talk") in names | {None}
         for pos in on.get("at", []):
-            assert _walkable(on["step"], pos), scene["id"]
+            assert _walkable(on["step"], pos) if "step" in on else not _walkable(on["look"], pos), scene["id"]
         for step in scene["do"]:
             assert len(STEPS & set(step)) == 1, step
             if step.get("music"):

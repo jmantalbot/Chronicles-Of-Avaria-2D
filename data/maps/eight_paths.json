@@ -1,0 +1,50 @@
+{
+  "name": "",
+  "music": "cave",
+  "indoors": true,
+  "light": {"ambient": [108, 116, 152]},
+  "legend": {"v": "void", "W": "cave_wall", "P": "arch", "X": "arch_shut", "_": "cave_floor", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vWPPWPPWPPWPPWXXWPPWPPWPPWPPWv",
+    "vWPPWPPWPPWPPWXXWPPWPPWPPWPPWv",
+    "v____________________________v",
+    "v____________________________v",
+    "v____________________________v",
+    "vv__________________________vv",
+    "vvv________________________vvv",
+    "vvvvvvvvvvvvvvvMvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+  ],
+  "changes": [
+    {"if": ["faith_door"], "tiles": [[26, 1, "arch_shut"], [27, 1, "arch_shut"], [26, 2, "arch_shut"], [27, 2, "arch_shut"]]},
+    {"if": ["life_door"], "tiles": [[5, 1, "arch_shut"], [6, 1, "arch_shut"], [5, 2, "arch_shut"], [6, 2, "arch_shut"]]}
+  ],
+  "npcs": [
+    {"name": "Amptavæen", "pos": [17, 6], "facing": "left", "unless": ["faith_begins"], "look": {"sprite": "phoenix", "glow": true}, "lines": ["(He ruffles his feathers, and small sparks fall.)"]},
+    {"name": "Amptavæen", "pos": [17, 6], "facing": "left", "if": ["burden"], "unless": ["life_begins"], "look": {"sprite": "phoenix", "glow": true}, "lines": ["(He ruffles his feathers, and small sparks fall.)"]}
+  ],
+  "signs": [
+    {"pos": [2, 2], "text": "Potencia. Power."},
+    {"pos": [3, 2], "text": "Potencia. Power."},
+    {"pos": [5, 2], "text": "Vika. Life."},
+    {"pos": [6, 2], "text": "Vika. Life."},
+    {"pos": [8, 2], "text": "Espirita. Inspiration."},
+    {"pos": [9, 2], "text": "Espirita. Inspiration."},
+    {"pos": [11, 2], "text": "Morta. Death."},
+    {"pos": [12, 2], "text": "Morta. Death."},
+    {"pos": [17, 2], "text": "Corona. Throne."},
+    {"pos": [18, 2], "text": "Corona. Throne."},
+    {"pos": [20, 2], "text": "Opus. Work."},
+    {"pos": [21, 2], "text": "Opus. Work."},
+    {"pos": [23, 2], "text": "Facta. Knowledge."},
+    {"pos": [24, 2], "text": "Facta. Knowledge."},
+    {"pos": [26, 2], "text": "Fida. Faith."},
+    {"pos": [27, 2], "text": "Fida. Faith."},
+    {"pos": [14, 2], "text": "This one is closed. There is no word above it that I can read."},
+    {"pos": [15, 2], "text": "This one is closed. There is no word above it that I can read."}
+  ],
+  "warps": [
+    {"pos": [15, 8], "to": "cliff_camp", "dest": [2, 5], "facing": "right", "if": ["faith_door"], "unless": ["burden"], "closed": ["I hadn't come all this way only to look at a room."]}
+  ]
+}

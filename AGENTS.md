@@ -46,6 +46,7 @@ Set up: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r req
 | `tests/` | pytest suite, including a headless playthrough (`test_smoke.py`) |
 | `docs/decisions/` | Architecture decision records (ADRs), numbered |
 | `docs/plans/` | Plans written by `/plan` (`YYYY-MM-DD-<topic>-plan.md`) |
+| `docs/screenshots/` | Screenshots shown in pull requests, one folder per PR |
 | `docs/solutions/` | Solved problems recorded by `/compound` |
 | `util/` | The old Win32 window experiment; not part of the game |
 | `.claude/` | Agent skills, reviewer agents, hooks and settings |
@@ -64,7 +65,8 @@ Set up: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r req
 
 - **Branch first:** `feature/<kebab-topic>` for features, `fix/<kebab-topic>` for bugs. The `git-gate` hook blocks commits on `main` and pushes to `main`.
 - **Commits** are imperative and specific: `Add a shop to the Sealenski inn`, not `stuff`. The hook runs ruff and pytest before each commit and blocks it if either fails.
-- **PRs** are opened with `/create-pr`. Every PR says what changed, why, and how it was verified (tests run, screenshots for visible changes). Keep PRs small and single-purpose.
+- **PRs** are opened with `/create-pr`. Every PR says what changed, why, and how it was verified (tests run). Keep PRs small and single-purpose.
+- **Screenshots go in the PR.** Any PR that changes what the player sees shows the relevant screenshots, as images, in its **Verification** section. Commit them to `docs/screenshots/<topic>/` (a handful per PR, each with a caption); `/create-pr` says how to embed them. A PR with nothing to see says so.
 - **CI** (`.github/workflows/checks.yml`) runs lint and tests on every PR. Don't merge on red.
 - **Merging is the user's call.** Agents never merge a PR or enable auto-merge unless the user asks.
 

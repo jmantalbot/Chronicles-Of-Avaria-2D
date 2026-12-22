@@ -16,6 +16,8 @@ import math
 
 import pygame
 
+from game.engine import sprites
+
 W, H = 96, 128
 FRAMES = 2
 
@@ -275,6 +277,8 @@ def pose(look, name="idle", beat=0, sway=0):
         out.blit(trunk, (0, 0))
     if key == "collin":
         _bow(out, rows, pal, shift(8), name)
+    if "shield" in look:
+        out.blit(sprites.gear_icon("shield"), (MARGIN + 8 + shift(64), MARGIN + 50 + p["drop"]))
     return out
 
 

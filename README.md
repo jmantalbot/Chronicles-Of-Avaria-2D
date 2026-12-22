@@ -54,6 +54,9 @@ levels, swords, bag and story as they would be by then, and plays that scene. A 
 - **Hinshawt:** Chapters IX to XIII. Weapons and horses in Qantan, Vithia's lessons on the plains, the volcano,
   the market at Fenitas, and the night road where Jason first speaks *Ampta*. Eric fights from Qantan on.
   Tall grass hides wolves.
+- **The Cliffs of Mantaria and Macafir:** Chapters XIV to XIX. *Ircta* and its flood, flying off the cliffs, the cave
+  of the Eight Paths and its two trials (stand still when the Voice tells you to), and the owls' city in the great
+  cedar, where their king gives Jason a shield. The demo ends on the road to Liva.
 - **Battles:** Jason and Collin take turns by speed. Fight, Defend, Skills, Eldera (spells),
   Item, Flee. Skills cost **MP** and need enough of it.
   Speaking the Lingua Eldera costs **MP**. When MP runs out, the word draws

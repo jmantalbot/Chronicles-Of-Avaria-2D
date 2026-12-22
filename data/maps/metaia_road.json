@@ -1,0 +1,35 @@
+{
+  "name": "The Metaia Road",
+  "music": "ride",
+  "weather": null,
+  "battle_bg": "fields",
+  "encounters": {"rate": 0.1, "groups": [{"weight": 3, "enemies": ["old_wolf", "pack_leader", "old_wolf"]}, {"weight": 3, "enemies": ["pack_leader"]}, {"weight": 2, "enemies": ["pack_leader", "old_wolf"]}]},
+  "horses": {"if": ["dried_out"], "unless": ["stopped_for_the_night"]},
+  "night": {"tint": [150, 152, 196], "if": ["stopped_for_the_night"]},
+  "legend": {"o": "broadleaf", "g": "grass", "G": "tall_grass", "S": "stone", "t": "trail", "A": "tent", "F": "campfire", "L": "log", "E": "brink", "~": "water"},
+  "rows": [
+    "oooooooooooooooooooooooooooooooooooooooooooo",
+    "oogooooogoogoooggoggggooggogogggoooooogggooo",
+    "ogggggggggggGGGGgggggggggggggggggSgggggggggo",
+    "ogggggggggggGGGgggggSggggggggggggggggggggggo",
+    "oggggggggggggggggggggggggggggggggggggggggggo",
+    "ttttttttttttttttttttttttttttttttttttttttttto",
+    "oggggggggggggggggggggggggggggggggggggggggggo",
+    "oggggGGGGGggggggGGGGggggggggggAAgggggggggggo",
+    "oggggGGGGGGgggggGGGGGggggggFggAAggLLggggSggo",
+    "ogggggGGGgSgggggggggggoggggggggggggggggggggo",
+    "oggggggggggggggggggggggggggggggggggggggggggo",
+    "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  ],
+  "npcs": [
+    {"name": "Darwinia", "pos": [38, 3], "facing": "left", "look": {"sprite": "black"}, "lines": ["(She watches me with a sharp, fiery intelligence.)"], "if": ["stopped_for_the_night"]}
+  ],
+  "warps": [
+    {"pos": [0, 5], "to": "stream_camp", "dest": [28, 9], "facing": "left"}
+  ],
+  "signs": []
+}

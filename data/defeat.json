@@ -1,5 +1,15 @@
 [
   {
+    "if": ["on_to_liva"],
+    "map": "liva_road", "pos": [27, 6], "facing": "right",
+    "lines": ["You wake beside the fire on the road to Liva. Katelyn has been watching over you.", "(Half of your Italos were lost.)"]
+  },
+  {
+    "if": ["dried_out"],
+    "map": "metaia_road", "pos": [2, 5], "facing": "right",
+    "lines": ["You wake where the road meets the cliffs. Vithia has been watching over you.", "(Half of your Italos were lost.)"]
+  },
+  {
     "unless": ["raid"],
     "map": "sealenski", "pos": [5, 7], "facing": "left",
     "lines": ["You wake by the fire at home. Sierra has been watching over you.", "(Half of your Italos were lost.)"]

@@ -1,0 +1,30 @@
+{
+  "name": "The Cliffs of Mantaria",
+  "music": "road",
+  "weather": null,
+  "battle_bg": "fields",
+  "tint": [176, 176, 206],
+  "legend": {"o": "broadleaf", "g": "grass", "t": "trail", "A": "tent", "S": "stone", "F": "campfire", "E": "brink", "~": "water"},
+  "rows": [
+    "oooooooooooooooooooooooooooo",
+    "oooooooggogogggoooggoggggooo",
+    "ogggggggggggggggggoggggggggo",
+    "oggggggggggggggggggggggggggo",
+    "otttttttttttttttttttttttttto",
+    "oggggggggggggggggggggggggggo",
+    "ogggAAgggggggggggggggggggggo",
+    "ogggAAggggggggggggggggSggggo",
+    "ogggggggFggggggggggggggggggo",
+    "oggggggggggggggggggggggggggo",
+    "EEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  ],
+  "npcs": [
+    {"name": "Vithia", "pos": [13, 6], "facing": "down", "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2}, "lines": ["Follow me."]}
+  ],
+  "signs": [],
+  "warps": []
+}

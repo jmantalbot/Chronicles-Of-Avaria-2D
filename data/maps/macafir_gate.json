@@ -1,0 +1,39 @@
+{
+  "name": "Macafir",
+  "music": [
+    {"play": "ride", "unless": ["city_of_macafir"]},
+    {"play": "city"}
+  ],
+  "weather": null,
+  "battle_bg": "fields",
+  "tint": [232, 214, 206],
+  "horses": {"if": ["riding_to_macafir"], "unless": ["at_the_city"]},
+  "legend": {"o": "broadleaf", "V": "gulf", "P": "canopy", "K": "cedar", "g": "grass", "i": "owl_window", "S": "stone", "s": "tree_stairs", "h": "owl_door", "D": "deck", "t": "trail", "R": "rope_bridge", "G": "tall_grass"},
+  "rows": [
+    "oooooooooooooooVVVVVVVVVVVVVPPPKKKKKKKKKKPPP",
+    "oooggoggoggoogoVVVVVVVVVVVVVPPPKKKKKKKKKKPPP",
+    "oggggggggggggggVVVVVVVVVVVVVPPPKKiKKKKKiKPPP",
+    "ogggSggggggggggVVVVVVVVVVVVVPPPKKKKssKKKKPPP",
+    "oggggggggggggggVVVVVVVVVVVVVPPPKhKKssKKiKPPP",
+    "oggggggggggggggVVVVVVVVVVVVVPPPKKKKssKKKKPPP",
+    "oggggggggggggggVVVVVVVVVVVVVDDDDDDDDDDDDDDPP",
+    "tttttttttttttttRRRRRRRRRRRRRDDDDDDDDDDDDDDPP",
+    "oggggggggggggggVVVVVVVVVVVVVDDDDDDDDDDDDDDPP",
+    "oggGGGgggggggggVVVVVVVVVVVVVDDDDDDDDDDDDDDPP",
+    "oggGGggggGGGgggVVVVVVVVVVVVVPPPPPPPPPPPPPPPP",
+    "oggggggggggggggVVVVVVVVVVVVVPPPPPPPPPPPPPPPP",
+    "oggggggggggggggVVVVVVVVVVVVVPPPPPPPPPPPPPPPP",
+    "oggogoooogggogoVVVVVVVVVVVVVPPPPPPPPPPPPPPPP",
+    "oooooooooooooooVVVVVVVVVVVVVPPPPPPPPPPPPPPPP"
+  ],
+  "npcs": [
+    {"name": "Altarian", "pos": [30, 8], "facing": "left", "look": {"sprite": "owl", "body": [124, 96, 70], "breast": [206, 190, 160], "eyes": [230, 170, 60]}, "lines": ["You came over the bridge on foot? How brave. How slow, but how brave."]},
+    {"name": "Altarian", "pos": [38, 7], "facing": "left", "look": {"sprite": "owl", "body": [150, 146, 150], "breast": [222, 220, 214], "eyes": [230, 170, 60]}, "lines": ["Mind your head on the way up. We did not have your heads in mind."]},
+    {"name": "Altarian", "pos": [40, 9], "facing": "up", "look": {"sprite": "owl", "body": [176, 160, 136], "breast": [232, 224, 208], "eyes": [70, 52, 44]}, "lines": ["Both sides of the gap are Macafir. Why would a city stop at a cliff?"]}
+  ],
+  "warps": [
+    {"pos": [35, 3], "to": "macafir_tree", "dest": [13, 31], "facing": "up"},
+    {"pos": [36, 3], "to": "macafir_tree", "dest": [13, 31], "facing": "up"}
+  ],
+  "signs": []
+}

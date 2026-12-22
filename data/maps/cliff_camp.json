@@ -1,0 +1,41 @@
+{
+  "name": "The Metaia Road",
+  "music": [
+    {"play": "home", "unless": ["morning_came"]},
+    {"play": "road"}
+  ],
+  "weather": null,
+  "battle_bg": "fields",
+  "night": {"tint": [140, 144, 192], "unless": ["morning_came"]},
+  "horses": {"if": ["riding_to_macafir"]},
+  "legend": {"o": "broadleaf", "g": "grass", "A": "tent", "S": "stone", "t": "trail", "F": "campfire", "L": "log", "E": "brink", "~": "water"},
+  "rows": [
+    "oooooooooooooooooooooooooooooooooo",
+    "oogggoggoooogogogoogogooooogogogoo",
+    "ogggggggggggAAgggggggAAggggggggggo",
+    "ogggggggggggAAgggggggAAgggSggggggo",
+    "oggggggggggggggggggggggggggggggggo",
+    "gttttttttttttttttttttttttttttttttt",
+    "oggggggggggggggggggggggggggggggggo",
+    "oggggggggggggggggFgggggggggggggggo",
+    "oggggggggggggLLgggggggggggggSggggo",
+    "oggggggggggggggggggggggggggggggggo",
+    "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  ],
+  "npcs": [
+    {"name": "Vithia", "pos": [15, 6], "facing": "left", "unless": ["morning_came"], "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2}, "lines": ["You should get some sleep."]},
+    {"name": "Collin", "pos": [19, 7], "facing": "left", "unless": ["morning_came"], "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"}, "lines": ["Get some rest. It's pretty late."]},
+    {"name": "Katelyn", "pos": [16, 8], "facing": "up", "unless": ["at_the_edge"], "look": {"sprite": "katelyn", "skin": [224, 196, 180], "hair": [190, 166, 108], "eyes": [84, 104, 132], "hair_style": "long", "garment": "dress", "body": [72, 62, 88], "cloak": [96, 92, 96], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["We looked for you everywhere."]},
+    {"name": "Eric", "pos": [18, 8], "facing": "up", "unless": ["at_the_edge"], "look": {"sprite": "eric", "skin": [190, 148, 120], "hair": [176, 146, 92], "eyes": [70, 92, 104], "hair_style": "untidy", "body": [70, 78, 92], "legs": [50, 44, 44], "boots": [44, 36, 34], "boot_h": 8, "belt": [62, 46, 36], "strap": [92, 74, 52], "coat": [62, 58, 50], "lining": [120, 108, 90], "scar": true, "brows": true, "sword": "trident"}, "lines": ["We thought you were dead."]},
+    {"name": "Eric", "pos": [24, 8], "facing": "left", "if": ["at_the_edge"], "unless": ["morning_came"], "look": {"sprite": "eric", "skin": [190, 148, 120], "hair": [176, 146, 92], "eyes": [70, 92, 104], "hair_style": "untidy", "body": [70, 78, 92], "legs": [50, 44, 44], "boots": [44, 36, 34], "boot_h": 8, "belt": [62, 46, 36], "strap": [92, 74, 52], "coat": [62, 58, 50], "lining": [120, 108, 90], "scar": true, "brows": true, "sword": "trident"}, "lines": ["You can't sleep either?"]},
+    {"name": "Darwinia", "pos": [29, 3], "facing": "left", "look": {"sprite": "black"}, "lines": ["(She watches me with a sharp, fiery intelligence.)"], "unless": ["riding_to_macafir"]}
+  ],
+  "warps": [
+    {"pos": [33, 5], "to": "macafir_gate", "dest": [1, 7], "facing": "right", "if": ["riding_to_macafir"], "closed": ["It was too dark to go anywhere."]}
+  ],
+  "signs": []
+}

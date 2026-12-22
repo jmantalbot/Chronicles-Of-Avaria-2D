@@ -1,6 +1,6 @@
 {
   "name": "Sealenski",
-  "music": [{"play": "lament", "if": ["raid"]}, {"play": "village"}],
+  "music": [{"play": "home", "if": ["memory_of_snow"], "unless": ["snow_melted"]}, {"play": "home", "if": ["memory_of_books"], "unless": ["books_closed"]}, {"play": "lament", "if": ["raid"]}, {"play": "village"}],
   "light": {"ambient": [98, 106, 150], "when": [{"unless": ["chapter_1_done"]}, {"if": ["raid"], "unless": ["morning_after"]}]},
   "legend": {
     ".": "snow", ",": "path", "=": "ice", "W": "water", "T": "pine", "R": "rock",
@@ -27,8 +27,11 @@
     "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
     "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
   ],
-  "horses": {"if": ["horses"]},
+  "horses": {"if": ["horses"], "unless": ["memory_of_snow", "memory_of_books"]},
   "npcs": [
+    {"name": "Amelia", "pos": [15, 6], "facing": "left", "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["Or what?"], "if": ["memory_of_snow"], "unless": ["snow_melted"]},
+    {"name": "Amelia", "pos": [9, 6], "facing": "left", "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["Can I see you tomorrow?"], "if": ["memory_of_books"], "unless": ["books_closed"]},
+    {"name": "Katelyn", "pos": [10, 5], "facing": "left", "look": {"sprite": "katelyn", "skin": [224, 196, 180], "hair": [190, 166, 108], "eyes": [84, 104, 132], "hair_style": "long", "garment": "dress", "body": [72, 62, 88], "cloak": [96, 92, 96], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["Go on."], "if": ["memory_of_books"], "unless": ["books_closed"]},
     {"id": "roarke_farewell", "name": "Sister Roarke", "pos": [37, 5], "facing": "left", "if": ["horses"], "unless": ["sent_off"], "look": {"skin": [214, 180, 158], "hair": [186, 170, 128], "eyes": [84, 88, 100], "hair_style": "bun", "garment": "dress", "body": [40, 40, 52], "cloak": [52, 50, 62], "boots": [48, 40, 38], "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["Good luck, boys."]},
     {"name": "Brother Darwin", "pos": [37, 7], "facing": "left", "if": ["horses"], "unless": ["sent_off"], "look": {"skin": [204, 164, 138], "hair": [104, 76, 54], "eyes": [70, 58, 48], "hair_style": "neat", "body": [84, 76, 58], "legs": [52, 46, 44], "boots": [52, 40, 34], "belt": [60, 44, 36], "brows": true}, "lines": ["We heard what happened. We're so sorry."]},
     {"name": "Sister Darwin", "pos": [36, 7], "facing": "up", "if": ["horses"], "unless": ["sent_off"], "look": {"skin": [216, 180, 158], "hair": [92, 60, 44], "eyes": [80, 104, 96], "hair_style": "bun", "garment": "dress", "body": [62, 78, 92], "apron": [168, 158, 138], "boots": [60, 46, 40], "tall": -1, "lashes": true, "mouth": "flat", "belt": false}, "lines": ["Bring them home. Please."]},

@@ -8,7 +8,7 @@ import random
 import pygame
 
 from game import data, settings
-from game.engine import city, interiors, plains, tiles, wilds  # noqa: F401  (importing these adds their tiles)
+from game.engine import city, heights, interiors, plains, tiles, wilds  # noqa: F401  (importing these adds their tiles)
 
 T = settings.TILE
 
@@ -111,6 +111,32 @@ TILE_RULES = {
     "pot": {"solid": True},
     "skull_shelf": {"solid": True},
     "armour_stand": {"solid": True},
+    # The cliffs, the cave of the Eight Paths, and Macafir
+    "flood": {},
+    "rope_bridge": {},
+    "deck": {},
+    "tree_stairs": {},
+    "open_door": {},
+    "cliff_face": {"solid": True},
+    "brink": {"solid": True},
+    "cave_opening": {"solid": True},
+    "arch": {"solid": True},
+    "arch_shut": {"solid": True},
+    "stone_door": {"solid": True},
+    "basin": {"solid": True},
+    "cup_shelf": {"solid": True},
+    "wine": {"solid": True},
+    "cup_gold": {"solid": True},
+    "cup_silver": {"solid": True},
+    "cup_jewel": {"solid": True},
+    "cup_wood": {"solid": True},
+    "gulf": {"solid": True},
+    "canopy": {"solid": True},
+    "cedar": {"solid": True},
+    "owl_door": {"solid": True},
+    "owl_window": {"solid": True},
+    "oak_doors": {"solid": True},
+    "throne": {"solid": True},
 }
 
 
@@ -134,6 +160,7 @@ class TileMap:
         self.night = d.get("night")  # {"tint": ..., "if": flags}: a tint for part of the story
         self.weather = d.get("weather", None if d.get("indoors") else "snow")  # snow, storm, ash or null
         self.music = d["music"]  # a tune, or a list of {"play": tune, "if": flags}: the first that fits
+        self.flying = d.get("flying", False)  # the leader is in the air here, over whatever lies below
         self.horses = d.get("horses")  # {"if": flags, "riders": ids}: the party rides here, or only those named
         # "light": {"ambient": colour, "when": [flags, ...]}: how dark it is away from fires and windows.
         self.light = d.get("light")
@@ -165,7 +192,7 @@ class TileMap:
         return name is not None and TILE_RULES.get(name, {}).get(key, False)
 
     def blocked(self, x, y):
-        return self.tile(x, y) is None or self.rule(x, y, "solid")
+        return self.tile(x, y) is None or self.rule(x, y, "solid") and not self.flying
 
     def roll_encounter(self, x, y):
         """After a step: returns a list of enemy ids if a battle starts, else None."""

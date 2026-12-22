@@ -1,0 +1,50 @@
+{
+  "name": "",
+  "music": [
+    {"play": "home", "if": ["life_door"]},
+    {"play": "ride"}
+  ],
+  "weather": null,
+  "flying": true,
+  "night": {"tint": [150, 152, 196], "if": ["life_door"]},
+  "legend": {"g": "grass", "C": "cliff_face", "O": "cave_opening", "~": "water"},
+  "rows": [
+    "gggggggggggggggggggggggggggggggggggg",
+    "gggggggggggggggggggggggggggggggggggg",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCOOOCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCOOOCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  ],
+  "npcs": [
+    {"name": "Vithia", "pos": [11, 1], "facing": "left", "unless": ["left_to_practice"], "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2}, "lines": ["Before. Sunset."]},
+    {"name": "Vithia", "pos": [28, 13], "facing": "left", "if": ["burden"], "unless": ["he_flew_back"], "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2}, "lines": ["God be with you."]},
+    {"name": "Amptavæen", "pos": [30, 2], "facing": "left", "if": ["whistled"], "unless": ["faith_door"], "look": {"sprite": "phoenix", "glow": true}, "lines": ["(He ruffles his feathers, and small sparks fall.)"]},
+    {"name": "Amptavæen", "pos": [29, 2], "facing": "left", "if": ["he_flew_back"], "unless": ["life_begins"], "look": {"sprite": "phoenix", "glow": true}, "lines": ["(He ruffles his feathers, and small sparks fall.)"]},
+    {"name": "Amptavæen", "pos": [24, 13], "facing": "right", "if": ["life_door"], "look": {"sprite": "phoenix", "glow": true}, "lines": ["(He ruffles his feathers, and small sparks fall.)"]}
+  ],
+  "signs": [],
+  "warps": []
+}

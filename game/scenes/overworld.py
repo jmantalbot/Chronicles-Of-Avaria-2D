@@ -21,6 +21,7 @@ T = settings.TILE
 DIRECTIONS = ("up", "down", "left", "right")
 GOAL_TIME = 5.0  # seconds a new goal stays on screen
 FLASH_TIME = 0.9
+READ_TIME = 1.6, 0.055   # seconds a heard line stays: for any line, and more for each letter
 FLAKES = ((214, 226, 246), (240, 246, 255), (255, 255, 255))  # far, middle, near
 ASH = ((70, 64, 70), (104, 96, 100), (132, 122, 122))
 
@@ -44,6 +45,8 @@ class Overworld(Scene):
         self.glides = []         # people and boats being carried along, whatever the ground
         self.stone = None        # a stone in flight
         self.brief = None        # who is holding a pose only until the pause ends
+        self.trial = None        # a trial under way: its step, and what the scene does after it
+        self.heard = None        # words that come and go by themselves: (who, text)
         self.pace = settings.WALK_SPEED
         self.pause = 0.0         # seconds before the next story step
         self.load_map(app.state.map_id, app.state.pos, app.state.facing)
@@ -54,6 +57,7 @@ class Overworld(Scene):
         self.map = TileMap(map_id, state.met)
         mount = self.player and self.player.mount
         self.player = Actor(*pos, state.party[0].look, facing)
+        self.player.flying = self.map.flying
         self.player.mount = mount if self.script else None  # a story ride carries on into the next map
         self.puffs.clear()
         self.tune = None  # a tune a story scene asked for, until the next map
@@ -272,6 +276,16 @@ class Overworld(Scene):
         elif "flash" in step:
             self.flash = FLASH_TIME
             self.pause = step["flash"]
+        elif "hear" in step:
+            self.heard = step.get("by"), step["hear"]
+            self.pause = READ_TIME[0] + READ_TIME[1] * len(step["hear"])
+        elif "trial" in step:
+            self.trial = (step, list(self.script)) if step["trial"] else None
+            if step["trial"]:
+                self.script.extendleft(reversed([*step["trial"], {"trial": None}]))
+        elif "plain" in step:  # as they dressed at home, before the journey
+            member = next(m for m in state.party if m.name == step["plain"])
+            self.actor(step["plain"]).look = data.party()[member.id]["look"]
         elif "shake" in step:
             self.shake = self.pause = step["shake"]
         elif "music" in step:
@@ -319,6 +333,17 @@ class Overworld(Scene):
                 self.goal_time = GOAL_TIME
         else:
             raise ValueError(f"unknown story step: {step}")
+
+    def fail_trial(self):
+        """The leader moved. Everything goes back to how the trial began."""
+        step, after = self.trial
+        self.trial = self.heard = self.brief = None
+        self.walks.clear()
+        self.glides.clear()
+        self.pause, self.flash = 0.0, FLASH_TIME
+        self.player.pose = None
+        self.place_npcs()
+        self.script = deque([{"say": step["moved"]}, step, *after])
 
     def apply(self, step):
         """A step that changes the state. If that changes who is here, or who rides, they stay where they stood."""
@@ -368,6 +393,8 @@ class Overworld(Scene):
             return
         self.fade = max(0.0, self.fade - dt * 3)
         self.pace = settings.RUN_SPEED if self.input.held("run") else settings.WALK_SPEED
+        if self.map.flying:
+            self.pace = settings.GALLOP_SPEED
         self.follow(dt)
         for f in self.puffs:
             f[0] += f[2] * dt
@@ -379,8 +406,11 @@ class Overworld(Scene):
         if self.entered and not self.script:
             self.entered = False
             self.play(enter=self.map.id)
+        if self.trial and any(self.input.pressed(d) for d in DIRECTIONS):
+            self.fail_trial()
         if self.act_out(dt):
             return
+        self.heard = None
         if self.script and not self.player.moving:
             # "warp" then "card" play back to back in the dark; everything else waits for the fade.
             # Steps that take no time all happen in the same frame.
@@ -451,6 +481,8 @@ class Overworld(Scene):
                 on_close = self.app.state.rest if n.get("heals") else None
                 self.app.push(Dialogue(self.app, n["lines"], n["name"], on_close))
                 return
+        if self.play(look=self.map.id, at=[tx, ty]):
+            return
         warp = self.map.warps.get((tx, ty))
         if warp and self.map.blocked(tx, ty):  # a door: you go in by facing it
             self.take_warp(warp)
@@ -513,6 +545,19 @@ class Overworld(Scene):
             glare.fill((255, 252, 240))
             glare.set_alpha(int(255 * self.flash / FLASH_TIME))
             surf.blit(glare, (0, 0))
+
+        if self.heard:
+            who, words = self.heard
+            lines = ui.wrap(words, settings.VIEW_W - 120)
+            y = settings.VIEW_H - 24 - len(lines) * (ui.LINE_H + 2)
+            top = y - ui.LINE_H - 12 if who else y - 8
+            shade = pygame.Surface((settings.VIEW_W, settings.VIEW_H - top), pygame.SRCALPHA)
+            shade.fill((0, 0, 0, 170))
+            surf.blit(shade, (0, top))
+            if who:
+                ui.text(surf, who, (60, y - ui.LINE_H - 4), settings.COLOR_HILITE)
+            for i, line in enumerate(lines):
+                ui.text(surf, line, (60, y + i * (ui.LINE_H + 2)))
 
         if self.banner > 0 and self.map.name:
             w = ui.text_width(self.map.name) + 32

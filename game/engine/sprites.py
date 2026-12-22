@@ -25,7 +25,7 @@ import math
 import pygame
 
 from game.engine import enemies
-from game.engine.pixel import ellipse_pixels, outline
+from game.engine.pixel import ellipse_pixels, fill, outline
 W, H = 32, 48
 SWORDS = {"white": (236, 236, 242), "black": (56, 54, 74), "steel": (176, 184, 200)}
 RUMMAGE = 3  # frames 3 to 5, facing down: digging through a satchel, then the coat
@@ -1221,6 +1221,8 @@ def person(look, facing="down", frame=0):
         return longboat()
     if look.get("sprite") == "boulder":
         return boulder()
+    if look.get("sprite") == "owl":
+        return _owl(look, facing, frame)
     if look.get("sprite") == "aicra":
         img = pygame.transform.scale_by(enemies.enemy("aicra"), 0.5)
         return pygame.transform.flip(img, True, False) if facing == "left" else img
@@ -1293,6 +1295,63 @@ def boulder():
     return outline(s)
 
 
+def _shield():
+    """The Shield of Faith: long, pointed, and marked with a cross."""
+    s = pygame.Surface((24, 34), pygame.SRCALPHA)
+    metal = _ramp((206, 176, 104))
+    for y in range(1, 33):
+        wide = 10 if y < 14 else round(10 * (1 - ((y - 14) / 19) ** 1.8))
+        for x in range(12 - wide, 12 + wide):
+            edge = min(x - 12 + wide, 11 + wide - x, y - 1) < 2
+            s.set_at((x, y), metal[3 if edge and x < 12 else 1 if edge else 2])
+    pygame.draw.line(s, metal[4], (11, 5), (11, 27), 2)
+    pygame.draw.line(s, metal[4], (5, 12), (18, 12), 2)
+    return s
+
+
+def _owl(look, facing, frame):
+    """One of the Altaria. They stand about a foot tall; their king is another matter ("tall" is in pixels)."""
+    h = look.get("tall", 15)
+    k = h / 15
+    w = round(13 * k)
+    down, breast = _ramp(look["body"]), _ramp(look["breast"])
+    s = pygame.Surface((w + 4, h + 4), pygame.SRCALPHA)
+    cx, turned = (w + 4) / 2, facing in ("left", "right")
+    for y in range(2, h + 1):
+        for x in range(w + 4):
+            u, v = (x + 0.5 - cx) / (w / 2), (y - 2) / (h - 2)
+            half = 1 - 2.4 * (v - 0.62) ** 2 if v > 0.44 else 0.86 - 7 * (v - 0.24) ** 2  # a round body, a wide head
+            if abs(u) > half * (0.86 if turned else 1):
+                continue
+            wing = abs(u) > 0.94 - 0.5 * v and v > 0.42 or facing == "up"
+            scallop = (x + (y // 2) % 2 * 2) % 4 == 0 and y % 2 == 0
+            ramp = down if wing or v < 0.42 else breast
+            s.set_at((x, y), ramp[max(0, (3 if u < -0.2 else 2 if u < 0.45 else 1) - scallop)])
+    if facing != "up":
+        eye, r = 2 + 0.24 * (h - 2), max(1, round(2.1 * k))
+        way = {"left": -1, "right": 1}.get(facing, 0)
+        shift = 0.36 * way * w
+        for side in (-1, 1) if not way else (-way,):
+            ex = cx + shift / 2 + side * (0.2 if not way else 0.06) * w
+            pygame.draw.circle(s, breast[4], (ex, eye), r + 0.5 * k)
+            pygame.draw.circle(s, look["eyes"], (ex, eye), max(1, r * 0.7))
+            pygame.draw.circle(s, (18, 14, 20), (ex, eye), max(0.6, r * 0.38))
+        pygame.draw.polygon(s, (206, 160, 84), [(cx + shift - k, eye + k), (cx + shift + k, eye + k),
+                                                (cx + shift, eye + 3.2 * k)])
+    for side in (-1, 1):
+        lifted = frame == (1 if side < 0 else 2)
+        fill(s, (176, 130, 70), round(cx + side * 0.2 * w - k), h + 1 - lifted, max(2, round(2 * k)), 1)
+        if k > 1:  # tufts, for a king
+            tuft = [(cx + side * a * w, b) for a, b in ((0.2, 4), (0.42, 0), (0.4, 8))]
+            pygame.draw.polygon(s, down[2], tuft)
+    if "crown" in look:
+        gold = _ramp(look["crown"])
+        pygame.draw.rect(s, gold[2], (cx - 0.24 * w, 3, 0.48 * w, 3))
+        for n in range(5):
+            fill(s, gold[4 if n % 2 == 0 else 3], round(cx - 0.24 * w + n * 0.11 * w), 0 if n % 2 == 0 else 1, 2, 4)
+    return outline(s)
+
+
 def gear_icon(kind):
     """The white sword, or its black twin, point down: signs along the blade that no one can read.
 
@@ -1314,6 +1373,8 @@ def gear_icon(kind):
         for y in (18, 23, 27):
             pygame.draw.line(s, steel[1], (6, y), (17, y))
         return outline(s)
+    if kind == "shield":
+        return outline(_shield())
     s = pygame.Surface((11, 42), pygame.SRCALPHA)
     ramp = _ramp(SWORDS[kind])
     for y in range(12, 41):

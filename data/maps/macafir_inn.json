@@ -1,0 +1,28 @@
+{
+  "name": "The Inn at Macafir",
+  "music": "home",
+  "indoors": true,
+  "light": {"ambient": [156, 146, 150]},
+  "night": {"tint": [120, 116, 156], "unless": ["woke_in_macafir"]},
+  "legend": {"v": "void", "w": "oak_wall", "n": "casement_day", "b": "bed", ".": "boards", "r": "rug", "t": "table", "e": "bench", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvv",
+    "vwwnwwwwwnwwv",
+    "vwwnwwwwwnwwv",
+    "vbb.....bb..v",
+    "vbb.....bb..v",
+    "v....rr...ttv",
+    "v....rr...eev",
+    "vbb.........v",
+    "vbb.........v",
+    "vvvvvvMvvvvvv",
+    "vvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Amptavæen", "pos": [5, 4], "facing": "left", "if": ["woke_in_macafir"], "unless": ["letters_home"], "look": {"sprite": "phoenix", "glow": true}, "lines": ["(He ruffles his feathers, and small sparks fall.)"]}
+  ],
+  "warps": [
+    {"pos": [6, 9], "to": "macafir_tree", "dest": [14, 20], "facing": "down"}
+  ],
+  "signs": []
+}
