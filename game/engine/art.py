@@ -31,10 +31,19 @@ def person(look, facing="down", frame=0):
     if key not in _cache:
         sheet = _load("sprites", f"{look.get('sprite', '')}.png")
         if sheet is not None:
+            frame = min(frame, sheet.get_width() // sprites.W - 1)
             img = sheet.subsurface((frame * sprites.W, DIRS.index(facing) * sprites.H, sprites.W, sprites.H)).copy()
         else:
             img = sprites.person(look, facing, frame)
         _cache[key] = img
+    return _cache[key]
+
+
+def white_sword(flat=False):
+    key = ("white_sword", flat)
+    if key not in _cache:
+        img = _load("sprites", "white_sword.png") or sprites.white_sword()
+        _cache[key] = pygame.transform.rotate(img, 90) if flat else img
     return _cache[key]
 
 

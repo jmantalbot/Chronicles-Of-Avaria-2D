@@ -49,7 +49,8 @@ def test_party_spells_and_start_exist():
         assert item_id in data.items()
 
 
-STEPS = {"say", "card", "warp", "set", "party", "goal", "italos", "give", "heal", "losing_battle", "sparring"}
+STEPS = {"say", "card", "warp", "set", "party", "goal", "italos", "give", "heal", "losing_battle", "sparring",
+         "walk", "turn", "pause", "act", "carry", "wear"}
 
 
 def _all_flags():

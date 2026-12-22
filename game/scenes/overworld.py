@@ -7,7 +7,7 @@ from functools import cache
 import pygame
 
 from game import data, settings
-from game.engine import ui
+from game.engine import art, ui
 from game.engine.app import Scene
 from game.engine.backdrops import BAYER
 from game.scenes.card import Card
@@ -30,6 +30,8 @@ class Overworld(Scene):
         self.time = 0.0
         self.script = deque()    # story steps still to play
         self.goal_time = 0.0
+        self.walks = []          # [actor, directions left] for story walks under way
+        self.pause = 0.0         # seconds before the next story step
         self.load_map(app.state.map_id, app.state.pos, app.state.facing)
 
     def load_map(self, map_id, pos, facing):
@@ -42,12 +44,13 @@ class Overworld(Scene):
         self.banner = 2.0  # seconds to show the map name
         self.fade = 1.0
 
-    def place_npcs(self):
-        """Who is on the map depends on how far the story has got."""
+    def place_npcs(self, keep=False):
+        """Who is on the map depends on how far the story has got. Those who stay keep their place."""
+        here = {id(n.data): n for n in self.npcs} if keep else {}
         self.npcs = []
         for n in self.map.npcs:
             if self.app.state.met(n):
-                npc = Actor(*n["pos"], n["look"], n.get("facing", "down"))
+                npc = here.get(id(n)) or Actor(*n["pos"], n["look"], n.get("facing", "down"))
                 npc.data = n
                 self.npcs.append(npc)
 
@@ -65,10 +68,48 @@ class Overworld(Scene):
                 return True
         return False
 
+    def actor(self, name):
+        if name == self.app.state.party[0].name:
+            return self.player
+        return next(n for n in self.npcs if n.data["name"] == name)
+
+    def act_out(self, dt):
+        """Carry on with story walks and pauses. Returns True while there is something to watch."""
+        for walk in self.walks:
+            actor, path = walk
+            actor.update(dt, settings.WALK_SPEED)
+            if not actor.moving and path and not actor.try_step(path.pop(0), self.map, []):
+                raise ValueError(f"a story walk on {self.map.id} runs into something at {actor.facing_tile()}")
+        self.walks = [w for w in self.walks if w[0].moving or w[1]]
+        self.pause = max(0.0, self.pause - dt)
+        for a in [self.player, *self.npcs]:
+            a.pose_time += dt
+            if not self.pause:
+                a.pose = None
+        self.app.state.pos = (self.player.x, self.player.y)
+        return bool(self.walks or self.pause)
+
     def run_step(self, step):
         state = self.app.state
         if "say" in step:
             self.app.push(Dialogue(self.app, step["say"], step.get("by")))
+        elif "walk" in step:
+            self.walks.append([self.actor(step["walk"]), list(step["path"])])
+        elif "turn" in step:
+            self.actor(step["turn"]).facing = step["to"]
+        elif "pause" in step:
+            self.pause = step["pause"]
+        elif "act" in step:
+            actor = self.actor(step["act"])
+            actor.pose, actor.pose_time, self.pause = step["pose"], 0.0, step["for"]
+            if step["pose"] == "rummage":
+                actor.facing = "down"
+        elif "carry" in step:
+            self.actor(step["carry"]).carrying = step["sword"]
+        elif "wear" in step:
+            member = next(m for m in state.party if m.id == step["wear"])
+            member.look = {**member.look, **step["look"]}
+            self.player.look = state.party[0].look
         elif "warp" in step:
             self.load_map(step["warp"], step["at"], step.get("facing", "down"))
         elif "card" in step:
@@ -76,7 +117,7 @@ class Overworld(Scene):
             self.app.push(Card(self.app, step["card"]))
         elif "set" in step:
             state.flags.add(step["set"])
-            self.place_npcs()
+            self.place_npcs(keep=True)
         elif "party" in step:
             state.set_party(step["party"])
             self.player.look = state.party[0].look
@@ -113,6 +154,8 @@ class Overworld(Scene):
         if self.entered and not self.script:
             self.entered = False
             self.play(enter=self.map.id)
+        if self.act_out(dt):
+            return
         if self.script and not self.player.moving:
             # "warp" then "card" play back to back in the dark; everything else waits for the fade.
             if self.fade == 0 or "card" in self.script[0]:
@@ -219,6 +262,12 @@ class Overworld(Scene):
                       special_flags=pygame.BLEND_RGB_ADD)
         if self.map.light and self.app.state.met(self.map.light):
             surf.blit(self.map.light_frames[frame], (-cam[0], -cam[1]), special_flags=pygame.BLEND_RGB_MULT)
+        hanging = self.map.white_sword
+        if hanging and self.app.state.met(hanging):  # drawn over the dark: it makes its own light
+            x, y = hanging["pos"][0] * T + T // 2 - cam[0], hanging["pos"][1] * T + 34 - cam[1]
+            glow = swordlight(int(4 + 2 * math.sin(self.time * 1.6)))
+            surf.blit(glow, glow.get_rect(center=(x, y)), special_flags=pygame.BLEND_RGB_ADD)
+            surf.blit(art.white_sword(), art.white_sword().get_rect(center=(x, y)))
         if not self.map.indoors:
             self.snowfall.draw(surf, cam, self.time)
 
@@ -248,6 +297,17 @@ def firelight(flicker):
             k = int(max(0.0, 1 - math.hypot(x / rx - 1, y / ry - 1)) * 8 + BAYER[y & 3][x & 3] / 16)
             if k:
                 s.set_at((x, y), (17 * k, 8 * k, 2 * k))
+    return s
+
+
+@cache
+def swordlight(strength):
+    """The white sword's own faint, cold light."""
+    s = pygame.Surface((56, 76))
+    for y in range(76):
+        for x in range(56):
+            k = int(max(0.0, 1 - math.hypot(x / 28 - 1, y / 38 - 1)) * strength + BAYER[y & 3][x & 3] / 16)
+            s.set_at((x, y), (9 * k, 11 * k, 15 * k))
     return s
 
 

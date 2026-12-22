@@ -109,6 +109,9 @@ def test_chapter_one_plays_from_new_game_to_the_flight_home(app, keys):
     # The forge: he buys the sword, and Daniel stops him at the door.
     play_on(app)
     assert "white_sword" in state.flags and state.italos == 0
+    daniel = app.scenes[0].npcs[0]
+    assert (daniel.x, daniel.y) == (5, 3) and not daniel.carrying  # back at his anvil, sword handed over
+    assert app.scenes[0].player.look["sword"] == "white"
     walk_to(app, keys, (6, 7))
     play_on(app)
     assert "spar" in state.flags

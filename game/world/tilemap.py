@@ -77,6 +77,7 @@ class TileMap:
         self.signs = {tuple(s["pos"]): s["text"] for s in d.get("signs", [])}
         self.warps = {tuple(w["pos"]): w for w in d.get("warps", [])}
         self.encounters = d.get("encounters")
+        self.white_sword = d.get("white_sword")  # {"pos": ..., "unless": ...}: where it hangs
         self.tint = d.get("tint")  # [r, g, b] the whole view is multiplied by, e.g. for night
         self.fires = [(x, y) for y in range(self.h) for x in range(self.w) if self.grid[y][x] == "pirate_fire"]
         self.indoors = d.get("indoors", False)

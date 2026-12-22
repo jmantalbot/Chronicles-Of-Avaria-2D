@@ -4,11 +4,13 @@ Movement is tile-by-tile, like Pokemon: an actor is always heading from one
 tile to the next, and only picks a new direction once it arrives.
 """
 from game import settings
-from game.engine import art, pixel
+from game.engine import art, pixel, sprites
 
 T = settings.TILE
 STEP = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
 WALK_CYCLE = (1, 0, 2, 0)  # step, stand, other step, stand
+R = sprites.RUMMAGE
+RUMMAGE = (R, R + 1, R, R + 1, R + 1, R, R + 2, R + 2, R + 2)  # the bag, the bag, the coat
 _shadow = None
 
 
@@ -20,6 +22,9 @@ class Actor:
         self.facing = facing
         self.moving = False
         self.anim = 0.0
+        self.pose = None     # what a story scene has them doing: "rummage" or "strain"
+        self.pose_time = 0.0
+        self.carrying = False  # the white sword, flat across both hands
 
     def try_step(self, direction, tilemap, others):
         """Start moving one tile. Returns True if the step began."""
@@ -55,8 +60,19 @@ class Actor:
         if _shadow is None:
             _shadow = pixel.shadow(22, 7)
         frame = WALK_CYCLE[int(self.anim * 2) % 4] if self.moving else 0
+        if self.pose == "rummage":
+            frame = RUMMAGE[int(self.pose_time * 6) % len(RUMMAGE)]
         img = art.person(self.look, self.facing, frame)
         x = round(self.px - cam[0]) + (T - img.get_width()) // 2
         y = round(self.py - cam[1]) + T - img.get_height()
+        if self.pose == "strain":  # sags under a weight, and shakes
+            x += int(self.pose_time * 16) % 2
+            y += 2
         surf.blit(_shadow, (x + (img.get_width() - 22) // 2, y + img.get_height() - 5))
+        sword = art.white_sword(flat=True) if self.carrying else None
+        at = sword and (x + (img.get_width() - sword.get_width()) // 2, y + 27)
+        if sword and self.facing == "up":
+            surf.blit(sword, at)
         surf.blit(img, (x, y))
+        if sword and self.facing != "up":
+            surf.blit(sword, at)

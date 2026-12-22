@@ -2,6 +2,7 @@
   "name": "The Danska Forge",
   "indoors": true,
   "light": {"ambient": [112, 104, 128]},
+  "white_sword": {"pos": [8, 1], "unless": ["sword_taken"]},
   "legend": {
     "v": "void", "w": "stone_wall", ".": "flags", "F": "forge_fire", "r": "weapon_rack", "t": "tools",
     "A": "anvil", "q": "quench", "k": "coal", "B": "barrel", "C": "crate", "M": "mat"
