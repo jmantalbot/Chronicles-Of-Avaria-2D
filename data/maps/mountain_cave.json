@@ -1,0 +1,35 @@
+{
+  "name": "The Cave",
+  "music": [
+    {"play": "lament", "unless": ["the_rescue"]},
+    {"play": "cave"}
+  ],
+  "indoors": true,
+  "light": {"ambient": [92, 100, 136]},
+  "legend": {"v": "void", "w": "cave_wall", ".": "cave_floor", "s": "stalagmite", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvv",
+    "vwwwwwwwwwwwwwwwv",
+    "vwwwwwwwwwwwwwwwv",
+    "vs.............sv",
+    "v...............v",
+    "v...............v",
+    "vv.............sv",
+    "vs.............vv",
+    "vvv...........vvv",
+    "vvvvvvvvMvvvvvvvv",
+    "vvvvvvvvvvvvvvvvv"
+  ],
+  "changes": [
+    {"if": ["cave_fire"], "tiles": [[8, 5, "campfire"]]}
+  ],
+  "npcs": [
+    {"name": "Eric", "pos": [10, 5], "facing": "left", "if": ["riders_here"], "unless": ["the_angel"], "look": {"sprite": "eric", "skin": [190, 148, 120], "hair": [176, 146, 92], "eyes": [70, 92, 104], "hair_style": "untidy", "body": [70, 78, 92], "legs": [50, 44, 44], "boots": [44, 36, 34], "boot_h": 8, "belt": [62, 46, 36], "strap": [92, 74, 52], "coat": [62, 58, 50], "lining": [120, 108, 90], "scar": true, "brows": true}, "lines": ["Told you I'd take the first out I got."]},
+    {"name": "Katelyn", "pos": [9, 7], "facing": "up", "if": ["riders_here"], "unless": ["the_angel"], "look": {"sprite": "katelyn", "skin": [224, 196, 180], "hair": [190, 166, 108], "eyes": [84, 104, 132], "hair_style": "long", "garment": "dress", "body": [72, 62, 88], "cloak": [96, 92, 96], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["He needs rest. We all do."]},
+    {"name": "Collin", "pos": [6, 6], "facing": "right", "if": ["on_his_own"], "unless": ["the_angel"], "pose": "sit", "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"}, "lines": ["Go on. I'm warm enough."]}
+  ],
+  "signs": [],
+  "warps": [
+    {"pos": [8, 9], "to": "the_pass", "dest": [3, 11], "facing": "up", "if": ["the_rescue", "campfire_talk"], "closed": ["Not yet. There is nothing out there but the cold."]}
+  ]
+}

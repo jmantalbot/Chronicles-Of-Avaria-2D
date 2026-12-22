@@ -1,0 +1,35 @@
+{
+  "name": "Under Evangelion",
+  "music": "road",
+  "legend": {"T": "pine", "C": "cliff", ".": "snow", "*": "drift", ",": "path", "X": "chasm", "p": "cliff_pine"},
+  "rows": [
+    "TTTCCCCCCCCCCCCCCCCCCCCCCCTTTT",
+    "TT..CCCCCCCCCCCCCCCCCCCCCC..TT",
+    "T....CCCCCCCCCCCCCCCCCCCC...*T",
+    "T.....CCCCCCCCCCCCCCCCCC..***T",
+    "T**...CCCCCCCCCCCCCCCCCC..****",
+    ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+    "T***..XXXXXXXXXXXXXXXXXX...***",
+    "T****XXXXXXXXXXXXXXXXXXXX..**T",
+    "TT**XXXXXXXXXXXXXXXXXXXXXX..TT",
+    "TTTXXXXXXXXXXXpXXXXXXXXXXXXTTT",
+    "TXXXXXXXXXXXXXXXXXXXXXXXXXXXXT",
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+  ],
+  "horses": {"if": ["horses"], "unless": ["narrow_path"]},
+  "changes": [
+    {"if": ["path_fell"], "tiles": [[13, 5, "chasm"], [14, 5, "chasm"]]}
+  ],
+  "npcs": [
+    {"id": "horse_1", "name": "Horse", "pos": [3, 4], "facing": "right", "if": ["narrow_path"], "unless": ["path_fell"], "look": {"sprite": "bay"}, "lines": ["(They're old, mature and gentle.)"]},
+    {"id": "horse_2", "name": "Horse", "pos": [4, 6], "facing": "right", "if": ["narrow_path"], "unless": ["path_fell"], "look": {"sprite": "grey"}, "lines": ["(They're old, mature and gentle.)"]},
+    {"name": "Boulder", "pos": [13, 1], "if": ["narrow_path"], "unless": ["path_fell"], "look": {"sprite": "boulder"}, "lines": ["..."]}
+  ],
+  "signs": [],
+  "warps": [
+    {"pos": [0, 5], "to": "snowy_plains", "dest": [28, 3], "facing": "left"},
+    {"pos": [29, 5], "to": "mountain_camp", "dest": [1, 7], "facing": "right"}
+  ],
+  "encounters": {"rate": 0.12, "groups": [{"weight": 4, "enemies": ["wolf", "wolf", "wolf"]}, {"weight": 3, "enemies": ["arctian_bear"]}, {"weight": 2, "enemies": ["arctian_bear", "wolf"]}]}
+}

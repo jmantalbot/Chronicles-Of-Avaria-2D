@@ -1,0 +1,28 @@
+{
+  "name": "The Conifer Wood",
+  "music": "road",
+  "horses": {"if": ["saddled"]},
+  "legend": {"T": "pine", ".": "snow", "A": "tent", "G": "golden_bridge", "X": "chasm", ",": "path"},
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTT....TTTTTTTTT...TTTTTTTTT",
+    "TT.......TTTTTTTT....TTTTTTT",
+    "TT..AA....TT...TT.....TTTTTT",
+    "TT..AA........TTTT.....TTTTT",
+    "T................T......TGXX",
+    "T..,,,,,...T.............GGG",
+    "TT.....,,,,,,.....TT.....GGG",
+    "TT.........,,,,..TTTT...TGXX",
+    "TTT..T.......,,,..TTT..TTTTT",
+    "TTTTTTTTT.....,,.TTTTTTTTTTT",
+    "TTTTTTTTTTTT..,,TTTTTTTTTTTT",
+    "TTTTTTTTTTTTTT,,TTTTTTTTTTTT"
+  ],
+  "npcs": [],
+  "signs": [],
+  "warps": [
+    {"pos": [27, 7], "to": "sofia_pont", "dest": [2, 5], "facing": "right"},
+    {"pos": [27, 8], "to": "sofia_pont", "dest": [2, 6], "facing": "right"}
+  ]
+}

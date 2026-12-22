@@ -1,0 +1,31 @@
+{
+  "name": "The Sofia Pont",
+  "music": "church",
+  "legend": {"X": "chasm", "G": "golden_bridge", "g": "gold_line"},
+  "rows": [
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGgGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGgGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGgGGGGGGGGGGGGGGG",
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+  ],
+  "npcs": [
+    {"name": "Vithia", "pos": [32, 5], "facing": "left", "pose": "sit", "unless": ["vithia_joined"], "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2}, "lines": ["..."]}
+  ],
+  "signs": [],
+  "warps": [
+    {"pos": [0, 4], "to": "golden_wood", "dest": [25, 7], "facing": "left"},
+    {"pos": [0, 5], "to": "golden_wood", "dest": [25, 7], "facing": "left"},
+    {"pos": [0, 6], "to": "golden_wood", "dest": [25, 7], "facing": "left"},
+    {"pos": [45, 4], "to": "qantan_road", "dest": [1, 6], "facing": "right"},
+    {"pos": [45, 5], "to": "qantan_road", "dest": [1, 6], "facing": "right"},
+    {"pos": [45, 6], "to": "qantan_road", "dest": [1, 6], "facing": "right"}
+  ]
+}

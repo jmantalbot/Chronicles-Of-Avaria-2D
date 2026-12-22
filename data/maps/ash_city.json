@@ -1,0 +1,26 @@
+{
+  "name": "",
+  "music": "church",
+  "weather": "ash",
+  "tint": [150, 140, 150],
+  "legend": {"u": "ruin", ".": "ash"},
+  "rows": [
+    "uuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuu......uuuuuuuuu",
+    "uuuu............uuuuuu",
+    "uu................uuuu",
+    "uu..................uu",
+    "...................uuu",
+    "....................uu",
+    "uu.................uuu",
+    "uuuu.............uuuuu",
+    "uuuu....uuuuu......uuu",
+    "uuuuuuuuuuuuuuuuuuuuuu"
+  ],
+  "npcs": [
+    {"name": "The Angel", "pos": [10, 4], "facing": "down", "if": ["angel_seen"], "look": {"sprite": "angel", "size": 2, "glow": true, "skin": [232, 206, 176], "hair": [232, 206, 140], "eyes": [222, 184, 96], "hair_style": "long", "garment": "robe", "body": [232, 230, 234], "boots": [214, 206, 190], "cloak": [222, 222, 232], "sleeves": "wide", "stole": [222, 184, 104], "sword": "white", "sword_color": [246, 244, 236], "mouth": "flat", "brows": true, "belt": false}, "lines": ["Fear not."]}
+  ],
+  "signs": [],
+  "warps": []
+}

@@ -170,6 +170,11 @@ class Menu:
             return -1
         return None
 
+    def chosen(self, inp):
+        """Like update, but returns the option's own words, or None."""
+        choice = self.update(inp)
+        return self.options[choice] if choice is not None and choice >= 0 else None
+
     def draw(self, surf, x, y, line_h=LINE_H, scale=2):
         for i, opt in enumerate(self.options):
             color = settings.COLOR_TEXT if self.enabled[i] else settings.COLOR_DIM

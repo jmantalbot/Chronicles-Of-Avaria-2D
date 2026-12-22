@@ -8,7 +8,7 @@
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TT******....TTTT....*******TTT",
     "T*******.....TT....*********TT",
-    ",,,,,,,,,,,,,,,,,,,,,,,,,,,RTT",
+    ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
     "T*****...*******..******...*TT",
     "T******R..*****...*****R..**TT",
     "TT*****....***..T..*******..TT",
@@ -20,11 +20,10 @@
   ],
   "horses": {"if": ["horses"]},
   "npcs": [],
-  "signs": [
-    {"pos": [27, 3], "text": "The road climbs east into the mountains, toward Qantan. (The demo ends here, for now.)"}
-  ],
+  "signs": [],
   "warps": [
-    {"pos": [0, 3], "to": "sealenski", "dest": [38, 6], "facing": "left"}
+    {"pos": [0, 3], "to": "sealenski", "dest": [38, 6], "facing": "left"},
+    {"pos": [29, 3], "to": "mountain_path", "dest": [1, 5], "facing": "right"}
   ],
   "encounters": {
     "rate": 0.12,

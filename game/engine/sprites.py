@@ -1218,6 +1218,8 @@ def person(look, facing="down", frame=0):
         return _phoenix(look, facing, frame)
     if look.get("sprite") == "longboat":
         return longboat()
+    if look.get("sprite") == "boulder":
+        return boulder()
     L, R = _prep(look)
     c = _Canvas()
     if facing in ("left", "right"):
@@ -1248,6 +1250,18 @@ def longboat():
     for x0 in (22, 58):  # oars
         pygame.draw.line(s, wood[4], (x0, 11), (x0 - 9, 30), 2)
         pygame.draw.line(s, wood[1], (x0 - 9, 28), (x0 - 11, 32), 3)
+    return outline(s)
+
+
+def boulder():
+    """Three feet of loose rock, snow still on it."""
+    s = pygame.Surface((38, 36), pygame.SRCALPHA)
+    rock, snow = _ramp((92, 94, 108)), _ramp((206, 212, 224))
+    for x, y in ellipse_pixels(18.5, 18, 16, 15):
+        u, v = (x - 18.5) / 16, (y - 18) / 15
+        face = math.sin(x * 0.55 + y * 0.2) + math.sin(y * 0.6 - x * 0.25)  # broken faces
+        i = round(2.4 - 1.5 * (u + v) / 1.4 + 0.5 * face)
+        s.set_at((x, y), snow[3] if v < -0.62 and face > -0.6 else rock[max(0, min(4, i))])
     return outline(s)
 
 

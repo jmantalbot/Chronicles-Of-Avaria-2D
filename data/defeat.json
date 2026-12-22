@@ -5,6 +5,16 @@
     "lines": ["You wake by the fire at home. Sierra has been watching over you.", "(Half of your Italos were lost.)"]
   },
   {
+    "if": ["the_angel"],
+    "map": "switchbacks", "pos": [1, 23], "facing": "right",
+    "lines": ["You wake beside a small fire. Katelyn has been watching over you.", "(Half of your Italos were lost.)"]
+  },
+  {
+    "if": ["path_fell"],
+    "map": "mountain_path", "pos": [25, 5], "facing": "right",
+    "lines": ["You wake in the snow, on the road. The horses have not left you.", "(Half of your Italos were lost.)"]
+  },
+  {
     "map": "church", "pos": [6, 5], "facing": "up",
     "lines": ["You wake in the church. Bishop Alakhine has been watching over you.", "(Half of your Italos were lost.)"]
   }

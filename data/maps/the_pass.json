@@ -1,0 +1,35 @@
+{
+  "name": "The Pass",
+  "music": [
+    {"play": "lament", "unless": ["the_angel"]},
+    {"play": "road"}
+  ],
+  "weather": null,
+  "night": {"tint": [150, 156, 196], "unless": ["the_angel"]},
+  "horses": {"if": ["the_angel"]},
+  "legend": {"Y": "stars", "R": "rock", ".": "snow", "T": "pine", ",": "path", "c": "crag", "m": "cave_mouth"},
+  "rows": [
+    "YYYYYYYYYYYYYYYYYYYYYYYY",
+    "YYYYYYYYYYYYYYYYYYYYYYYY",
+    "YYYYYYYYYYYYYYYYYYYYYYYY",
+    "RR...................RRR",
+    "T......................R",
+    "TT.........,,...........",
+    "TT........,,....R.....,,",
+    "TTT..R...,,..........,,T",
+    "TTT.....,,.......,,,,,TT",
+    "cccTT..,,....,,,,,...TTT",
+    "cmcT..,,.,,,,,...TTTTTTT",
+    "T..,,,,,,,..TTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTT"
+  ],
+  "changes": [
+    {"if": ["line_drawn"], "tiles": [[10, 4, "furrow"], [11, 4, "furrow"], [12, 4, "furrow"], [13, 4, "furrow"]]}
+  ],
+  "npcs": [],
+  "signs": [],
+  "warps": [
+    {"pos": [1, 10], "to": "mountain_cave", "dest": [8, 8], "facing": "up"},
+    {"pos": [23, 6], "to": "switchbacks", "dest": [1, 23], "facing": "right", "if": ["the_angel"], "closed": ["The road goes on toward Qantan. We will take it in the morning, together."]}
+  ]
+}

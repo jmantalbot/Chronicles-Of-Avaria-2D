@@ -1,29 +1,35 @@
 """The title screen."""
 import math
 
-from game import settings
+from game import save, settings
 from game.engine import art, music, ui
 from game.engine.app import Scene
-from game.scenes.overworld import Snowfall
+from game.scenes.chapters import Chapters
+from game.scenes.overworld import Overworld, Snowfall
+from game.scenes.slots import Slots
 from game.state import GameState
 
 
 class Title(Scene):
     def __init__(self, app):
         super().__init__(app)
-        self.menu = ui.Menu(["New Game", "Quit"])
+        saved = any(save.path(slot).exists() for slot in range(save.SLOTS))
+        self.menu = ui.Menu(["Continue"] * saved + ["New Game"] + ["Chapters"] * settings.DEV + ["Quit"])
         self.t = 0.0
         self.snow = Snowfall(120, seed=3)
 
     def update(self, dt):
         self.t += dt
         music.play("title")
-        choice = self.menu.update(self.input)
-        if choice == 0:
-            from game.scenes.overworld import Overworld
+        choice = self.menu.chosen(self.input)
+        if choice == "Continue":
+            self.app.push(Slots(self.app))
+        elif choice == "Chapters":
+            self.app.push(Chapters(self.app))
+        elif choice == "New Game":
             self.app.state = GameState.new_game()
             self.app.replace_all(Overworld(self.app))
-        elif choice == 1:
+        elif choice == "Quit":
             self.app.quit()
 
     def draw(self, surf):
@@ -35,7 +41,7 @@ class Title(Scene):
                 outline=(40, 22, 30))
         ui.text(surf, "The Mark of the Phoenix", (w // 2, 128), (200, 194, 182), scale=2, align="center",
                 outline=(24, 26, 60))
-        ui.box(surf, (w // 2 - 80, 196, 160, 64))
+        ui.box(surf, (w // 2 - 80, 196, 160, 24 + ui.LINE_H * len(self.menu.options)))
         self.menu.draw(surf, w // 2 - 62, 210)
         hint = ("A confirm   B back / run   Start menu" if self.input.using_pad
                 else "Z confirm   X back   Esc menu   F11 fullscreen")
