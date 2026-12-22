@@ -13,5 +13,12 @@
     "stats": {"max_hp": 54, "max_vg": 0, "atk": 9, "defn": 4, "mag": 0, "spd": 9},
     "spells": [],
     "growth": {"max_hp": 7, "atk": 2, "defn": 1, "spd": 1}
+  },
+  "vithia": {
+    "name": "Vithia",
+    "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2},
+    "stats": {"max_hp": 72, "max_vg": 30, "atk": 11, "defn": 5, "mag": 11, "spd": 8},
+    "spells": ["ampta", "na_deylo"],
+    "growth": {"max_hp": 5, "max_vg": 3, "atk": 1, "defn": 1, "mag": 2, "spd": 1}
   }
 }
