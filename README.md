@@ -30,12 +30,13 @@ B goes back, Start opens the menu. Plug it in before or during play.
 ## What's in the demo
 
 - **Sealenski:** Jason's home, the church, the Danska forge, the inn and the pier.
-  Talk to Sierra to rest (she restores HP and Vigor), and to Daniel, Bishop
+  Talk to Sierra to rest (she restores HP and MP), and to Daniel, Bishop
   Alakhine and Amelia.
 - **The Snowy Plains:** leave by the road east. Deep snow drifts work like tall grass:
   pirates, and the odd Crusada Aicra, attack while you walk through them.
-- **Battles:** Jason and Collin take turns by speed. Fight, Eldera (spells), Item, Flee.
-  Speaking the Lingua Eldera costs **Vigor**. When Vigor runs out, the word draws
+- **Battles:** Jason and Collin take turns by speed. Fight, Defend, Skills, Eldera (spells),
+  Item, Flee. Skills cost **MP** and need enough of it.
+  Speaking the Lingua Eldera costs **MP**. When MP runs out, the word draws
   on the speaker's body instead (2 HP per missing point), and it can knock him out:
   "to every act of magic, there is a cost". The Aicra are weak to *Ampta* (fire).
   Winning gives XP and Italos. Each level gives a point to spend on a stat, from the

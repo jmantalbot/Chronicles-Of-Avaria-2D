@@ -9,12 +9,14 @@ class Combatant:
     id: str
     name: str
     max_hp: int
-    max_vg: int  # Vigor: the body's strength that the Lingua Eldera draws on
+    max_mp: int  # MP: the body's strength that the Lingua Eldera draws on
     atk: int
     defn: int
     mag: int
+    mdef: int  # turns aside the Lingua Eldera, as defn does blows
     spd: int
     spells: list = field(default_factory=list)
+    skills: list = field(default_factory=list)
     weak: list = field(default_factory=list)
     look: dict = field(default_factory=dict)
     sprite: str = ""
@@ -24,7 +26,7 @@ class Combatant:
     xp_reward: int = 0
     italos_reward: int = 0
     hp: int = -1
-    vg: int = -1
+    mp: int = -1
     is_enemy: bool = False
     weapon: str = ""  # an id in data/weapons.json
     guarding: bool = False  # chose Defend; lasts until their next turn
@@ -32,8 +34,8 @@ class Combatant:
     def __post_init__(self):
         if self.hp < 0:
             self.hp = self.max_hp
-        if self.vg < 0:
-            self.vg = self.max_vg
+        if self.mp < 0:
+            self.mp = self.max_mp
 
     @property
     def alive(self):
@@ -55,12 +57,13 @@ class Combatant:
         self.look = {**self.look, **data.weapons()[weapon_id]["look"]}
 
     def restore_all(self):
-        self.hp, self.vg = self.max_hp, self.max_vg
+        self.hp, self.mp = self.max_hp, self.max_mp
 
 
 def make_party_member(member_id):
     d = data.party()[member_id]
     return Combatant(id=member_id, name=d["name"], spells=list(d.get("spells", [])),
+                     skills=list(d.get("skills", [])),
                      look=d.get("look", {}), **d["stats"])
 
 
@@ -71,8 +74,9 @@ def make_enemy(enemy_id):
 
 
 def point_choices(member):
-    """The stats this member can put a point into. Vigor and Magic only serve those who know a word."""
-    return [s for s, d in data.stat_points().items() if member.spells or not d.get("speakers_only")]
+    """The stats this member can put a point into, leaving out any that would do nothing for them."""
+    return [s for s, d in data.stat_points().items()
+            if "needs" not in d or any(getattr(member, known) for known in d["needs"])]
 
 
 def spend_point(member, stat):
@@ -81,8 +85,8 @@ def spend_point(member, stat):
     setattr(member, stat, getattr(member, stat) + gain)
     if stat == "max_hp" and member.alive:
         member.hp += gain
-    elif stat == "max_vg":
-        member.vg += gain
+    elif stat == "max_mp":
+        member.mp += gain
 
 
 def xp_to_next(level):
@@ -102,10 +106,13 @@ def gain_xp(member, amount):
             setattr(member, stat, getattr(member, stat) + inc)
         member.restore_all()
         msgs.append(f"{member.name} reached level {member.level}!")
-        for spell_id in d.get("learns", {}).get(str(member.level), []):
-            if spell_id not in member.spells:
-                member.spells.append(spell_id)
-                msgs.append(f"{member.name} can now speak {data.eldera()[spell_id]['name']}.")
+        for new in d.get("learns", {}).get(str(member.level), []):
+            if new in data.skills():
+                member.skills.append(new)
+                msgs.append(f"{member.name} learned {data.skills()[new]['name']}.")
+            elif new not in member.spells:
+                member.spells.append(new)
+                msgs.append(f"{member.name} can now speak {data.eldera()[new]['name']}.")
         msgs.append(f"{member.name} has a point to spend. (Menu, Party)")
     return msgs
 

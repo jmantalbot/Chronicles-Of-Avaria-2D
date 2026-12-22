@@ -32,6 +32,11 @@ def eldera():
     return load("eldera")
 
 
+def skills():
+    """Trained moves that cost MP. Unlike the Lingua Eldera, they strike as a weapon does."""
+    return load("skills")
+
+
 def items():
     return load("items")
 

@@ -19,19 +19,19 @@ def test_attack_does_damage_and_can_defeat():
     assert not raider.alive and any("defeated" in m for m in msgs)
 
 
-def test_eldera_costs_vigor_then_hp():
+def test_eldera_costs_mp_then_hp():
     jason, raider = make_party_member("jason"), make_enemy("pirate_raider")
     rules.speak(jason, "ampta", [raider])
-    assert jason.vg == jason.max_vg - 4 and jason.hp == jason.max_hp
-    jason.vg = 1
+    assert jason.mp == jason.max_mp - 4 and jason.hp == jason.max_hp
+    jason.mp = 1
     rules.speak(jason, "ampta", [make_enemy("pirate_raider")])
-    assert jason.vg == 0
-    assert jason.hp == jason.max_hp - 3 * rules.HP_PER_MISSING_VIGOR
+    assert jason.mp == 0
+    assert jason.hp == jason.max_hp - 3 * rules.HP_PER_MISSING_MP
 
 
 def test_the_cost_can_knock_the_speaker_out():
     jason, raider = make_party_member("jason"), make_enemy("pirate_raider")
-    jason.vg, jason.hp = 0, 1
+    jason.mp, jason.hp = 0, 1
     rules.speak(jason, "ampta", [raider])
     assert not jason.alive and raider.hp == raider.max_hp
 
@@ -43,7 +43,7 @@ def test_aicra_is_weak_to_fire():
     plain.weak = []
     rules.speak(jason, "ampta", [weak])
     random.seed(1)
-    jason.vg = jason.max_vg
+    jason.mp = jason.max_mp
     rules.speak(jason, "ampta", [plain])
     assert weak.max_hp - weak.hp > plain.max_hp - plain.hp
 
@@ -125,12 +125,66 @@ def test_a_point_of_health_does_not_raise_the_fallen():
     assert not jason.alive
 
 
-def test_only_those_who_know_a_word_can_buy_vigor_or_magic():
-    assert point_choices(make_party_member("collin")) == ["max_hp", "atk", "defn"]
+def test_only_useful_stats_can_be_bought():
+    assert point_choices(make_party_member("jason")) == ["max_hp", "atk", "defn"]
+    assert point_choices(make_party_member("collin")) == ["max_hp", "atk", "defn", "max_mp"]  # skills, no words
     vithia = make_party_member("vithia")
     assert point_choices(vithia) == list(data.stat_points())
     for stat, d in data.stat_points().items():
         before, vithia.points = getattr(vithia, stat), 1
         spend_point(vithia, stat)
         assert getattr(vithia, stat) == before + d["gain"]
-    assert vithia.vg == vithia.max_vg
+    assert vithia.mp == vithia.max_mp
+
+
+def test_magic_defence_stops_words_and_defence_stops_blows():
+    vithia = make_party_member("vithia")
+
+    def harm(act, **stats):
+        target = make_enemy("arctian_bear")
+        for stat, value in stats.items():
+            setattr(target, stat, value)
+        random.seed(1)
+        act(target)
+        return target.max_hp - target.hp
+
+    def speak(target):
+        rules.speak(vithia, "ampta", [target])
+
+    def strike(target):
+        rules.attack(vithia, target)
+
+    assert harm(speak, mdef=10) < harm(speak, mdef=0)
+    assert harm(speak, defn=10) == harm(speak, defn=0)
+    assert harm(strike, defn=10) < harm(strike, defn=0)
+    assert harm(strike, mdef=10) == harm(strike, mdef=0)
+
+
+def test_skills_cost_mp_and_strike_as_often_as_they_say():
+    collin, bears = make_party_member("collin"), [make_enemy("arctian_bear") for _ in range(3)]
+    cases = ("aimed_shot", bears[:1], 1), ("twin_arrows", bears[:1], 2), ("arrow_rain", bears, 3)
+    for skill_id, targets, blows in cases:
+        collin.restore_all()
+        results = rules.use_skill(collin, skill_id, targets)
+        assert collin.mp == collin.max_mp - data.skills()[skill_id]["cost"] and collin.hp == collin.max_hp
+        assert sum(len(popups) for _, popups in results) == blows
+    assert all(b.hp < b.max_hp for b in bears)
+
+
+def test_the_second_arrow_is_not_loosed_at_the_dead():
+    collin, wolf = make_party_member("collin"), make_enemy("wolf")
+    wolf.hp = 1
+    assert sum(len(popups) for _, popups in rules.use_skill(collin, "twin_arrows", [wolf])) == 1
+
+
+def test_levelling_teaches_skills():
+    collin = make_party_member("collin")
+    msgs = gain_xp(collin, 20)
+    assert collin.skills == ["aimed_shot", "twin_arrows"] and "Collin learned Twin Arrows." in msgs
+
+
+def test_dried_fish_restores_mp():
+    collin, bag = make_party_member("collin"), {"dried_fish": 1}
+    collin.mp = 0
+    rules.use_item(collin, "dried_fish", collin, bag)
+    assert collin.mp == 10 and not bag

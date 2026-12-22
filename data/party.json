@@ -2,22 +2,25 @@
   "jason": {
     "name": "Jason",
     "look": {"sprite": "jason", "skin": [204, 164, 138], "hair": [172, 158, 120], "eyes": [92, 60, 40], "hair_style": "untidy", "body": [92, 66, 48], "legs": [40, 40, 52], "boots": [70, 48, 36], "boot_h": 8, "belt": [50, 36, 30], "coat": [52, 60, 84], "lining": [176, 164, 138], "brows": true},
-    "stats": {"max_hp": 60, "max_vg": 20, "atk": 10, "defn": 5, "mag": 8, "spd": 7},
+    "stats": {"max_hp": 60, "max_mp": 20, "atk": 10, "defn": 5, "mag": 8, "mdef": 4, "spd": 7},
     "spells": [],
-    "growth": {"max_hp": 8, "max_vg": 3, "atk": 1, "defn": 1, "mag": 2, "spd": 1}
+    "growth": {"max_hp": 8, "max_mp": 3, "atk": 1, "defn": 1, "mag": 2, "mdef": 1, "spd": 1},
+    "learns": {"2": ["heavy_blow"], "4": ["wide_cut"]}
   },
   "collin": {
     "name": "Collin",
     "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"},
-    "stats": {"max_hp": 54, "max_vg": 0, "atk": 9, "defn": 4, "mag": 0, "spd": 9},
+    "stats": {"max_hp": 54, "max_mp": 12, "atk": 9, "defn": 4, "mag": 0, "mdef": 2, "spd": 9},
     "spells": [],
-    "growth": {"max_hp": 7, "atk": 1, "defn": 1, "spd": 1}
+    "skills": ["aimed_shot"],
+    "growth": {"max_hp": 7, "max_mp": 2, "atk": 1, "defn": 1, "mdef": 1, "spd": 1},
+    "learns": {"2": ["twin_arrows"], "4": ["arrow_rain"]}
   },
   "vithia": {
     "name": "Vithia",
     "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2},
-    "stats": {"max_hp": 72, "max_vg": 30, "atk": 11, "defn": 5, "mag": 11, "spd": 8},
+    "stats": {"max_hp": 72, "max_mp": 30, "atk": 11, "defn": 5, "mag": 11, "mdef": 7, "spd": 8},
     "spells": ["ampta", "na_deylo"],
-    "growth": {"max_hp": 5, "max_vg": 3, "atk": 1, "defn": 1, "mag": 2, "spd": 1}
+    "growth": {"max_hp": 5, "max_mp": 3, "atk": 1, "defn": 1, "mag": 2, "mdef": 1, "spd": 1}
   }
 }

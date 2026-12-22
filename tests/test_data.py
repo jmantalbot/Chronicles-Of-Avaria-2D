@@ -42,10 +42,11 @@ def test_npcs_warps_and_encounters_point_at_real_things(map_id):
 def test_party_spells_and_start_exist():
     start = data.load("start")
     assert _walkable(start["map"], start["pos"])
-    for member_id in start["party"]:
-        member = data.party()[member_id]
-        for spell in member.get("spells", []) + sum(member.get("learns", {}).values(), []):
-            assert spell in data.eldera()
+    assert set(start["party"]) <= set(data.party())
+    for member in data.party().values():
+        assert set(member.get("spells", [])) <= set(data.eldera())
+        assert set(member.get("skills", [])) <= set(data.skills())
+        assert set(sum(member.get("learns", {}).values(), [])) <= set(data.eldera()) | set(data.skills())
     for item_id in start["items"]:
         assert item_id in data.items()
 
