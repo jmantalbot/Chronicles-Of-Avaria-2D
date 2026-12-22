@@ -132,6 +132,7 @@ def test_chapter_one_plays_from_new_game_to_the_flight_home(app, keys):
     use(app, keys, (6, 5), (0, -1))
     play_on(app)
     assert state.map_id == "home" and "home_evening" in state.flags
+    assert state.pos == (4, 3) and app.scenes[0].player.facing == "right"  # by the fire, across from Sierra
     walk_to(app, keys, (5, 8))
     play_on(app)
 
