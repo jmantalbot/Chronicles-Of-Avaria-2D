@@ -3,6 +3,7 @@ import math
 import random
 from collections import deque
 from functools import cache
+from itertools import pairwise
 
 import pygame
 
@@ -50,8 +51,8 @@ class Overworld(Scene):
         self.player.mount = mount if self.script else None  # a story ride carries on into the next map
         self.puffs.clear()
         self.tune = None  # a tune a story scene asked for, until the next map
-        self.gather_followers()
         self.place_npcs()
+        self.gather_followers()
         night = self.map.night
         self.tint = night["tint"] if night and state.met(night) else self.map.tint
         self.entered = True  # look for a story scene that starts on arrival
@@ -76,37 +77,86 @@ class Overworld(Scene):
     def gather_followers(self):
         """The rest of the party falls in behind whoever leads."""
         p = self.player
-        self.trail = [(p.x, p.y)]  # every tile the leader has stood on, on this map
+        self.lead = (p.x, p.y)  # the leader's tile when the others last looked
         self.followers = [Actor(p.x, p.y, m.look, p.facing) for m in self.app.state.party[1:]]
         for f, m in zip(self.followers, self.app.state.party[1:], strict=True):
-            f.member = m
+            f.member, f.path = m, []  # path: the tiles between them and the leader, his own last
         if self.map.horses and self.app.state.met(self.map.horses):
             for a, coat in zip([p, *self.followers], ("bay", "grey", "bay", "grey"), strict=False):
                 a.mount = Actor(p.x, p.y, {"sprite": coat})
+            back = {"up": "down", "down": "up", "left": "right", "right": "left"}[p.facing]
+            sides = [d for d in DIRECTIONS if d not in (back, p.facing)]
+            spots = [(p.x + 2 * STEP[d][0], p.y + 2 * STEP[d][1]) for d in (back, *sides, p.facing)]
+            for f in self.followers:  # two horses don't fit on one tile, so they start apart
+                while spots:
+                    x, y = spots.pop(0)
+                    if not self.map.blocked(x, y) and (x, y) not in self.map.warps:
+                        f.x, f.y = x, y
+                        f.path = self.way_to_leader(f)
+                        if len(f.path) <= 4:
+                            f.px, f.py = x * T, y * T
+                            break
+                        f.x, f.y, f.path = p.x, p.y, []
+
+    def way_to_leader(self, f):
+        """The tiles a follower would walk to reach the leader, when they have lost his footsteps."""
+        x, y = f.x, f.y
+        try:
+            steps = self.route(f, self.lead)
+        except ValueError:
+            return [self.lead]
+        path = []
+        for d in steps:
+            x, y = x + STEP[d][0], y + STEP[d][1]
+            path.append((x, y))
+        return path
+
+    def fall_in(self):
+        """Note where the leader has stepped, and start anyone who now has room to follow."""
+        p, last = self.player, self.lead
+        self.lead = tile = (p.x, p.y)
+        staged = [w["actor"] for w in self.walks]
+        gap = 2 if p.mount else 1  # horses need more room
+        for i, f in enumerate(self.followers, 1):
+            if f in staged or self.script and f.pose:
+                f.path = None  # the scene has them doing something else
+                continue
+            if tile != last:
+                here = (f.x, f.y)
+                if tile == here and math.dist(tile, last) == 1:  # he turned back: they change places
+                    self.send(f, last)
+                    f.path = [tile]
+                elif f.path is not None and tile in f.path:
+                    f.path = f.path[:f.path.index(tile) + 1]
+                elif f.path is not None and all(math.dist(a, b) == 1 for a, b in pairwise([here, *f.path, tile])):
+                    f.path.append(tile)
+                else:
+                    f.path = self.way_to_leader(f)
+            if f.path and not f.moving:
+                if len(f.path) > i * gap:
+                    self.send(f, f.path.pop(0))
+                elif not self.script:
+                    f.face(f.path[0])
+
+    def send(self, f, tile):
+        f.face(tile)
+        f.x, f.y = tile
+        f.moving, f.pose = True, None
 
     def follow(self, dt):
-        """Everyone walks in the leader's footsteps."""
-        p, party = self.player, self.app.state.party
-        staged = [w["actor"] for w in self.walks]
+        """Everyone walks in the leader's footsteps, in time with him."""
+        party = self.app.state.party
         if [f.member for f in self.followers] != party[1:]:
-            p.look = party[0].look
+            self.player.look = party[0].look
             self.gather_followers()
-        if (p.x, p.y) != self.trail[-1]:
-            self.trail.append((p.x, p.y))
-            gap = 2 if p.mount else 1  # horses need more room
-            for i, f in enumerate(self.followers, 1):
-                if self.script and (f.pose or f in staged):
-                    continue  # the scene has them doing something else
-                at = self.trail[max(0, len(self.trail) - 1 - i * gap)]
-                if (f.x, f.y) != at:
-                    dx, dy = at[0] - f.x, at[1] - f.y
-                    f.facing = ("right" if dx > 0 else "left") if abs(dx) > abs(dy) else "down" if dy > 0 else "up"
-                    f.x, f.y = at
-                    f.moving, f.pose = True, None
-        for f in self.followers:
+        self.fall_in()
+        gap = 2 if self.player.mount else 1
+        staged = [w["actor"] for w in self.walks]
+        for i, f in enumerate(self.followers, 1):
             if f not in staged:
-                far = max(abs(f.x * T - f.px), abs(f.y * T - f.py)) / T
-                f.update(dt, self.pace * max(1.0, far))
+                behind = len(f.path or ()) - i * gap  # tiles to catch up
+                f.update(dt, self.pace * (1 + max(0, behind)))
+        self.fall_in()
 
     def kick_up(self, actor, count):
         """Snow thrown up by hooves."""
@@ -333,6 +383,7 @@ class Overworld(Scene):
             if self.input.held(d):
                 if not p.try_step(d, self.map, self.npcs):
                     p.anim = 0
+                self.fall_in()  # they set off in the same frame he does
                 break
 
     def on_step(self):
