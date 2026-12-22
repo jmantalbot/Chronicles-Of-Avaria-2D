@@ -200,9 +200,13 @@ class Battle(Scene):
                 self.stop = HIT_STOP
             elif element and who is not self.actor:
                 self.fx.burst(x, y, element)
-            if who.is_enemy and not who.alive:
+            if who.is_enemy and not who.alive and who not in self.still_to_hit():
                 self.dying[who] = DIE_TIME
         self.held = []
+
+    def still_to_hit(self):
+        """Whoever has a blow coming in a later message, such as the second of two arrows."""
+        return {who for _, popups in list(self.messages)[1:] for who, _, _ in popups}
 
     def middle(self, c):
         x, y = self.position(c)
@@ -256,6 +260,8 @@ class Battle(Scene):
             self.after_messages = self.open_commands
             return self.say([(line, []) for line in self.lessons[0]["say"]], wait=True)
         options = {"Fight": True, "Defend": True}
+        if self.actor.skills:
+            options["Skills"] = True
         if self.actor.spells:
             options["Eldera"] = True
         options["Item"] = bool(self.state.items)
@@ -324,7 +330,7 @@ class Battle(Scene):
             self.hurt[who] -= dt
             if self.hurt[who] <= 0:
                 del self.hurt[who]
-        waiting = {who for who, _, _ in self.held}
+        waiting = {who for who, _, _ in self.held} | self.still_to_hit()
         for c in self.party + self.enemies:
             shown = self.shown.setdefault(c, c.hp)
             if c not in waiting:
@@ -386,6 +392,11 @@ class Battle(Scene):
             self.choose_target("enemy", ("fight", None))
         elif choice == "Defend":
             self.act(rules.defend(self.actor))
+        elif choice == "Skills":
+            skills = [data.skills()[s] for s in self.actor.skills]
+            labels = [f"{s['name']}  {s['cost']}" for s in skills]
+            self.sub = ("skill", self.actor.skills, ui.Menu(labels, [s["cost"] <= self.actor.mp for s in skills]))
+            self.mode = "submenu"
         elif choice == "Eldera":
             spells = [data.eldera()[s] for s in self.actor.spells]
             labels = [f"{s['name']}  {s['cost']}" for s in spells]
@@ -426,6 +437,13 @@ class Battle(Scene):
                 self.act(rules.speak(self.actor, chosen, [e for e in self.enemies if e.alive]), self.word(chosen))
             else:
                 self.choose_target(target, ("eldera", chosen))
+        elif kind == "skill":
+            target = data.skills()[chosen]["target"]
+            if target == "all_enemies":
+                foes = [e for e in self.enemies if e.alive]
+                self.act(rules.use_skill(self.actor, chosen, foes), self.blow())
+            else:
+                self.choose_target(target, ("skill", chosen))
         else:
             self.choose_target("ally", ("item", chosen))
 
@@ -450,12 +468,16 @@ class Battle(Scene):
         target = self.targets[self.target_index]
         kind, what = self.pending
         if kind == "fight":
-            bow = self.actor.look.get("bow")
-            self.act(rules.attack(self.actor, target), ("bow" if bow else "melee", None))
+            self.act(rules.attack(self.actor, target), self.blow())
+        elif kind == "skill":
+            self.act(rules.use_skill(self.actor, what, [target]), self.blow())
         elif kind == "eldera":
             self.act(rules.speak(self.actor, what, [target]), self.word(what))
         else:
             self.act(rules.use_item(self.actor, what, target, self.state.items), ("aid", None))
+
+    def blow(self):
+        return "bow" if self.actor.look.get("bow") else "melee", None
 
     def word(self, spell_id):
         return "speak", data.eldera()[spell_id].get("element")
@@ -596,6 +618,8 @@ class Battle(Scene):
             line = self.messages[0][0] if self.messages else ""
         elif self.mode == "target":
             line = f"Target: {self.targets[self.target_index].name}"
+        elif self.mode == "submenu" and self.sub[0] == "skill":
+            line = data.skills()[self.sub[1][self.sub[2].index]]["desc"]
         else:
             line = f"What will {self.actor.name} do?"
         for i, part in enumerate(ui.wrap(line, r.w - 40 if self.mode == "messages" else r.w - 220)[:3]):

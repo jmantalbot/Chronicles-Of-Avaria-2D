@@ -16,6 +16,7 @@ class Combatant:
     mdef: int  # turns aside the Lingua Eldera, as defn does blows
     spd: int
     spells: list = field(default_factory=list)
+    skills: list = field(default_factory=list)
     weak: list = field(default_factory=list)
     look: dict = field(default_factory=dict)
     sprite: str = ""
@@ -62,6 +63,7 @@ class Combatant:
 def make_party_member(member_id):
     d = data.party()[member_id]
     return Combatant(id=member_id, name=d["name"], spells=list(d.get("spells", [])),
+                     skills=list(d.get("skills", [])),
                      look=d.get("look", {}), **d["stats"])
 
 
@@ -72,8 +74,9 @@ def make_enemy(enemy_id):
 
 
 def point_choices(member):
-    """The stats this member can put a point into. MP and Magic only serve those who know a word."""
-    return [s for s, d in data.stat_points().items() if member.spells or not d.get("speakers_only")]
+    """The stats this member can put a point into, leaving out any that would do nothing for them."""
+    return [s for s, d in data.stat_points().items()
+            if "needs" not in d or any(getattr(member, known) for known in d["needs"])]
 
 
 def spend_point(member, stat):
@@ -103,10 +106,13 @@ def gain_xp(member, amount):
             setattr(member, stat, getattr(member, stat) + inc)
         member.restore_all()
         msgs.append(f"{member.name} reached level {member.level}!")
-        for spell_id in d.get("learns", {}).get(str(member.level), []):
-            if spell_id not in member.spells:
-                member.spells.append(spell_id)
-                msgs.append(f"{member.name} can now speak {data.eldera()[spell_id]['name']}.")
+        for new in d.get("learns", {}).get(str(member.level), []):
+            if new in data.skills():
+                member.skills.append(new)
+                msgs.append(f"{member.name} learned {data.skills()[new]['name']}.")
+            elif new not in member.spells:
+                member.spells.append(new)
+                msgs.append(f"{member.name} can now speak {data.eldera()[new]['name']}.")
         msgs.append(f"{member.name} has a point to spend. (Menu, Party)")
     return msgs
 

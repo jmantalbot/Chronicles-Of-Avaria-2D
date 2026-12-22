@@ -34,7 +34,8 @@ B goes back, Start opens the menu. Plug it in before or during play.
   Alakhine and Amelia.
 - **The Snowy Plains:** leave by the road east. Deep snow drifts work like tall grass:
   pirates, and the odd Crusada Aicra, attack while you walk through them.
-- **Battles:** Jason and Collin take turns by speed. Fight, Eldera (spells), Item, Flee.
+- **Battles:** Jason and Collin take turns by speed. Fight, Defend, Skills, Eldera (spells),
+  Item, Flee. Skills cost **MP** and need enough of it.
   Speaking the Lingua Eldera costs **MP**. When MP runs out, the word draws
   on the speaker's body instead (2 HP per missing point), and it can knock him out:
   "to every act of magic, there is a cost". The Aicra are weak to *Ampta* (fire).

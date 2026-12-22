@@ -125,8 +125,9 @@ def test_a_point_of_health_does_not_raise_the_fallen():
     assert not jason.alive
 
 
-def test_only_those_who_know_a_word_can_buy_mp_or_magic():
-    assert point_choices(make_party_member("collin")) == ["max_hp", "atk", "defn"]
+def test_only_useful_stats_can_be_bought():
+    assert point_choices(make_party_member("jason")) == ["max_hp", "atk", "defn"]
+    assert point_choices(make_party_member("collin")) == ["max_hp", "atk", "defn", "max_mp"]  # skills, no words
     vithia = make_party_member("vithia")
     assert point_choices(vithia) == list(data.stat_points())
     for stat, d in data.stat_points().items():
@@ -157,3 +158,33 @@ def test_magic_defence_stops_words_and_defence_stops_blows():
     assert harm(speak, defn=10) == harm(speak, defn=0)
     assert harm(strike, defn=10) < harm(strike, defn=0)
     assert harm(strike, mdef=10) == harm(strike, mdef=0)
+
+
+def test_skills_cost_mp_and_strike_as_often_as_they_say():
+    collin, bears = make_party_member("collin"), [make_enemy("arctian_bear") for _ in range(3)]
+    cases = ("aimed_shot", bears[:1], 1), ("twin_arrows", bears[:1], 2), ("arrow_rain", bears, 3)
+    for skill_id, targets, blows in cases:
+        collin.restore_all()
+        results = rules.use_skill(collin, skill_id, targets)
+        assert collin.mp == collin.max_mp - data.skills()[skill_id]["cost"] and collin.hp == collin.max_hp
+        assert sum(len(popups) for _, popups in results) == blows
+    assert all(b.hp < b.max_hp for b in bears)
+
+
+def test_the_second_arrow_is_not_loosed_at_the_dead():
+    collin, wolf = make_party_member("collin"), make_enemy("wolf")
+    wolf.hp = 1
+    assert sum(len(popups) for _, popups in rules.use_skill(collin, "twin_arrows", [wolf])) == 1
+
+
+def test_levelling_teaches_skills():
+    collin = make_party_member("collin")
+    msgs = gain_xp(collin, 20)
+    assert collin.skills == ["aimed_shot", "twin_arrows"] and "Collin learned Twin Arrows." in msgs
+
+
+def test_dried_fish_restores_mp():
+    collin, bag = make_party_member("collin"), {"dried_fish": 1}
+    collin.mp = 0
+    rules.use_item(collin, "dried_fish", collin, bag)
+    assert collin.mp == 10 and not bag

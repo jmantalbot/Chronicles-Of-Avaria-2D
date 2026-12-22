@@ -18,8 +18,8 @@ def _vary(x):
     return max(1, round(x * random.uniform(0.85, 1.15)))
 
 
-def attack(user, target):
-    dmg = _vary(user.atk * 2 - target.defn)
+def attack(user, target, power=1):
+    dmg = _vary(user.atk * 2 * power - target.defn)
     msg = f"{user.name} attacks {target.name}!"
     if random.random() < CRIT_CHANCE:
         dmg = round(dmg * 1.5)
@@ -32,6 +32,18 @@ def attack(user, target):
     out = [(msg, [(target, str(dmg), "damage")])]
     if not target.alive:
         out.append((f"{target.name} is defeated!", []))
+    return out
+
+
+def use_skill(user, skill_id, targets):
+    """A trained move. The menu only offers it to someone with the MP; it never draws on the body."""
+    skill = data.skills()[skill_id]
+    user.mp -= skill["cost"]
+    out = [(f"{user.name} uses {skill['name']}!", [])]
+    for t in targets:
+        for _ in range(skill.get("hits", 1)):
+            if t.alive:
+                out += attack(user, t, skill["power"])
     return out
 
 
