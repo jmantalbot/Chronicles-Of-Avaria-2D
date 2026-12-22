@@ -44,7 +44,12 @@ class Combatant:
         return self.hp - before
 
     def equip(self, weapon_id):
-        """Take up a weapon. How it is drawn, on the map and in battle, follows from it."""
+        """Take up a weapon in place of the last. It changes the bearer's stats and how they are drawn."""
+        old = data.weapons()[self.weapon]["stats"] if self.weapon else {}
+        for stat, bonus in old.items():
+            setattr(self, stat, getattr(self, stat) - bonus)
+        for stat, bonus in data.weapons()[weapon_id]["stats"].items():
+            setattr(self, stat, getattr(self, stat) + bonus)
         self.weapon = weapon_id
         self.look = {**self.look, **data.weapons()[weapon_id]["look"]}
 

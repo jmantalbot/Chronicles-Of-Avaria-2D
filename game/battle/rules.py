@@ -9,7 +9,7 @@ from game import data
 
 CRIT_CHANCE = 1 / 16
 FLEE_CHANCE = 0.6
-GUARD = 0.5  # share of an attack that gets through to someone defending
+GUARD = 0.5  # share of an attack that gets through to someone defending, unless their weapon says otherwise
 BATTLE_PARTY_SIZE = 4  # who fights; anyone after them waits in reserve
 HP_PER_MISSING_VIGOR = 2  # "To every act of magic, there is a cost."
 
@@ -25,7 +25,8 @@ def attack(user, target):
         dmg = round(dmg * 1.5)
         msg = f"{user.name} lands a critical hit on {target.name}!"
     if target.guarding:
-        dmg = max(1, round(dmg * GUARD))
+        weapon = data.weapons().get(target.weapon, {})
+        dmg = max(1, round(dmg * weapon.get("guard", GUARD)))
         msg = f"{target.name} turns aside part of {user.name}'s blow!"
     target.hp = max(0, target.hp - dmg)
     out = [(msg, [(target, str(dmg), "damage")])]
