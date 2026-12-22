@@ -25,6 +25,7 @@ class Combatant:
     hp: int = -1
     vg: int = -1
     is_enemy: bool = False
+    guarding: bool = False  # chose Defend; lasts until their next turn
 
     def __post_init__(self):
         if self.hp < 0:

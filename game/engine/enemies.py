@@ -40,6 +40,11 @@ SHROUD = [(6, 4, 10), (14, 8, 16), (24, 10, 22), (38, 14, 30), (54, 20, 40)]
 BONE = [(40, 34, 40), (72, 64, 64), (108, 100, 90), (150, 140, 120), (190, 180, 158)]
 BLOODSTEEL = [(18, 10, 18), (40, 20, 28), (70, 44, 52), (108, 92, 100), (168, 160, 166)]
 EBONY = [(12, 8, 14), (24, 16, 22), (38, 28, 32), (56, 42, 44), (76, 60, 58)]
+GREATCOAT = [(16, 10, 18), (34, 18, 26), (56, 28, 34), (80, 42, 44), (108, 62, 58)]
+FAIR = [(52, 32, 36), (96, 62, 56), (142, 100, 80), (180, 134, 106), (208, 166, 136)]
+FLAX = [(44, 34, 32), (82, 64, 48), (122, 98, 66), (158, 130, 88), (190, 164, 118)]
+SMOCK = [(24, 26, 36), (42, 46, 58), (66, 70, 82), (92, 96, 106), (120, 122, 128)]
+APRON = [(26, 18, 20), (46, 32, 28), (70, 48, 36), (96, 68, 48), (124, 92, 64)]
 VOID = (6, 2, 10)
 
 
@@ -527,7 +532,160 @@ def _aicra():
     return _finish(c, (12, 4, 14), rim=(96, 30, 44), rim_mix=0.35)
 
 
-MAKERS = {"pirate": _pirate, "brute": _brute, "aicra": _aicra}
+# ---------------------------------------------------------------- Pirate Captain
+def _captain():
+    c = Canvas(SIZE, SIZE, "captain")
+    # Far arm: a boarding hook hangs from his fist.
+    arm_f = c.part(GREATCOAT, 5, folds=0.5, bias=-0.2)
+    c.stroke(arm_f, [(31, 33, 7), (22, 45, 6), (18, 55, 5)])
+    hook = c.part(IRON, 1.5, kind="metal")
+    c.stroke(hook, [(16, 57, 1.6), (15, 74, 1.5)])
+    c.ellipse(hook, (7, 70, 11, 13), 2)
+    c.erase([(5, 69), (13, 69), (12, 77), (5, 78)])
+    glove_f = c.part(LEATHER, 3, kind="leather", bias=-0.1)
+    c.ellipse(glove_f, (12, 52, 10, 9))
+    # High sea boots.
+    leg_b = c.part(WOOL, 5, folds=0.4, bias=-0.2)
+    c.stroke(leg_b, [(39, 60, 6), (34, 72, 5.4), (30, 82, 5)])
+    boot_b = c.part(LEATHER, 4, kind="leather", bias=-0.15)
+    c.poly(boot_b, [(24, 71), (39, 72), (37, 89), (39, 93), (18, 93), (19, 89), (25, 87)])
+    leg_f = c.part(WOOL, 5, folds=0.4)
+    c.stroke(leg_f, [(51, 60, 6.5), (57, 72, 5.6), (60, 82, 5)])
+    boot_f = c.part(LEATHER, 4, kind="leather")
+    c.poly(boot_f, [(50, 71), (66, 71), (66, 87), (75, 89), (76, 93), (53, 93)])
+    fold = c.part(LEATHER, 2, kind="leather", bias=0.12)
+    c.poly(fold, [(49, 69), (67, 69), (67, 75), (50, 75)])
+    c.poly(fold, [(23, 70), (39, 70), (39, 75), (23, 75)])
+    # The greatcoat: long tails blown back, high collar.
+    tails = c.part(GREATCOAT, 6, folds=1.3, fold_len=8, fold_dir=(1, 0.12))
+    c.poly(tails, [(29, 50), (56, 50), (63, 70), (61, 82), (55, 78), (51, 64), (45, 60), (38, 74), (27, 84),
+                   (15, 86), (20, 70)])
+    waist = c.part(WOOL, 5, folds=0.4)
+    c.poly(waist, [(42, 30), (55, 30), (56, 54), (42, 54)])
+    coat = c.part(GREATCOAT, 7, folds=0.5, fold_len=10, fold_dir=(1, -0.2))
+    c.poly(coat, [(27, 28), (46, 27), (44, 42), (46, 56), (28, 56), (25, 40)])
+    lapel = c.part(GREATCOAT, 3, bias=0.12)
+    c.poly(lapel, [(52, 28), (58, 30), (60, 42), (57, 55), (53, 55), (54, 42)])
+    sash = c.part(RED, 2.5, folds=0.8, fold_len=4, fold_dir=(0.2, 1), bias=0.05)
+    c.poly(sash, [(27, 50), (58, 49), (58, 57), (27, 58)])
+    c.stroke(sash, [(34, 56, 3), (31, 66, 2.6), (32, 75, 1.4)])
+    collar = c.part(FUR, 4, kind="fur")
+    c.ellipse(collar, (24, 21, 37, 13))
+    c.tufts(collar, 26, 59, 32, 4, 3, lean=-0.2)
+    # Head: gaunt, one eye, an iron-grey beard, a broad black hat.
+    face = c.part(SKIN, 4, kind="skin", bias=-0.04)
+    c.poly(face, [(38, 11), (52, 11), (54, 16), (58, 20), (55, 23), (54, 28), (47, 31), (38, 30), (36, 20)])
+    beard = c.part(WOOL, 3, kind="fur", folds=0.5, fold_len=3, fold_dir=(1, 0.1), bias=0.16)
+    c.poly(beard, [(38, 20), (42, 23), (47, 25), (55, 24), (57, 29), (54, 38), (49, 42), (43, 36), (38, 30)])
+    crown = c.part(EBONY, 5, kind="leather", bias=0.05)
+    c.poly(crown, [(35, 11), (36, 3), (42, 0), (50, 1), (55, 5), (55, 11)])
+    brim = c.part(EBONY, 2.5, kind="leather", bias=0.12)
+    c.poly(brim, [(25, 6), (30, 9), (44, 10), (58, 9), (65, 11), (60, 15), (44, 16), (31, 14)])
+    # The heavy cutlass, raised.
+    blade = c.part(STEEL, 1.8, kind="metal", line=False)
+    c.poly(blade, [(68, 41), (70, 32), (73, 22), (77, 12), (82, 3), (89, 1), (90, 8), (87, 17), (82, 27),
+                   (77, 36), (74, 43)])
+    arm_n = c.part(GREATCOAT, 5.5, folds=0.5)
+    c.stroke(arm_n, [(55, 33, 7), (62, 42, 6), (66, 46, 5)])
+    cuff = c.part(BRASS, 2, kind="cloth", bias=-0.1)
+    c.stroke(cuff, [(64, 42, 5.4), (66, 46, 5.4)])
+    guard = c.part(BRASS, 1.5, kind="metal")
+    c.poly(guard, [(63, 40), (78, 43), (77, 47), (63, 44)])
+    c.ellipse(guard, (64, 45, 12, 9), 2)
+    glove = c.part(LEATHER, 2.5, kind="leather")
+    c.ellipse(glove, (65, 41, 9, 9))
+
+    c.shade([(36, 15), (60, 15), (59, 19), (36, 19)], -1)       # under the brim
+    c.shade([(27, 29), (58, 29), (58, 34), (27, 34)], -1)       # under the collar
+    c.shade([(27, 57), (59, 56), (60, 61), (27, 62)], -1)       # under the sash
+    c.line((46, 17), (55, 20), (14, 10, 16))                    # the eyepatch and its cord
+    c.line((38, 14), (46, 17), (14, 10, 16))
+    for y in (18, 19, 20):
+        c.line((49, y), (52, y), (14, 10, 16))
+    c.line((55, 18), (56, 18), (150, 144, 136))                 # the one good eye
+    c.px(56, 18, (24, 14, 24))
+    c.line((41, 20), (43, 26), SKIN[1])
+    c.px(38, 24, BRASS[4])
+    for y in (33, 39, 45):                                      # brass buttons down the coat
+        c.px(56, y, BRASS[4])
+        c.px(56, y + 1, BRASS[1])
+    c.line((33, 8), (56, 9), BRASS[2])                          # a tarnished hatband
+    c.line((71, 38), (83, 5), STEEL[4])
+    c.line((80, 24), (83, 23), STEEL[0])                        # notches in the edge
+    c.line((84, 16), (86, 15), STEEL[0])
+    return _finish(c)
+
+
+# ---------------------------------------------------------------- Daniel Danska
+def _daniel():
+    """The blacksmith, sparring: a blunt practice blade held low, his other hand open at his side."""
+    c = Canvas(SIZE, SIZE, "daniel")
+    arm_f = c.part(SMOCK, 5, folds=0.5, bias=-0.15)
+    c.stroke(arm_f, [(30, 34, 8), (23, 44, 6.6)])
+    fore_f = c.part(FAIR, 4, kind="skin", bias=-0.12)
+    c.stroke(fore_f, [(23, 45, 5.6), (18, 57, 4.8)])
+    c.ellipse(fore_f, (12, 55, 11, 11))
+    leg_b = c.part(WOOL, 5, folds=0.5, bias=-0.1)
+    c.stroke(leg_b, [(37, 62, 7), (33, 76, 6), (30, 85, 5.6)])
+    boot_b = c.part(LEATHER, 4, kind="leather", bias=-0.1)
+    c.poly(boot_b, [(23, 80), (37, 80), (38, 93), (16, 93), (17, 89), (23, 87)])
+    leg_f = c.part(WOOL, 5, folds=0.5)
+    c.stroke(leg_f, [(52, 62, 7.4), (58, 75, 6.4), (60, 85, 5.8)])
+    boot_f = c.part(LEATHER, 4, kind="leather")
+    c.poly(boot_f, [(53, 80), (67, 80), (68, 87), (76, 89), (77, 93), (52, 93)])
+    body = c.part(SMOCK, 9, folds=0.6, fold_len=11, fold_dir=(1, -0.2))
+    c.poly(body, [(27, 30), (57, 29), (62, 38), (61, 58), (60, 66), (28, 67), (26, 56), (24, 40)])
+    apron = c.part(APRON, 6, kind="leather", folds=0.5, fold_len=13, fold_dir=(1, 0.1))
+    c.poly(apron, [(41, 35), (58, 34), (61, 48), (62, 62), (65, 79), (38, 80), (36, 62), (38, 48)])
+    belt = c.part(LEATHER, 2, kind="leather")
+    c.poly(belt, [(26, 55), (62, 53), (62, 59), (26, 61)])
+    strap = c.part(LEATHER, 1.6, kind="leather")
+    c.stroke(strap, [(42, 36, 1.8), (39, 29, 1.8)])
+    c.stroke(strap, [(57, 35, 1.8), (54, 29, 1.8)])
+    neck = c.part(FAIR, 4, kind="skin", bias=-0.15)
+    c.poly(neck, [(40, 24), (52, 24), (54, 32), (39, 32)])
+    # Long ash-blond hair tied back, a full beard.
+    tail = c.part(FLAX, 3, kind="fur", folds=0.25, fold_len=4, fold_dir=(1, 0.1), bias=-0.08)
+    c.stroke(tail, [(36, 14, 4), (33, 22, 3.4), (32, 31, 1.6)])
+    face = c.part(FAIR, 5, kind="skin")
+    c.poly(face, [(38, 8), (52, 8), (55, 13), (56, 17), (58, 20), (56, 22), (55, 28), (47, 31), (38, 28)])
+    beard = c.part(FLAX, 3.5, kind="fur", folds=0.25, fold_len=4, fold_dir=(1, 0.1), bias=-0.03)
+    c.poly(beard, [(38, 18), (42, 22), (48, 25), (56, 24), (58, 29), (55, 36), (49, 39), (42, 34), (38, 27)])
+    hair = c.part(FLAX, 5, folds=0.35, fold_len=5, fold_dir=(0.25, 1), bias=0.02)
+    c.poly(hair, [(35, 18), (34, 10), (37, 4), (44, 1), (51, 2), (55, 7), (54, 9), (47, 8), (42, 12), (41, 20),
+                  (37, 21)])
+    ear = c.part(FAIR, 2, kind="skin", bias=0.05)
+    c.ellipse(ear, (39, 14, 5, 7))
+    blade = c.part(IRON, 1.8, kind="metal", line=False, bias=0.12)
+    c.poly(blade, [(73, 53), (76, 53), (92, 25), (93, 20), (89, 22)])
+    arm_n = c.part(SMOCK, 5.5, folds=0.5)
+    c.stroke(arm_n, [(57, 34, 8), (64, 44, 6.8)])
+    fore_n = c.part(FAIR, 4, kind="skin")
+    c.stroke(fore_n, [(64, 45, 5.8), (70, 55, 4.8)])
+    hilt = c.part(LEATHER, 1.6, kind="leather")
+    c.stroke(hilt, [(69, 62, 1.7), (75, 52, 1.7)])
+    guard = c.part(IRON, 1.5, kind="metal", bias=0.1)
+    c.stroke(guard, [(70, 50, 1.6), (79, 55, 1.6)])
+    c.ellipse(fore_n, (66, 53, 10, 9))
+
+    c.shade([(39, 30), (56, 30), (56, 34), (39, 34)], -1)       # under the beard
+    c.shade([(26, 61), (62, 59), (62, 63), (26, 65)], -1)
+    c.line((46, 14), (49, 15), FLAX[1])                         # heavy, level brows
+    c.line((52, 15), (56, 14), FLAX[1])
+    c.px(47, 17, (190, 184, 172))
+    c.px(48, 17, (40, 34, 36))
+    c.px(54, 17, (190, 184, 172))
+    c.px(55, 17, (40, 34, 36))
+    c.line((44, 19), (46, 20), FAIR[1])                         # lines carved by heat
+    c.line((50, 26), (55, 26), (70, 44, 42))
+    for x, y in ((45, 44), (52, 50), (47, 68), (57, 71), (43, 74)):
+        c.line((x, y), (x + 2, y + 1), APRON[0])                # scorch marks
+    c.line((69, 55), (74, 56), FAIR[1])
+    c.line((69, 58), (74, 59), FAIR[1])
+    return _finish(c, rim=(150, 84, 48), rim_mix=0.35)
+
+
+MAKERS = {"pirate": _pirate, "brute": _brute, "aicra": _aicra, "captain": _captain, "daniel": _daniel}
 
 
 def enemy(name):

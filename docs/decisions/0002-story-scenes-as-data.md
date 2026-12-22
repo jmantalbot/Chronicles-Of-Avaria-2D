@@ -16,7 +16,9 @@ A scene plays once, when its trigger happens and its flags allow:
 
 - **Triggers (`on`):** `{"enter": map}`, `{"talk": npc name}`, `{"step": map, "at": [[x, y], ...]}`.
 - **Flags:** a scene's `id` becomes a flag as it starts. `if` and `unless` work the same on scenes, NPCs, warps and `data/defeat.json`. A warp whose flags aren't met says its `closed` lines instead.
-- **Steps (`do`):** `say` (with `by`), `card`, `warp` (with `at`, `facing`), `set`, `party`, `goal`, `italos`, `give`, `heal`, `losing_battle` (enemy ids, with `more` and `defeat` lines).
+- **Steps (`do`):** `say` (with `by`), `card`, `warp` (with `at`, `facing`), `set`, `party`, `goal`, `italos`, `give`, `heal`, `losing_battle`, `sparring`.
+  - `losing_battle`: enemy ids. When they fall, the `then` group arrives with the line `more`, again and again; `defeat` is the closing line. Items used are given back.
+  - `sparring`: enemy ids, with `lessons` (each a command to `do` and the lines to `say` first) and `end` lines. Only the lesson's command can be chosen.
 - **Cutting to a new place:** `warp`, then `card`: the card shows before the map fades in.
 - **Doors:** a warp on a solid tile is taken by facing it and pressing confirm.
 

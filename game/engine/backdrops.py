@@ -489,7 +489,219 @@ def _title(w, h):
     return s
 
 
-MAKERS = {"snowfield": _snowfield, "title": _title}
+# ------------------------------------------------------------------ the beach, the night of the raid
+
+
+SEA = [(8, 10, 18), (12, 15, 26), (17, 22, 35), (24, 31, 46), (34, 43, 60)]
+BASALT = [(9, 9, 15), (15, 15, 23), (23, 23, 33), (33, 34, 45), (47, 49, 61), (66, 69, 82)]
+EMBER = [(44, 18, 20), (92, 34, 24), (160, 70, 32), (216, 128, 52), (246, 206, 122)]
+
+
+def _glow(px, w, h, cx, cy, radius, strength, squash=1.0):
+    """Firelight falling on what is already painted, in dithered steps."""
+    for y in range(max(0, int(cy - radius * squash)), min(h, int(cy + radius * squash))):
+        for x in range(max(0, cx - radius), min(w, cx + radius)):
+            d = math.hypot(x - cx, (y - cy) / squash) / radius
+            v = (1 - d) * strength * 4
+            if v <= 0:
+                continue
+            k = (int(v) + (v % 1 > _thr(x, y))) / 4
+            c = px[x, y]
+            r, g, b = (c >> 16) & 255, (c >> 8) & 255, c & 255
+            px[x, y] = (min(255, int(r + 120 * k)), min(255, int(g + 52 * k)), min(255, int(b + 14 * k)))
+
+
+def _bonfire(s, x, base, size, seed):
+    """A pirate fire: oil burning on a heap of driftwood."""
+    r = rnd("bonfire", seed)
+    for i in range(7):
+        a = -0.9 + i * 0.3
+        pygame.draw.line(s, (20, 14, 18), (x + a * size, base), (x - a * size * 0.4, base - size * 0.5), 3)
+        pygame.draw.line(s, (60, 38, 30), (x + a * size, base - 1), (x - a * size * 0.4, base - size * 0.5 - 1))
+    for k, color in enumerate(EMBER[1:]):
+        shrink = 1 - k * 0.22
+        for i in range(-3, 4):
+            fx = x + i * size * 0.2 * shrink
+            top = base - size * shrink * (2.3 - abs(i) * 0.45) * (0.8 + 0.4 * r.random())
+            wd = size * 0.26 * shrink
+            lean = size * 0.18
+            pygame.draw.polygon(s, color, [(fx - wd, base - 3), (fx - wd * 0.8, base - size * 0.5), (fx + lean, top),
+                                           (fx + wd, base - size * 0.5), (fx + wd, base - 3)])
+    for _ in range(int(size * 1.4)):
+        ex, ey = x + r.randint(-size, size + 14), base - r.randint(size, size * 5)
+        s.fill(EMBER[r.randint(1, 3)], (ex, ey, 1, 1))
+
+
+def _galley(s, x, y):
+    """The pirates' ship lying off the rocks: a black hull, furled sail, two lamps."""
+    hull, lit = (7, 7, 13), (24, 26, 38)
+    pygame.draw.polygon(s, hull, [(x - 88, y - 20), (x - 70, y - 13), (x + 58, y - 13), (x + 84, y - 27),
+                                  (x + 72, y + 2), (x - 66, y + 2)])
+    pygame.draw.polygon(s, hull, [(x + 52, y - 14), (x + 54, y - 25), (x + 82, y - 28), (x + 80, y - 12)])
+    pygame.draw.lines(s, lit, False, [(x - 88, y - 21), (x - 70, y - 14), (x + 52, y - 14), (x + 54, y - 26),
+                                      (x + 83, y - 28)])
+    pygame.draw.line(s, (16, 16, 25), (x - 68, y - 7), (x + 74, y - 7))
+    for mx, top in ((x - 32, 60), (x + 24, 72)):
+        pygame.draw.line(s, hull, (mx, y - 13), (mx, y - top), 2)
+        pygame.draw.line(s, hull, (mx - 27, y - top + 12), (mx + 27, y - top + 9), 3)
+        pygame.draw.line(s, lit, (mx - 27, y - top + 10), (mx + 27, y - top + 7))
+        for dx in (-44, -22, 22, 44):
+            pygame.draw.line(s, (13, 13, 21), (mx, y - top + 2), (mx + dx, y - 14))
+    for i in range(9):  # oars at rest
+        ox = x - 54 + i * 12
+        pygame.draw.line(s, (15, 15, 23), (ox, y - 5), (ox - 7, y + 5))
+    for lx, ly in ((x + 79, y - 34), (x - 84, y - 26)):
+        s.fill(EMBER[2], (lx - 1, ly - 1, 3, 4))
+        s.fill(EMBER[4], (lx, ly, 1, 2))
+
+
+def _beach(w, h, fires=0):
+    s = pygame.Surface((w, h))
+    horizon, shore = 92, 142
+    px = pygame.PixelArray(s)
+    for y in range(horizon):
+        for x in range(w):
+            px[x, y] = _band(NIGHT_SKY[:5], (y / horizon) ** 1.3 + 0.05 * math.sin(x * 0.011), x, y)
+    r = rnd("raid-stars")
+    for _ in range(46):
+        px[r.randrange(w), r.randrange(60)] = r.choice(((58, 62, 84), (96, 102, 126)))
+    _clouds(px, w, 0, 74, 26, "raid")
+    for y in range(horizon, shore + 14):
+        for x in range(w):
+            t = (y - horizon) / (shore - horizon)
+            v = 0.34 + 0.2 * t + 0.16 * math.sin(x * 0.05 + y * 0.9 + 3 * math.sin(x * 0.013 + y * 0.2))
+            px[x, y] = _band(SEA, v, x, y)
+    px.close()
+    # Headlands closing the bay, and the ship between them.
+    for pts in ([(0, 60), (34, 66), (52, 84), (92, 92), (104, 97), (0, 99)],
+                [(w, 40), (w - 60, 52), (w - 92, 74), (w - 150, 86), (w - 176, 97), (w, 99)]):
+        pygame.draw.polygon(s, (10, 10, 17), pts)
+        pygame.draw.lines(s, (30, 33, 46), False, pts[:4])
+    _galley(s, 330, 112)
+    px = pygame.PixelArray(s)
+    # Black volcanic shingle, thinly snowed, with foam along its edge.
+    edge = _noise1("raid-shore", w, 23)
+    for x in range(w):
+        y0 = shore - 7 + int(edge[x] * 13)
+        for y in range(y0, h):
+            t = (y - y0) / (h - y0)
+            wave = 0.09 * math.sin(x * 0.021 + y * 0.06) + 0.05 * math.sin(x * 0.07 - y * 0.11)
+            px[x, y] = _band(BASALT[1:5], 0.62 - 0.4 * t + wave, x, y)
+        px[x, y0] = (128, 138, 156)
+        px[x, y0 + 1] = (74, 82, 102) if x % 5 else (128, 138, 156)
+        if (x // 7) % 3:
+            px[x, y0 - 5] = (50, 58, 78)
+    r = rnd("raid-shingle")
+    for _ in range(620):
+        y = shore + 12 + int(r.random() ** 1.3 * (h - shore - 16))
+        x, n = r.randrange(w - 12), 2 + int((y - shore) * 0.035 * r.random() * 2)
+        snowy = r.random() < 0.34
+        for i in range(n):
+            px[x + i, y] = (94, 102, 122) if snowy else BASALT[4]
+            px[x + i, y + 1] = BASALT[0]
+    px.close()
+    for cx, cy, rw, rh in ((36, 170, 54, 34), (604, 168, 62, 40), (556, 150, 30, 18), (96, 152, 26, 14),
+                           (450, 146, 22, 11)):
+        pygame.draw.polygon(s, BASALT[0], [(cx - rw, cy), (cx - rw * 0.5, cy - rh * 0.8), (cx - 2, cy - rh),
+                                           (cx + rw * 0.6, cy - rh * 0.55), (cx + rw, cy)])
+        pygame.draw.polygon(s, BASALT[3], [(cx - rw * 0.8, cy - 2), (cx - rw * 0.45, cy - rh * 0.72),
+                                           (cx - 3, cy - rh + 3), (cx - rw * 0.1, cy - rh * 0.4), (cx - rw * 0.3, cy - 2)])
+        pygame.draw.line(s, (112, 120, 140), (cx - rw * 0.45, cy - rh * 0.76), (cx - 3, cy - rh + 1), 2)
+    spots = ((214, 156, 15), (286, 150, 12))[:fires]
+    for i, (x, y, size) in enumerate(spots):
+        _bonfire(s, x, y, size, i)
+    px = pygame.PixelArray(s)
+    for x, y, size in spots:
+        _glow(px, w, h, x, y + 6, size * 11, 0.62, squash=0.6)
+    px.close()
+    return s
+
+
+# ------------------------------------------------------------------ Daniel Danska's forge
+
+
+STONE = [(14, 12, 18), (22, 19, 26), (32, 28, 35), (44, 39, 45), (58, 51, 55), (76, 66, 66)]
+TIMBER = [(15, 11, 15), (26, 19, 21), (40, 29, 28), (57, 41, 35), (78, 57, 44)]
+
+
+def _forge(w, h):
+    s = pygame.Surface((w, h))
+    floor = 150
+    r = rnd("forge")
+    # Log walls between heavy posts.
+    for i, y in enumerate(range(0, floor, 15)):
+        s.fill(TIMBER[1 + i % 2], (0, y, w, 15))
+        s.fill(TIMBER[3], (0, y + 2, w, 1))
+        s.fill(TIMBER[0], (0, y + 13, w, 2))
+        for _ in range(16):
+            x = r.randrange(w)
+            s.fill(TIMBER[0], (x, y + r.randint(4, 11), r.randint(8, 34), 1))
+    for x in (6, 168, 448, 612):
+        s.fill(TIMBER[0], (x - 2, 0, 26, floor))
+        s.fill(TIMBER[2], (x, 0, 20, floor))
+        s.fill(TIMBER[4], (x + 1, 0, 2, floor))
+        s.fill(TIMBER[1], (x + 14, 0, 6, floor))
+    s.fill(TIMBER[0], (0, 0, w, 20))
+    s.fill(TIMBER[2], (0, 0, w, 15))
+    s.fill(TIMBER[3], (0, 13, w, 2))
+    # The hearth: a stone chimney breast with the coals burning under an arch.
+    s.fill(STONE[1], (226, 0, 168, floor + 4))
+    for row, y in enumerate(range(0, floor + 4, 13)):
+        for x in range(226 - (row % 2) * 13, 394, 26):
+            left, right = max(226, x), min(394, x + 25)
+            if right - left > 3:
+                s.fill(STONE[r.randint(2, 4)], (left, y, right - left - 1, 12))
+                s.fill(STONE[5], (left, y, right - left - 1, 1))
+                s.fill(STONE[1], (left, y + 10, right - left - 1, 2))
+    pygame.draw.ellipse(s, STONE[0], (254, 62, 112, 92))
+    s.fill(STONE[0], (254, 104, 112, 50))
+    pygame.draw.ellipse(s, (34, 13, 16), (261, 70, 98, 80))
+    s.fill((34, 13, 16), (261, 108, 98, 44))
+    for k, color in enumerate(EMBER[1:]):
+        for i in range(-5, 6):
+            fx, shrink = 310 + i * 8 * (1 - k * 0.14), 1 - k * 0.23
+            top = 142 - 46 * shrink * (1.15 - abs(i) * 0.13) * (0.7 + 0.5 * r.random())
+            pygame.draw.polygon(s, color, [(fx - 7 * shrink, 146), (fx + 2, top), (fx + 7 * shrink, 146)])
+    for _ in range(130):
+        s.fill(r.choice(EMBER[:4]), (264 + r.randrange(92), 142 + r.randrange(9), 3, 2))
+    s.fill(STONE[4], (244, 151, 132, 7))
+    s.fill(STONE[5], (244, 151, 132, 1))
+    # Blades on the wall, tongs and hammers opposite. One peg stands empty.
+    for i in range(5):
+        x, tall = 52 + i * 22, 52 + (i * 17) % 16
+        if i == 3:
+            s.fill(TIMBER[4], (x, 40, 3, 3))
+            continue
+        s.fill((84, 90, 104), (x, 44, 3, tall))
+        s.fill((146, 152, 164), (x, 44, 1, tall))
+        s.fill((104, 82, 52), (x - 4, 42, 11, 3))
+        s.fill((50, 34, 30), (x, 33, 3, 9))
+    s.fill(TIMBER[4], (482, 40, 116, 4))
+    s.fill(TIMBER[0], (482, 44, 116, 2))
+    for i in range(6):
+        x = 490 + i * 19
+        s.fill((62, 64, 76), (x, 45, 2, 34 + i * 5 % 13))
+        if i % 2:
+            s.fill((78, 82, 94), (x - 4, 75, 11, 7))
+        else:
+            s.fill((62, 64, 76), (x + 4, 45, 2, 30))
+    # The flagged floor, running back into the dark.
+    px = pygame.PixelArray(s)
+    for y in range(floor + 4, h):
+        depth = (y - floor + 26) / 40
+        band = int(6 * math.log(depth * 4))
+        for x in range(w):
+            u = (x - w / 2) / depth / 34 + (band % 2) * 0.5
+            seam = abs(u - round(u)) < 0.03 / depth or int(6 * math.log((y - floor + 25) / 40 * 4)) != band
+            tone = 0.5 - 0.3 * (y - floor) / (h - floor) + 0.1 * math.sin(math.floor(u) * 5.1 + band * 2.3)
+            px[x, y] = STONE[0] if seam else _band(STONE[1:5], tone, x, y)
+    _glow(px, w, h, 310, 138, 280, 0.42, squash=0.62)
+    px.close()
+    return s
+
+
+MAKERS = {"snowfield": _snowfield, "title": _title, "beach": _beach,
+          "beach_fires": lambda w, h: _beach(w, h, fires=2), "forge": _forge}
 
 
 def backdrop(name, w, h):

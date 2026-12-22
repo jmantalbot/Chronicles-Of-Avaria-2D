@@ -88,9 +88,9 @@ class Overworld(Scene):
                 state.items[item] = state.items.get(item, 0) + count
         elif "heal" in step:
             self.rest()
-        elif "losing_battle" in step:
+        elif "losing_battle" in step or "sparring" in step:
             from game.scenes.battle import BattleIntro  # avoid an import cycle
-            self.app.push(BattleIntro(self.app, step["losing_battle"], losing=step))
+            self.app.push(BattleIntro(self.app, step.get("losing_battle") or step["sparring"], step=step))
         else:
             raise ValueError(f"unknown story step: {step}")
 

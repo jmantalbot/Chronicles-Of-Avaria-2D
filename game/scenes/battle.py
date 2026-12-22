@@ -39,9 +39,13 @@ PARTY_SLOTS = {
 }
 
 
-def _pad(w, h):
-    """A snowy platform: a lit oval with a shaded rim, like a battle stage."""
+def _pad(w, h, snowy):
+    """A snowy platform: a lit oval with a shaded rim, like a battle stage. Elsewhere, only shade."""
     s = pygame.Surface((w, h), pygame.SRCALPHA)
+    if not snowy:
+        pygame.draw.ellipse(s, (8, 6, 14, 90), (0, 0, w, h))
+        pygame.draw.ellipse(s, (8, 6, 14, 130), (w // 8, h // 8, w * 3 // 4, h * 3 // 4))
+        return s
     pygame.draw.ellipse(s, (44, 46, 64, 150), (0, 0, w, h))
     pygame.draw.ellipse(s, (96, 102, 124, 190), (4, 2, w - 8, h - 8))
     pygame.draw.ellipse(s, (122, 128, 150, 200), (w // 6, 4, w * 2 // 3, h - 16))
@@ -52,16 +56,16 @@ class BattleIntro(Scene):
     """A quick flash before the battle starts, like stepping into tall grass."""
     transparent = True
 
-    def __init__(self, app, enemy_ids, on_defeat=None, losing=None):
+    def __init__(self, app, enemy_ids, on_defeat=None, step=None):
         super().__init__(app)
-        self.enemy_ids, self.on_defeat, self.losing = enemy_ids, on_defeat, losing
+        self.enemy_ids, self.on_defeat, self.step = enemy_ids, on_defeat, step
         self.t = 0.0
 
     def update(self, dt):
         self.t += dt
         if self.t >= 0.7:
             self.app.pop()
-            self.app.push(Battle(self.app, self.enemy_ids, self.on_defeat, self.losing))
+            self.app.push(Battle(self.app, self.enemy_ids, self.on_defeat, self.step))
 
     def draw(self, surf):
         if int(self.t * 10) % 2 == 0:
@@ -72,13 +76,22 @@ class BattleIntro(Scene):
 
 
 class Battle(Scene):
-    """`losing` is a story step for a fight that only ends in defeat: whenever the enemies
-    fall, more of them arrive ("more"), until the party is down ("defeat")."""
+    """A battle. Story battles pass their `step` (see docs/decisions/0002-story-scenes-as-data.md):
 
-    def __init__(self, app, enemy_ids, on_defeat=None, losing=None):
+    - "losing_battle" only ends in defeat: whenever the enemies fall, the "then" group arrives.
+    - "sparring" teaches: each lesson allows one command, and the bout ends after the last.
+    """
+
+    def __init__(self, app, enemy_ids, on_defeat=None, step=None):
         super().__init__(app)
         self.state = app.state
-        self.enemy_ids, self.losing = enemy_ids, losing
+        step = step or {}
+        self.losing = step if "losing_battle" in step else None
+        self.sparring = step if "sparring" in step else None
+        self.lessons = list(step.get("lessons", []))
+        self.taught = False  # the current lesson has been explained
+        self.wait = False    # messages wait for a button press
+        self.bag = dict(self.state.items)  # given back after a battle that couldn't be won
         self.party = self.state.party[:rules.BATTLE_PARTY_SIZE]
         self.enemies = [make_enemy(e) for e in enemy_ids]
         self._name_duplicates()
@@ -91,9 +104,10 @@ class Battle(Scene):
         self.dying = {}      # enemy -> seconds of fade-out left
         self.gone = set()    # enemies that have faded away
         self.t = 0.0
-        self.backdrop = data.map_data(app.state.map_id).get("battle_bg", "snowfield")
+        self.backdrop = step.get("backdrop") or data.map_data(app.state.map_id).get("battle_bg", "snowfield")
         self.shadow = pixel.shadow(56, 12, alpha=110)
-        self.pads = [(_pad(w, h), (x - w // 2, y - h // 2)) for x, y, w, h in (ENEMY_PAD, PARTY_PAD)]
+        snowy = self.backdrop == "snowfield"
+        self.pads = [(_pad(w, h, snowy), (x - w // 2, y - h // 2)) for x, y, w, h in (ENEMY_PAD, PARTY_PAD)]
         self.queue = []
         self.actor = None
         self.mode = "messages"
@@ -115,7 +129,8 @@ class Battle(Scene):
                 e.name = f"{e.name} {'ABC'[seen[e.name] - 1]}"
 
     # ------------------------------------------------------- turn flow
-    def say(self, results):
+    def say(self, results, wait=False):
+        self.wait = wait
         for msg, popups in results:
             self.messages.append((msg, popups))
         self.mode = "messages"
@@ -148,6 +163,7 @@ class Battle(Scene):
             self.actor = self.queue.pop(0)
             if self.actor.alive and (self.actor.is_enemy or self.actor in self.party):
                 break
+        self.actor.guarding = False
         if self.actor.is_enemy:
             self.after_messages = self.next_turn
             self.say(rules.enemy_turn(self.actor, self.party))
@@ -172,19 +188,38 @@ class Battle(Scene):
         return joined
 
     def open_commands(self):
-        has_items = bool(self.state.items)
-        self.menu = ui.Menu(["Fight", "Eldera", "Item", "Swap", "Flee"],
-                            [True, bool(self.actor.spells), has_items, bool(self.reserve()), not self.losing])
+        if self.sparring and not self.lessons:
+            self.after_messages = self.end
+            return self.say([(line, []) for line in self.sparring["end"]], wait=True)
+        if self.lessons and not self.taught:
+            self.taught = True
+            self.after_messages = self.open_commands
+            return self.say([(line, []) for line in self.lessons[0]["say"]], wait=True)
+        options = {"Fight": True, "Defend": True}
+        if self.actor.spells:
+            options["Eldera"] = True
+        options["Item"] = bool(self.state.items)
+        if self.reserve():
+            options["Swap"] = True
+        options["Flee"] = not self.losing
+        if self.lessons:
+            options = {o: o == self.lessons[0]["do"] for o in options}
+        self.menu = ui.Menu(list(options), list(options.values()))
+        self.menu.index = list(options.values()).index(True)
         self.mode = "command"
 
     def act(self, results):
+        if self.lessons:
+            self.lessons.pop(0)
+            self.taught = False
         self.after_messages = self.next_turn
         self.say(results)
 
     def reinforce(self):
-        self.enemies = [make_enemy(e) for e in self.enemy_ids]
+        self.enemies = [make_enemy(e) for e in self.losing["then"]]
         self._name_duplicates()
         self.queue = []
+        self.gone.clear()
         self.after_messages = self.next_turn
         self.say([(self.losing["more"], [])])
 
@@ -207,6 +242,8 @@ class Battle(Scene):
         self.app.pop()
 
     def end_defeat(self):
+        if self.losing:
+            self.state.items = self.bag
         self.app.pop()
         if self.on_defeat:
             self.on_defeat()
@@ -236,31 +273,34 @@ class Battle(Scene):
             self.after_messages()
             return
         self.msg_time -= dt
-        if self.msg_time <= 0 or self.input.pressed("confirm"):
+        if (self.msg_time <= 0 and not self.wait) or self.input.pressed("confirm"):
             self.messages.popleft()
             self._show_next_message()
 
     def update_command(self, dt):
-        choice = self.menu.update(self.input)
-        if choice is None or choice == -1:
+        index = self.menu.update(self.input)
+        if index is None or index == -1:
             return
-        if choice == 0:
+        choice = self.menu.options[index]
+        if choice == "Fight":
             self.choose_target("enemy", ("fight", None))
-        elif choice == 1:
+        elif choice == "Defend":
+            self.act(rules.defend(self.actor))
+        elif choice == "Eldera":
             spells = [data.eldera()[s] for s in self.actor.spells]
             labels = [f"{s['name']}  {s['cost']}" for s in spells]
             self.sub = ("eldera", self.actor.spells, ui.Menu(labels))
             self.mode = "submenu"
-        elif choice == 2:
-            ids = list(self.state.items)
+        elif choice == "Item":
+            ids = [i for i in self.state.items if not self.lessons or "heal" in data.items()[i]]
             labels = [f"{data.items()[i]['name']}  x{self.state.items[i]}" for i in ids]
             self.sub = ("item", ids, ui.Menu(labels))
             self.mode = "submenu"
-        elif choice == 3:
+        elif choice == "Swap":
             reserve = self.reserve()
             self.sub = ("swap", reserve, ui.Menu([f"{m.name}  {m.hp}/{m.max_hp}" for m in reserve]))
             self.mode = "submenu"
-        elif choice == 4:
+        elif choice == "Flee":
             if random.random() < rules.FLEE_CHANCE:
                 self.after_messages = self.end
                 self.say([("You got away safely!", [])])

@@ -3,9 +3,8 @@
     "name": "Jason",
     "look": {"sprite": "jason", "skin": [204, 164, 138], "hair": [172, 158, 120], "eyes": [92, 60, 40], "hair_style": "untidy", "body": [92, 66, 48], "legs": [40, 40, 52], "boots": [70, 48, 36], "boot_h": 8, "belt": [50, 36, 30], "coat": [52, 60, 84], "lining": [176, 164, 138], "sword": "white", "scabbard": [168, 164, 158], "brows": true},
     "stats": {"max_hp": 60, "max_vg": 20, "atk": 10, "defn": 5, "mag": 8, "spd": 7},
-    "spells": ["ampta", "na_deylo"],
-    "growth": {"max_hp": 8, "max_vg": 3, "atk": 2, "defn": 1, "mag": 2, "spd": 1},
-    "learns": {"3": ["ircta"]}
+    "spells": [],
+    "growth": {"max_hp": 8, "max_vg": 3, "atk": 2, "defn": 1, "mag": 2, "spd": 1}
   },
   "collin": {
     "name": "Collin",

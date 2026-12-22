@@ -49,7 +49,7 @@ def test_party_spells_and_start_exist():
         assert item_id in data.items()
 
 
-STEPS = {"say", "card", "warp", "set", "party", "goal", "italos", "give", "heal", "losing_battle"}
+STEPS = {"say", "card", "warp", "set", "party", "goal", "italos", "give", "heal", "losing_battle", "sparring"}
 
 
 def _all_flags():
@@ -72,7 +72,7 @@ def test_story_scenes_point_at_real_things():
             assert len(STEPS & set(step)) == 1, step
             if "warp" in step:
                 assert _walkable(step["warp"], step["at"]), step
-            for enemy_id in step.get("losing_battle", []):
+            for enemy_id in step.get("losing_battle", []) + step.get("then", []) + step.get("sparring", []):
                 assert enemy_id in data.enemies()
             for member_id in step.get("party", []):
                 assert member_id in data.party()

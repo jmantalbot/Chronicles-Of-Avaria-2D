@@ -9,6 +9,16 @@
     "stats": {"max_hp": 55, "max_vg": 0, "atk": 12, "defn": 5, "mag": 0, "spd": 3},
     "xp": 18, "italos": 25
   },
+  "pirate_captain": {
+    "name": "Pirate Captain", "sprite": "captain",
+    "stats": {"max_hp": 400, "max_vg": 0, "atk": 14, "defn": 7, "mag": 0, "spd": 5},
+    "xp": 0, "italos": 0
+  },
+  "daniel": {
+    "name": "Daniel Danska", "sprite": "daniel",
+    "stats": {"max_hp": 120, "max_vg": 0, "atk": 12, "defn": 6, "mag": 0, "spd": 5},
+    "xp": 0, "italos": 0
+  },
   "crusada_aicra": {
     "name": "Crusada Aicra", "sprite": "aicra",
     "stats": {"max_hp": 42, "max_vg": 0, "atk": 11, "defn": 9, "mag": 0, "spd": 10},
