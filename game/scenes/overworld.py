@@ -31,8 +31,9 @@ class Overworld(Scene):
         self.fade = 1.0          # 1 = black; fades in on map load
         self.pending_warp = None
         self.weather = {"snow": Snowfall(), "storm": Snowfall(420, wind=460, fall=5),
-                        "ash": Snowfall(70, wind=3, fall=0.5, colors=ASH)}
+                        "ash": Snowfall(70, wind=3, fall=0.5, colors=ASH), "rain": Rainfall()}
         self.flash = 0.0         # seconds of white light left
+        self.shake = 0.0         # seconds the ground still trembles
         self.time = 0.0
         self.script = deque()    # story steps still to play
         self.goal_time = 0.0
@@ -58,11 +59,14 @@ class Overworld(Scene):
         self.tune = None  # a tune a story scene asked for, until the next map
         self.place_npcs()
         self.gather_followers()
-        night = self.map.night
-        self.tint = night["tint"] if night and state.met(night) else self.map.tint
+        self.find_tint()
         self.entered = True  # look for a story scene that starts on arrival
         self.banner = 2.0  # seconds to show the map name
         self.fade = 1.0
+
+    def find_tint(self):
+        night = self.map.night
+        self.tint = night["tint"] if night and self.app.state.met(night) else self.map.tint
 
     def map_tune(self):
         tunes = self.map.music
@@ -88,11 +92,12 @@ class Overworld(Scene):
         for f, m in zip(self.followers, others, strict=True):
             f.member, f.path = m, []  # path: the tiles between them and the leader, his own last
         if self.map.horses and self.app.state.met(self.map.horses):
-            riders = self.map.horses.get("riders")
+            riders, own = self.map.horses.get("riders"), data.load("horses")
+            coats = own["coats"] if self.app.state.met(own) else {}
             for a, who, coat in zip([p, *self.followers], [self.app.state.party[0], *others],
                                     cycle(("bay", "grey")), strict=False):
                 if riders is None or who.id in riders:
-                    a.mount = Actor(p.x, p.y, {"sprite": coat})
+                    a.mount = Actor(p.x, p.y, {"sprite": coats.get(who.id, coat)})
             back = {"up": "down", "down": "up", "left": "right", "right": "left"}[p.facing]
             sides = [d for d in DIRECTIONS if d not in (back, p.facing)]
             spots = [(p.x + 2 * STEP[d][0], p.y + 2 * STEP[d][1]) for d in (back, *sides, p.facing)]
@@ -267,6 +272,8 @@ class Overworld(Scene):
         elif "flash" in step:
             self.flash = FLASH_TIME
             self.pause = step["flash"]
+        elif "shake" in step:
+            self.shake = self.pause = step["shake"]
         elif "music" in step:
             self.tune = step["music"]
         elif "mount" in step:
@@ -297,14 +304,17 @@ class Overworld(Scene):
         elif "card" in step:
             self.fade = 1.0
             self.app.push(Card(self.app, step["card"]))
-        elif "losing_battle" in step or "sparring" in step:
+        elif "battle" in step or "losing_battle" in step or "sparring" in step:
             from game.scenes.battle import BattleIntro  # avoid an import cycle
-            self.app.push(BattleIntro(self.app, step.get("losing_battle") or step["sparring"], step=step))
+            foes = step.get("battle") or step.get("losing_battle") or step["sparring"]
+            after = self.app.state.rest if "battle" in step else None  # won or lost, the story goes on
+            self.app.push(BattleIntro(self.app, foes, on_defeat=after, step=step))
         elif self.apply(step):
             self.player.look = state.party[0].look
             if "set" in step:
                 self.map.change(state.met)
                 self.place_npcs(keep=True)
+                self.find_tint()
             elif "goal" in step:
                 self.goal_time = GOAL_TIME
         else:
@@ -348,6 +358,7 @@ class Overworld(Scene):
         self.banner = max(0.0, self.banner - dt)
         self.goal_time = max(0.0, self.goal_time - dt)
         self.flash = max(0.0, self.flash - dt)
+        self.shake = max(0.0, self.shake - dt)
         if self.pending_warp:
             self.fade = min(1.0, self.fade + dt * 4)
             if self.fade >= 1.0:
@@ -455,6 +466,8 @@ class Overworld(Scene):
         mw, mh = self.map.w * T, self.map.h * T
         cx = max(0, min(cx, mw - settings.VIEW_W)) if mw > settings.VIEW_W else (mw - settings.VIEW_W) / 2
         cy = max(0, min(cy, mh - settings.VIEW_H)) if mh > settings.VIEW_H else (mh - settings.VIEW_H) / 2
+        if self.shake:
+            cy += 3 * math.sin(self.time * 60)
         return round(cx), round(cy)
 
     def draw(self, surf):
@@ -489,7 +502,7 @@ class Overworld(Scene):
             x, y = hanging["pos"][0] * T + T // 2 - cam[0], hanging["pos"][1] * T + 34 - cam[1]
             glow = swordlight(int(4 + 2 * math.sin(self.time * 1.6)))
             surf.blit(glow, glow.get_rect(center=(x, y)), special_flags=pygame.BLEND_RGB_ADD)
-            surf.blit(art.held_sword(), art.held_sword().get_rect(center=(x, y)))
+            surf.blit(art.gear_icon(), art.gear_icon().get_rect(center=(x, y)))
         if self.map.weather == "storm":
             veil = whiteout()
             surf.blit(veil, veil.get_rect(center=(self.player.px + 16 - cam[0], self.player.py - cam[1])))
@@ -625,3 +638,22 @@ class Snowfall:
                 surf.fill(self.colors[1], (int(x), int(y), *size))
             else:
                 surf.set_at((int(x), int(y)), self.colors[0])
+
+
+class Rainfall:
+    """Slanting streaks, and a ring where some of them land."""
+
+    def __init__(self, count=150, seed=9):
+        r = random.Random(seed)
+        self.drops = [(r.random() * settings.VIEW_W, r.random() * settings.VIEW_H, r.uniform(0.7, 1.2))
+                      for _ in range(count)]
+
+    def draw(self, surf, cam, t):
+        w, h = settings.VIEW_W, settings.VIEW_H
+        for i, (x0, y0, near) in enumerate(self.drops):
+            x = int((x0 - cam[0] * near - t * 90) % w)
+            y = int((y0 - cam[1] * near + t * 520 * near) % h)
+            pygame.draw.line(surf, (96, 112, 140) if near < 1 else (136, 152, 178), (x, y), (x - 2, y + int(11 * near)))
+            if i % 4 == 0 and int(t * 6 + i) % 5 == 0:
+                rx, ry = int((x0 * 3 - cam[0]) % w), int((y0 * 3 - cam[1]) % h)
+                pygame.draw.ellipse(surf, (110, 126, 152), (rx, ry, 6, 3), 1)

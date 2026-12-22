@@ -1,0 +1,40 @@
+{
+  "name": "The Road to Macafir",
+  "music": [
+    {"play": "raid", "unless": ["i_had_spoken"]},
+    {"play": "lament"}
+  ],
+  "weather": "rain",
+  "battle_bg": "rain_road",
+  "tint": [150, 158, 196],
+  "horses": {"if": ["feel_the_door"], "unless": ["they_stop_here"]},
+  "legend": {"o": "broadleaf", "g": "grass", "G": "tall_grass", "S": "stone", "t": "trail", "L": "log"},
+  "rows": [
+    "oooooooooooooooooooooooooooooooooooooooooooooooooooo",
+    "oggoooogoogggggooggogoogoogoggogoooggoggoogoooogoggo",
+    "oogoogggggggogggoggogggoggggggggogogogggggogogoogggo",
+    "ogggggggGGgggggggggggggggggggggggggggggggggGGGgggggo",
+    "ogggggggggggggggggggSggggggggggggggggSSggggggggggggo",
+    "oggggggggggggggggggggggggggggggggggggggggggggggggggo",
+    "otttttttttttttttttttttttttttttttttttttttttttttttttot",
+    "oggggggggggggggggggggggggggggggggggggggggggggggggggo",
+    "oggggggggggggggggggggggggggggggggLLggggggggggggggggo",
+    "ogggggggggggSgggggggggggGGGgggggggggggggggggggSggggo",
+    "oggggggggggggggggggggggggggggggggggggggggggggggggggo",
+    "ogogoggoggogogggggoogooggggoggogoggogoooggoogoggoggo",
+    "oooooooogoggoogogoooooogoooogogggoggggoooogoogooggoo",
+    "oooooooooooooooooooooooooooooooooooooooooooooooooooo"
+  ],
+  "npcs": [
+    {"id": "aicra_1", "name": "Hooded Figure", "pos": [21, 5], "facing": "right", "if": ["figures_seen"], "unless": ["one_left"], "look": {"sprite": "aicra"}, "lines": ["..."]},
+    {"id": "aicra_2", "name": "Hooded Figure", "pos": [19, 6], "facing": "right", "if": ["figures_seen"], "unless": ["i_had_spoken"], "look": {"sprite": "aicra"}, "lines": ["..."]},
+    {"id": "aicra_3", "name": "Hooded Figure", "pos": [21, 7], "facing": "right", "if": ["figures_seen"], "unless": ["one_left"], "look": {"sprite": "aicra"}, "lines": ["..."]},
+    {"name": "Darwinia", "pos": [42, 5], "facing": "left", "look": {"sprite": "black"}, "lines": ["(She watches me with a sharp, fiery intelligence.)"], "if": ["they_stop_here"]},
+    {"name": "Maxia", "pos": [44, 8], "facing": "left", "look": {"sprite": "white"}, "lines": ["(She is shaking.)"], "if": ["they_stop_here"]},
+    {"name": "Amptavæen", "pos": [36, 3], "facing": "down", "if": ["the_light_came"], "look": {"sprite": "phoenix", "size": 2, "glow": true}, "lines": ["..."]}
+  ],
+  "warps": [
+    {"pos": [51, 6], "to": "macafir_night", "dest": [1, 6], "facing": "right", "if": ["i_had_spoken"], "closed": ["The horses wouldn't go another step."]}
+  ],
+  "signs": []
+}

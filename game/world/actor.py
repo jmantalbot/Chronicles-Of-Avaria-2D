@@ -107,6 +107,8 @@ class Actor:
             img = pygame.transform.rotate(img, 90)
         elif self.pose in ("sit", "weep"):  # knees folded under them
             img = img.subsurface((0, 0, img.get_width(), img.get_height() - 9))
+        elif self.pose == "wade":  # to the waist in water
+            img = img.subsurface((0, 0, img.get_width(), img.get_height() - 17))
         if "size" in self.look:  # an angel is larger than a man
             img = pygame.transform.scale_by(img, self.look["size"])
         x = round(self.px - cam[0]) + (T - img.get_width()) // 2 + self.shift
@@ -114,14 +116,16 @@ class Actor:
         if self.pose == "strain":  # sags under a weight, and shakes
             x += int(self.pose_time * 16) % 2
             y += 2
-        elif self.pose == "struggle":
+        elif self.pose in ("struggle", "wade"):
             x += (0, 1, 0, -1)[tick % 4]
         elif self.pose == "weep":  # shoulders shaking, with a breath between
             y += tick % 2 if tick % 9 < 6 else 0
-        if img.get_width() <= 32:
+        if self.pose == "wade":
+            y -= 6
+        elif img.get_width() <= 32:
             surf.blit(_shadow, (x + (img.get_width() - 22) // 2, y + img.get_height() - 5))
         size = self.look.get("size", 1)
-        sword = pygame.transform.scale_by(art.held_sword(self.carrying, flat=True), size) if self.carrying else None
+        sword = pygame.transform.scale_by(art.gear_icon(self.carrying, flat=True), size) if self.carrying else None
         at = sword and (x + (img.get_width() - sword.get_width()) // 2, y + 27 * size)
         if sword and self.facing == "up":
             surf.blit(sword, at)

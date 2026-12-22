@@ -1,0 +1,32 @@
+{
+  "name": "The Road to Macafir",
+  "music": "road",
+  "weather": "rain",
+  "battle_bg": "rain_road",
+  "tint": [164, 170, 204],
+  "horses": {"if": ["darwinia"]},
+  "legend": {"o": "broadleaf", "g": "grass", "G": "tall_grass", "S": "stone", "t": "trail"},
+  "rows": [
+    "oooooooooooooooooooooooooooooo",
+    "ooooogooogoooggogogoggoogggogo",
+    "oggggggggggggggggggggggggggggo",
+    "ogggggggggggggggggGGgggggggggo",
+    "ogggggSggggggggggggggggggggggo",
+    "oggggggggggggggggggggggggggggo",
+    "otttttttttttttttttttttttttttSt",
+    "oggggggggggggggggggggggggggggo",
+    "ogggggggggggggggggggggggSggggo",
+    "ogggggggggggGGGggggggggggggggo",
+    "ogggggggggggggggggggoggggggggo",
+    "oggggggggggggggggggggggggggggo",
+    "ogoggoogooogoogoggggoooogggooo",
+    "oooooooooooooooooooooooooooooo"
+  ],
+  "npcs": [
+    {"name": "Amptavæen", "pos": [7, 4], "facing": "down", "unless": ["guarding_her"], "look": {"sprite": "phoenix", "glow": true}, "lines": ["(He sits a little straighter.)"]}
+  ],
+  "signs": [
+    {"pos": [28, 6], "text": "The road goes on toward Macafir, another month away. (The story goes no further, for now.)"}
+  ],
+  "warps": []
+}

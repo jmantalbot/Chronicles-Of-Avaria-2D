@@ -4,5 +4,10 @@
   {"name": "V. The Snowy Plains", "story": "chapter_5", "level": 3},
   {"name": "VI. The Rescue", "story": "chapter_6", "level": 3},
   {"name": "VII. The Climb", "story": "chapter_7", "level": 4},
-  {"name": "VIII. The Bridge of Wisdom", "story": "chapter_8", "level": 5}
+  {"name": "VIII. The Bridge of Wisdom", "story": "chapter_8", "level": 5},
+  {"name": "IX. Qantan", "story": "chapter_9", "level": 5},
+  {"name": "X. The Hinshawt Wilderness", "story": "chapter_10", "level": 6},
+  {"name": "XI. The Hinshawt Volcano", "story": "chapter_11", "level": 6},
+  {"name": "XII. The Last City in Avaria", "story": "chapter_12", "level": 7},
+  {"name": "XIII. Danger", "story": "chapter_13", "level": 8}
 ]

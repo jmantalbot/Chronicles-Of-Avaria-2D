@@ -51,6 +51,9 @@ levels, swords, bag and story as they would be by then, and plays that scene. A 
   pirates, and the odd Crusada Aicra, attack while you walk through them.
 - **The mountains and the Sofia Pont:** the road east goes on through Chapters V to VIII, over the mountain path,
   through the storm and up the switchbacks to the golden bridge, where Vithia joins.
+- **Hinshawt:** Chapters IX to XIII. Weapons and horses in Qantan, Vithia's lessons on the plains, the volcano,
+  the market at Fenitas, and the night road where Jason first speaks *Ampta*. Eric fights from Qantan on.
+  Tall grass hides wolves.
 - **Battles:** Jason and Collin take turns by speed. Fight, Defend, Skills, Eldera (spells),
   Item, Flee. Skills cost **MP** and need enough of it.
   Speaking the Lingua Eldera costs **MP**. When MP runs out, the word draws

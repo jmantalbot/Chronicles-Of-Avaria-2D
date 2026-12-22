@@ -1,0 +1,37 @@
+{
+  "name": "The Inn at Fenitas",
+  "music": [
+    {"play": "raid", "if": ["feel_the_door"]},
+    {"play": "lament", "if": ["the_black_pot"]},
+    {"play": "home"}
+  ],
+  "indoors": true,
+  "light": {"ambient": [150, 142, 150], "when": [{"unless": ["the_armoury"]}]},
+  "night": {"tint": [128, 120, 150], "if": ["the_armoury"]},
+  "legend": {"v": "void", "w": "oak_wall", "n": "casement_day", "s": "shelf", "b": "bed", ".": "boards", "r": "rug", "t": "table", "e": "bench", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvv",
+    "vwwwnwwwnwssv",
+    "vwwwnwwwnwssv",
+    "vbb.....bb..v",
+    "vbb.....bb..v",
+    "v....rr...ttv",
+    "v....rr...eev",
+    "vbb.........v",
+    "vbb.........v",
+    "vvvvvvMvvvvvv",
+    "vvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Amptavæen", "pos": [5, 3], "facing": "down", "if": ["the_bird_again"], "unless": ["letters_sent"], "look": {"sprite": "phoenix", "glow": true}, "lines": ["(He looks at me as if I might yet disappoint him.)"]},
+    {"name": "Collin", "pos": [3, 6], "facing": "up", "if": ["the_black_pot"], "unless": ["feel_the_door"], "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"}, "lines": ["What's going on?"]},
+    {"name": "Eric", "pos": [3, 5], "facing": "right", "if": ["the_black_pot"], "unless": ["feel_the_door"], "look": {"sprite": "eric", "skin": [190, 148, 120], "hair": [176, 146, 92], "eyes": [70, 92, 104], "hair_style": "untidy", "body": [70, 78, 92], "legs": [50, 44, 44], "boots": [44, 36, 34], "boot_h": 8, "belt": [62, 46, 36], "strap": [92, 74, 52], "coat": [62, 58, 50], "lining": [120, 108, 90], "scar": true, "brows": true, "sword": "trident"}, "lines": ["Broomstick and cauldron?"]},
+    {"name": "Katelyn", "pos": [9, 6], "facing": "left", "if": ["the_black_pot"], "unless": ["feel_the_door"], "look": {"sprite": "katelyn", "skin": [224, 196, 180], "hair": [190, 166, 108], "eyes": [84, 104, 132], "hair_style": "long", "garment": "dress", "body": [72, 62, 88], "cloak": [96, 92, 96], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["Should I go back to my room?"]}
+  ],
+  "signs": [
+    {"pos": [4, 2], "text": "The window looks over the market. It is a long way down."}
+  ],
+  "warps": [
+    {"pos": [6, 9], "to": "fenitas_tavern", "dest": [14, 3], "facing": "down", "unless": ["the_armoury"], "closed": ["The door is bolted, and it is staying bolted."]}
+  ]
+}

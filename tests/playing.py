@@ -1,6 +1,9 @@
 """Play the story in a test: press on through scenes, talk to people, step on tiles."""
+from game import data
 from game.scenes.battle import Battle
 from game.scenes.overworld import Overworld
+from game.world.actor import STEP
+from game.world.tilemap import TileMap
 
 
 def settle(app, ow):
@@ -41,3 +44,41 @@ def hear(monkeypatch):
 def step_to(ow, x, y):
     ow.player.x, ow.player.y = x, y
     ow.on_step()
+
+
+def walk(app, ow, goal):
+    """Walk to a tile one step at a time, playing whatever scenes start on the way."""
+    ow.lead = (ow.player.x, ow.player.y)
+    for d in ow.route(ow.player, goal):
+        map_id = ow.map.id
+        assert ow.player.try_step(d, ow.map, ow.npcs)
+        ow.player.px, ow.player.py, ow.player.moving = ow.player.x * 32, ow.player.y * 32, False
+        ow.on_step()
+        settle(app, ow)
+        if ow.map.id != map_id or (ow.player.x, ow.player.y) == goal:
+            return
+    if (ow.player.x, ow.player.y) != goal:  # a scene moved him: go on from there
+        walk(app, ow, goal)
+
+
+def use(app, ow, stand, facing):
+    walk(app, ow, stand)
+    ow.player.facing = facing
+    ow.interact()
+    settle(app, ow)
+
+
+def can_slip_past(scene_id, start, goal):
+    """Whether someone can walk from start to goal without setting off a scene that waits on certain tiles."""
+    on = next(s for s in data.story() if s["id"] == scene_id)["on"]
+    here = TileMap(on["step"])
+    seen, todo = {start, *map(tuple, on["at"])}, [start]
+    assert not here.blocked(*start)
+    while todo:
+        x, y = todo.pop()
+        for dx, dy in STEP.values():
+            spot = (x + dx, y + dy)
+            if spot not in seen and not here.blocked(*spot):
+                seen.add(spot)
+                todo.append(spot)
+    return goal in seen

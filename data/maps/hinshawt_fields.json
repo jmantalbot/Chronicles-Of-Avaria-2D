@@ -1,0 +1,34 @@
+{
+  "name": "The Hinshawt Wilderness",
+  "music": "ride",
+  "weather": null,
+  "battle_bg": "fields",
+  "horses": {"if": ["darwinia"], "unless": ["night_fell"]},
+  "night": {"tint": [150, 152, 190], "if": ["night_fell"]},
+  "encounters": {"rate": 0.1, "groups": [{"weight": 3, "enemies": ["old_wolf", "wolf", "old_wolf"]}, {"weight": 3, "enemies": ["old_wolf", "old_wolf"]}, {"weight": 3, "enemies": ["old_wolf", "old_wolf", "old_wolf"]}]},
+  "legend": {"o": "broadleaf", "g": "grass", "w": "stream", "G": "tall_grass", "S": "stone", "t": "trail", "L": "log"},
+  "rows": [
+    "oooooooooooooooooooooooooooooooooooooo",
+    "ogoogoogggooooooooggwwwggoggogogooggoo",
+    "oggggggggggggGGGGgggwwwggggggggggggggo",
+    "ogggggggggoggGGGGGggwwwgggggSggggggggo",
+    "ogggggggggggggGGggggwwwggggggggggggggo",
+    "oggggggggggggggggggggggggggggggggggggo",
+    "tttttttttttttttttttttttttttttttttttttt",
+    "oggggggggggggggggggggggggggggggggggggo",
+    "ogggggGGGGGggggggggggggGGGGGgggLLggggo",
+    "ogggggGGGGGggggggSggggggGGGGgggggogggo",
+    "oggggggGGGgggggggggggggGGGoggggggggggo",
+    "oggggggggggggggggggggggggggggggggggggo",
+    "oogogogoggoooogggoggoooogooogoogoooogo",
+    "oooooooooooooooooooooooooooooooooooooo"
+  ],
+  "npcs": [
+    {"name": "Darwinia", "pos": [35, 3], "facing": "left", "look": {"sprite": "black"}, "lines": ["(She watches me with a sharp, fiery intelligence.)"], "if": ["night_fell"]}
+  ],
+  "warps": [
+    {"pos": [0, 6], "to": "hinshawt_camp", "dest": [22, 6], "facing": "left"},
+    {"pos": [37, 6], "to": "volcano_road", "dest": [1, 8], "facing": "right", "if": ["na_deylo"], "closed": ["It was dark, and we hadn't stopped to eat all day."]}
+  ],
+  "signs": []
+}

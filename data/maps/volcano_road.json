@@ -1,0 +1,41 @@
+{
+  "name": "The Hinshawt Volcano",
+  "music": [
+    {"play": "raid", "if": ["erupting"]},
+    {"play": "road"}
+  ],
+  "weather": null,
+  "battle_bg": "fields",
+  "horses": {"if": ["riding_past"]},
+  "night": {"tint": [150, 152, 190], "unless": ["riding_past"]},
+  "encounters": {"rate": 0.1, "groups": [{"weight": 3, "enemies": ["old_wolf", "wolf", "old_wolf"]}, {"weight": 3, "enemies": ["old_wolf", "old_wolf"]}, {"weight": 3, "enemies": ["old_wolf", "old_wolf", "old_wolf"]}]},
+  "legend": {"V": "volcano", "o": "broadleaf", "g": "grass", "G": "tall_grass", "S": "stone", "t": "trail", "w": "stream", "F": "campfire", "f": "ford", "A": "tent"},
+  "rows": [
+    "VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+    "VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+    "VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+    "VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+    "VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+    "ogggggggggggggggGGGggggggggggggggggggggo",
+    "ogggggggggggggggGGGggggggggSgggggggggggo",
+    "oggggggggggggggggggggggggggggggggggggggo",
+    "tttttttttttttttttttttttttttttttttttttttt",
+    "oggggggggggggggggggggggggggggggggggggggo",
+    "oggwwwwwggggFgggggggGGGGgggggggggggggggo",
+    "oggwwffwgAAgggggggggGGGGGgggggSggggggggo",
+    "oggwwwwwgAAgggggggggGGGggogggggggggggggo",
+    "oggggggggggggggggggggggggggggggggggggggo",
+    "oooggooogooooogoggoggooogooooooogoogogoo",
+    "oooooooooooooooooooooooooooooooooooooooo"
+  ],
+  "npcs": [
+    {"name": "Vithia", "pos": [4, 9], "facing": "down", "if": ["na_deylo"], "unless": ["riding_past"], "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2}, "lines": ["Get in."]}
+  ],
+  "changes": [
+    {"if": ["erupting"], "swap": {"volcano": "eruption"}}
+  ],
+  "warps": [
+    {"pos": [0, 8], "to": "hinshawt_fields", "dest": [36, 6], "facing": "left", "if": ["stars_dancing"], "closed": ["Vithia was waiting by the stream."]}
+  ],
+  "signs": []
+}

@@ -92,19 +92,25 @@ class Battle(Scene):
 
     - "losing_battle" only ends in defeat: whenever the enemies fall, the "then" group arrives.
     - "sparring" teaches: each lesson allows one command, and the bout ends after the last.
+    - "battle" can be won or lost, and the story goes on either way.
+
+    "who" names the only party members who fight, and they come to it rested. Nobody flees from the story.
     """
 
     def __init__(self, app, enemy_ids, on_defeat=None, step=None):
         super().__init__(app)
         self.state = app.state
-        step = step or {}
+        self.step = step = step or {}
         self.losing = step if "losing_battle" in step else None
         self.sparring = step if "sparring" in step else None
         self.lessons = list(step.get("lessons", []))
         self.taught = False  # the current lesson has been explained
         self.wait = False    # messages wait for a button press
-        self.bag = dict(self.state.items)  # given back after a battle that couldn't be won
-        self.party = self.state.party[:rules.BATTLE_PARTY_SIZE]
+        self.bag = dict(self.state.items)  # given back after losing a story battle
+        self.party = [m for m in self.state.party if m.id in step.get("who", [m.id])][:rules.BATTLE_PARTY_SIZE]
+        if "who" in step:  # nobody comes to a duel already beaten
+            for m in self.party:
+                m.restore_all()
         self.enemies = [make_enemy(e) for e in enemy_ids]
         self._name_duplicates()
         self.on_defeat = on_defeat
@@ -235,7 +241,7 @@ class Battle(Scene):
             self.open_commands()
 
     def reserve(self):
-        return [m for m in self.state.party if m not in self.party and m.alive]
+        return [m for m in self.state.party if m not in self.party and m.alive and "who" not in self.step]
 
     def swap_in(self, out, into):
         self.state.swap(out, into)
@@ -267,7 +273,7 @@ class Battle(Scene):
         options["Item"] = bool(self.state.items)
         if self.reserve():
             options["Swap"] = True
-        options["Flee"] = not self.losing
+        options["Flee"] = not self.step
         if self.lessons:
             options = {o: o == self.lessons[0]["do"] for o in options}
         self.menu = ui.Menu(list(options), list(options.values()))
@@ -306,13 +312,13 @@ class Battle(Scene):
 
     def defeat(self):
         self.after_messages = self.end_defeat
-        self.say([(self.losing["defeat"] if self.losing else "The party has fallen...", [])])
+        self.say([(self.step.get("defeat", "The party has fallen..."), [])])
 
     def end(self):
         self.app.pop()
 
     def end_defeat(self):
-        if self.losing:
+        if self.step:
             self.state.items = self.bag
         self.app.pop()
         if self.on_defeat:

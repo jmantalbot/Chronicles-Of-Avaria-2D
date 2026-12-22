@@ -3,5 +3,7 @@
   "twin_arrows": {"name": "Twin Arrows", "desc": "Two quick arrows at the same foe.",        "cost": 4, "target": "enemy",       "power": 0.9, "hits": 2},
   "arrow_rain":  {"name": "Arrow Rain",  "desc": "An arrow for every foe.",                  "cost": 6, "target": "all_enemies", "power": 0.6},
   "heavy_blow":  {"name": "Heavy Blow",  "desc": "The whole weight of the sword, once.",     "cost": 4, "target": "enemy",       "power": 1.5},
-  "wide_cut":    {"name": "Wide Cut",    "desc": "A long swing that catches every foe.",     "cost": 7, "target": "all_enemies", "power": 0.6}
+  "wide_cut":    {"name": "Wide Cut",    "desc": "A long swing that catches every foe.",     "cost": 7, "target": "all_enemies", "power": 0.6},
+  "long_thrust": {"name": "Long Thrust", "desc": "All three points, from well out of reach.", "cost": 4, "target": "enemy",     "power": 1.5},
+  "cast_wide":   {"name": "Cast Wide",   "desc": "Swung as he would cast a net.",       "cost": 6, "target": "all_enemies", "power": 0.6}
 }

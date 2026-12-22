@@ -1,0 +1,24 @@
+{
+  "name": "",
+  "music": "home",
+  "weather": null,
+  "tint": [178, 184, 222],
+  "legend": {"#": "stars", "s": "slates"},
+  "rows": [
+    "####################",
+    "####################",
+    "####################",
+    "####################",
+    "####################",
+    "ssssssssssssssssssss",
+    "ssssssssssssssssssss",
+    "ssssssssssssssssssss",
+    "ssssssssssssssssssss",
+    "ssssssssssssssssssss",
+    "ssssssssssssssssssss",
+    "ssssssssssssssssssss"
+  ],
+  "npcs": [],
+  "signs": [],
+  "warps": []
+}

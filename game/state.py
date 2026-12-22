@@ -5,7 +5,7 @@ from game import data
 
 
 STATS = ("max_hp", "max_mp", "atk", "defn", "mag", "mdef", "spd")
-SAVED = ("id", "level", "xp", "points", "hp", "mp", "weapon", "spells", "skills")
+SAVED = ("id", "level", "xp", "points", "hp", "mp", "weapon", "armour", "spells", "skills")
 
 
 @dataclass(eq=False)  # compare by identity: two Pirate Raiders are different people
@@ -33,6 +33,7 @@ class Combatant:
     mp: int = -1
     is_enemy: bool = False
     weapon: str = ""  # an id in data/weapons.json
+    armour: str = ""  # an id in data/armour.json
     guarding: bool = False  # chose Defend; lasts until their next turn
 
     def __post_init__(self):
@@ -50,33 +51,38 @@ class Combatant:
         self.hp = min(self.max_hp, self.hp + amount)
         return self.hp - before
 
-    def equip(self, weapon_id):
-        """Take up a weapon in place of the last. It changes the bearer's stats and how they are drawn."""
-        old = data.weapons()[self.weapon]["stats"] if self.weapon else {}
-        for stat, bonus in old.items():
-            setattr(self, stat, getattr(self, stat) - bonus)
-        for stat, bonus in data.weapons()[weapon_id]["stats"].items():
-            setattr(self, stat, getattr(self, stat) + bonus)
-        self.weapon = weapon_id
-        self.look = {**self.look, **data.weapons()[weapon_id]["look"]}
+    def gear(self):
+        return [data.load(kind)[item] for kind, item in (("weapons", self.weapon), ("armour", self.armour)) if item]
+
+    def bonus(self, stat):
+        return sum(g["stats"].get(stat, 0) for g in self.gear())
+
+    def equip(self, item_id, slot="weapon"):
+        """Take up a weapon, or put on armour, in place of the last. It changes the stats and how they are drawn."""
+        bare = {s: getattr(self, s) - self.bonus(s) for s in STATS}
+        setattr(self, slot, item_id)
+        for stat, value in bare.items():
+            setattr(self, stat, value + self.bonus(stat))
+        for g in self.gear():
+            self.look = {**self.look, **g["look"]}
 
     def restore_all(self):
         self.hp, self.mp = self.max_hp, self.max_mp
 
     def to_dict(self):
-        """What a save file keeps. Names, looks and what a weapon adds are read from data/ again on loading."""
-        bonus = data.weapons()[self.weapon]["stats"] if self.weapon else {}
+        """What a save file keeps. Names, looks and what gear adds are read from data/ again on loading."""
         saved = {k: getattr(self, k) for k in SAVED}
-        return {**saved, **{s: getattr(self, s) - bonus.get(s, 0) for s in STATS}}
+        return {**saved, **{s: getattr(self, s) - self.bonus(s) for s in STATS}}
 
     @classmethod
     def from_dict(cls, d):
         member = make_party_member(d["id"])
-        for k in (*SAVED, *STATS):
+        gear = {"weapon": d["weapon"], "armour": d.get("armour", "")}  # older saves know no armour
+        for k in {*SAVED, *STATS} - gear.keys():  # the saved stats are without gear
             setattr(member, k, d[k])
-        if d["weapon"]:
-            member.weapon = ""  # the saved stats are without it
-            member.equip(d["weapon"])
+        for slot, item_id in gear.items():
+            if item_id:
+                member.equip(item_id, slot)
         return member
 
 
@@ -209,9 +215,16 @@ class GameState:
         elif "heal" in step:
             self.rest()
         elif "weapon" in step:
-            self.weapons.append(step["weapon"])
+            if step["weapon"] not in self.weapons:
+                self.weapons.append(step["weapon"])
             if "equip" in step:
                 next(m for m in self.party if m.id == step["equip"]).equip(step["weapon"])
+        elif "learn" in step:
+            speaker = next(m for m in self.party if m.id == step["who"])
+            if step["learn"] not in speaker.spells:
+                speaker.spells.append(step["learn"])
+        elif "armour" in step:
+            next(m for m in self.party if m.id == step["equip"]).equip(step["armour"], "armour")
         else:
             return False
         return True

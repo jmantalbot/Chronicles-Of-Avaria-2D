@@ -1,0 +1,4 @@
+{
+  "if": ["darwinia"],
+  "coats": {"jason": "black", "eric": "white", "collin": "brown", "katelyn": "brown", "vithia": "roan"}
+}

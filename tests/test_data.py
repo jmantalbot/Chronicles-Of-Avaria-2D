@@ -55,7 +55,14 @@ def test_party_spells_and_start_exist():
 
 STEPS = {"say", "card", "warp", "set", "party", "goal", "italos", "give", "heal", "losing_battle", "sparring",
          "walk", "turn", "pause", "act", "carry", "weapon",
-         "glide", "place", "toss", "mount", "music", "companions", "flash"}
+         "glide", "place", "toss", "mount", "music", "companions", "flash", "battle", "learn", "armour", "shake"}
+
+
+def _choices(value):
+    """A map's tunes, or when its lamps are lit, where the story decides."""
+    if isinstance(value, dict):
+        return value.get("when", [])
+    return value if isinstance(value, list) else []
 
 
 def _all_flags():
@@ -80,8 +87,12 @@ def test_story_scenes_point_at_real_things():
                 assert step["music"] in data.load("music")
             if "warp" in step:
                 assert _walkable(step["warp"], step["at"]), step
-            for enemy_id in step.get("losing_battle", []) + step.get("then", []) + step.get("sparring", []):
+            for enemy_id in (step.get("losing_battle", []) + step.get("then", []) + step.get("sparring", [])
+                             + step.get("battle", [])):
                 assert enemy_id in data.enemies()
+            assert set(step.get("who", [])) <= set(data.party()) or step["who"] in data.party()
+            assert step.get("learn", "ampta") in {**data.eldera(), **data.skills()}
+            assert step.get("armour", "fenitas_armour") in data.load("armour")
             for member_id in step.get("party", []):
                 assert member_id in data.party()
             for companion_id in step.get("companions", []):
@@ -91,17 +102,19 @@ def test_story_scenes_point_at_real_things():
 
 
 def test_every_flag_asked_for_is_set_somewhere():
-    entries = data.story() + data.load("defeat")
+    entries = data.story() + data.load("defeat") + [data.load("horses")]
     for m in MAPS:
         d = data.map_data(m)
-        entries = entries + d.get("npcs", []) + d.get("warps", []) + d.get("changes", []) + [d.get("horses", {})]
+        entries = entries + d.get("npcs", []) + d.get("warps", []) + d.get("changes", [])
+        entries += [d.get("horses", {}), d.get("night", {})]
+        entries += [e for key in ("music", "light") for e in _choices(d.get(key))]
     asked = {f for e in entries for key in ("if", "unless") for f in e.get(key, [])}
     assert asked <= _all_flags()
 
 
 def test_every_chapter_can_be_started_from_the_menu():
     stories = [c["story"] for c in data.load("chapters")]
-    assert stories == sorted(p.stem for p in (settings.DATA / "story").glob("*.json"))
+    assert sorted(stories) == sorted(p.stem for p in (settings.DATA / "story").glob("*.json"))
 
 
 def test_every_tune_is_recorded_and_its_bars_add_up():

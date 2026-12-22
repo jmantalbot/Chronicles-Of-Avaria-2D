@@ -11,7 +11,7 @@ import math
 
 import pygame
 
-from game.engine.pixel import rnd
+from game.engine.pixel import ellipse_pixels, rnd
 
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 _cache = {}
@@ -701,7 +701,71 @@ def _forge(w, h):
     return s
 
 
-MAKERS = {"snowfield": _snowfield, "title": _title, "beach": _beach,
+# --------------------------------------------------------- the plains of Hinshawt
+
+EVENING = [(30, 30, 46), (42, 42, 60), (60, 58, 74), (86, 78, 86), (118, 100, 94), (150, 124, 102)]
+MEADOW = [(22, 30, 28), (32, 44, 34), (46, 60, 42), (62, 78, 50), (82, 96, 60)]
+RAIN_SKY = [(8, 9, 16), (12, 14, 24), (18, 21, 33), (26, 30, 44), (34, 40, 56)]
+MUD = [(12, 14, 18), (18, 21, 26), (27, 31, 36), (38, 42, 48), (54, 60, 68)]
+
+
+def _plain(w, h, sky, land, rain=False):
+    """Open country to the horizon: the volcano far off on a clear evening, or a black wood in the rain."""
+    s = pygame.Surface((w, h))
+    horizon = 122
+    px = pygame.PixelArray(s)
+    for y in range(horizon + 1):
+        for x in range(w):
+            px[x, y] = _band(sky, (y / horizon) ** 1.4 + 0.05 * math.sin(x * 0.01 + y * 0.05), x, y)
+    if rain:
+        _clouds(px, w, 0, 90, 34, "rain")
+    else:
+        for x in range(w):  # the mountain, standing by itself
+            off = abs(x - 430)
+            peak = 44 + max(0, off - 16) ** 0.9 * 0.55 + 2 * math.sin(x * 0.4)
+            for y in range(int(peak), horizon):
+                px[x, y] = (58, 56, 70) if x < 424 else (44, 42, 56)
+        r = rnd("smoke")
+        for n in range(26):
+            t = n / 26
+            for x, y in ellipse_pixels(430 + 90 * t + r.uniform(-5, 5), 42 - 34 * t, 4 + 17 * t, 3 + 7 * t):
+                if 0 <= x < w and 0 <= y < horizon and (x + y) % 2:
+                    px[x, y] = (92, 84, 92)
+    px.close()
+    r = rnd("copse", rain)
+    wood = (8, 10, 16) if rain else (28, 34, 36)
+    for x in range(-4, w + 4, 4 if rain else 7):
+        if rain or (x // 90) % 3 == 0:
+            tall = r.randint(16, 44) if rain else r.randint(5, 14)
+            pygame.draw.ellipse(s, wood, (x - 6, horizon + 3 - tall, 16, tall + 3))
+    s.fill(wood, (0, horizon + 1, w, 3))
+    px = pygame.PixelArray(s)
+    for y in range(horizon + 3, h):
+        t = (y - horizon) / (h - horizon)
+        for x in range(w):
+            v = 0.78 - 0.6 * t + 0.06 * math.sin(x * 0.014 + y * 0.05) + 0.05 * math.sin(x * 0.05 - y * 0.09)
+            px[x, y] = _band(land, v, x, y, sharp=2)
+    r = rnd("blades", rain)
+    for _ in range(900):
+        y = horizon + 6 + int(r.random() ** 1.2 * (h - horizon - 8))
+        x, tall = r.randrange(2, w - 3), 1 + int((y - horizon) * 0.045)
+        tone = land[r.choice((1, 3, 4)) if not rain else r.choice((0, 2, 3))]
+        for k in range(tall):
+            if y - k > horizon:
+                px[x + (k > tall // 2), y - k] = tone
+    if rain:
+        for _ in range(60):  # water lying in the road
+            y = r.randrange(horizon + 14, h - 4)
+            x, wide = r.randrange(w - 60), 6 + int((y - horizon) * 0.2 * r.random())
+            for i in range(wide):
+                px[x + i, y] = (74, 84, 100) if i % 5 else (110, 122, 140)
+    px.close()
+    return s
+
+
+MAKERS = {"fields": lambda w, h: _plain(w, h, EVENING, MEADOW),
+          "rain_road": lambda w, h: _plain(w, h, RAIN_SKY, MUD, rain=True),
+          "snowfield": _snowfield, "title": _title, "beach": _beach,
           "beach_fires": lambda w, h: _beach(w, h, fires=2), "forge": _forge}
 
 
