@@ -81,3 +81,27 @@ def test_defending_halves_a_blow():
     random.seed(1)
     rules.attack(raider, jason)
     assert jason.max_hp - jason.hp == round(full * rules.GUARD)
+
+
+def test_a_sword_changes_stats_only_while_it_is_held():
+    jason = make_party_member("jason")
+    atk, defn = jason.atk, jason.defn
+    jason.equip("black_sword")
+    assert (jason.atk, jason.defn) == (atk + 4, defn - 2)
+    jason.equip("white_sword")
+    assert (jason.atk, jason.defn) == (atk, defn + 4)
+    jason.equip("white_sword")
+    assert (jason.atk, jason.defn) == (atk, defn + 4)
+
+
+def test_the_white_sword_guards_better():
+    raider, blows = make_enemy("pirate_raider"), {}
+    for sword in ("white_sword", "black_sword"):
+        jason = make_party_member("jason")
+        jason.equip(sword)
+        jason.defn = 5  # the same armour, so only the guard differs
+        rules.defend(jason)
+        random.seed(1)
+        rules.attack(raider, jason)
+        blows[sword] = jason.max_hp - jason.hp
+    assert blows["white_sword"] <= blows["black_sword"] / 2 + 1

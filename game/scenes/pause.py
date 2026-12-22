@@ -81,7 +81,8 @@ class PauseMenu(Scene):
                 if owner:
                     ui.text(surf, f"In {owner.name}'s hand", (panel.right - 16, y + 4), align="right")
                 ui.text(surf, weapon["desc"], (x + 28, y + 24), settings.COLOR_DIM)
-                y += 54
+                ui.text(surf, weapon["effect"], (x + 28, y + 44))
+                y += 76
             if len(state.weapons) > 1:
                 ui.text(surf, "Confirm to change swords.", (x, panel.bottom - 26), settings.COLOR_HILITE)
         else:
