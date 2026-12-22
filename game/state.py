@@ -20,6 +20,7 @@ class Combatant:
     sprite: str = ""
     level: int = 1
     xp: int = 0
+    points: int = 0  # earned by levelling, not yet spent
     xp_reward: int = 0
     italos_reward: int = 0
     hp: int = -1
@@ -69,6 +70,21 @@ def make_enemy(enemy_id):
                      xp_reward=d["xp"], italos_reward=d["italos"], is_enemy=True, **d["stats"])
 
 
+def point_choices(member):
+    """The stats this member can put a point into. Vigor and Magic only serve those who know a word."""
+    return [s for s, d in data.stat_points().items() if member.spells or not d.get("speakers_only")]
+
+
+def spend_point(member, stat):
+    gain = data.stat_points()[stat]["gain"]
+    member.points -= 1
+    setattr(member, stat, getattr(member, stat) + gain)
+    if stat == "max_hp" and member.alive:
+        member.hp += gain
+    elif stat == "max_vg":
+        member.vg += gain
+
+
 def xp_to_next(level):
     return 20 * level
 
@@ -81,6 +97,7 @@ def gain_xp(member, amount):
     while member.xp >= xp_to_next(member.level):
         member.xp -= xp_to_next(member.level)
         member.level += 1
+        member.points += 1
         for stat, inc in d.get("growth", {}).items():
             setattr(member, stat, getattr(member, stat) + inc)
         member.restore_all()
@@ -89,6 +106,7 @@ def gain_xp(member, amount):
             if spell_id not in member.spells:
                 member.spells.append(spell_id)
                 msgs.append(f"{member.name} can now speak {data.eldera()[spell_id]['name']}.")
+        msgs.append(f"{member.name} has a point to spend. (Menu, Party)")
     return msgs
 
 

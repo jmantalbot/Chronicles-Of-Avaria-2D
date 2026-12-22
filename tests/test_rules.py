@@ -3,7 +3,7 @@ import random
 
 from game import data
 from game.battle import rules
-from game.state import GameState, gain_xp, make_enemy, make_party_member
+from game.state import GameState, gain_xp, make_enemy, make_party_member, point_choices, spend_point
 
 
 def setup_function():
@@ -105,3 +105,32 @@ def test_the_white_sword_guards_better():
         rules.attack(raider, jason)
         blows[sword] = jason.max_hp - jason.hp
     assert blows["white_sword"] <= blows["black_sword"] / 2 + 1
+
+
+def test_each_level_gives_a_point_that_buys_a_stat():
+    jason = make_party_member("jason")
+    gain_xp(jason, 20 + 40)
+    assert jason.level == 3 and jason.points == 2
+    hp, atk = jason.max_hp, jason.atk
+    spend_point(jason, "max_hp")
+    spend_point(jason, "atk")
+    assert jason.points == 0 and jason.atk == atk + data.stat_points()["atk"]["gain"]
+    assert jason.max_hp == jason.hp == hp + data.stat_points()["max_hp"]["gain"]
+
+
+def test_a_point_of_health_does_not_raise_the_fallen():
+    jason = make_party_member("jason")
+    jason.points, jason.hp = 1, 0
+    spend_point(jason, "max_hp")
+    assert not jason.alive
+
+
+def test_only_those_who_know_a_word_can_buy_vigor_or_magic():
+    assert point_choices(make_party_member("collin")) == ["max_hp", "atk", "defn"]
+    vithia = make_party_member("vithia")
+    assert point_choices(vithia) == list(data.stat_points())
+    for stat, d in data.stat_points().items():
+        before, vithia.points = getattr(vithia, stat), 1
+        spend_point(vithia, stat)
+        assert getattr(vithia, stat) == before + d["gain"]
+    assert vithia.vg == vithia.max_vg
