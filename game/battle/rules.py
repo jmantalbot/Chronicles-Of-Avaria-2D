@@ -9,6 +9,7 @@ from game import data
 
 CRIT_CHANCE = 1 / 16
 FLEE_CHANCE = 0.6
+BATTLE_PARTY_SIZE = 4  # who fights; anyone after them waits in reserve
 HP_PER_MISSING_VIGOR = 2  # "To every act of magic, there is a cost."
 
 

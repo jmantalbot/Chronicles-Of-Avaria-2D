@@ -23,6 +23,8 @@ import itertools
 import math
 
 import pygame
+
+from game.engine.pixel import ellipse_pixels
 W, H = 32, 48
 
 DEFAULT = {
@@ -76,11 +78,12 @@ def _mix(a, b, t):
 # ---------------------------------------------------------------- canvas
 
 class _Canvas:
-    def __init__(self):
+    def __init__(self, w=W, h=H):
+        self.w, self.h = w, h
         self.px = {}  # (x, y) -> [ramp, shade index, part]
 
     def draw(self, pts, rp, part, shade=None, idx=2, sep=None, dim=0):
-        pts = {(x, y) for x, y in pts if 0 < x < W - 1 and 0 < y < H - 1}
+        pts = {(x, y) for x, y in pts if 0 < x < self.w - 1 and 0 < y < self.h - 1}
         if not pts:
             return
         if sep is not None:
@@ -95,7 +98,7 @@ class _Canvas:
             self.px[p] = [rp, max(0, i - dim), part]
 
     def set(self, x, y, rp, i, part=None):
-        if 0 < x < W - 1 and 0 < y < H - 1:
+        if 0 < x < self.w - 1 and 0 < y < self.h - 1:
             q = self.px.get((x, y))
             self.px[(x, y)] = [rp, i, part or (q[2] if q else "detail")]
 
@@ -122,14 +125,14 @@ class _Canvas:
                     q[1] = 1
 
     def render(self):
-        s = pygame.Surface((W, H), pygame.SRCALPHA)
+        s = pygame.Surface((self.w, self.h), pygame.SRCALPHA)
         for (x, y), (rp, i, _) in self.px.items():
             col = rp[i]
-            if x >= 16 and (x + 1, y) not in self.px and (x - 1, y) in self.px and i <= 2:
+            if x >= self.w // 2 and (x + 1, y) not in self.px and (x - 1, y) in self.px and i <= 2:
                 col = _mix(col, _RIM, 0.32)  # cold light catching the shadowed edge
             s.set_at((x, y), col)
-        for y in range(H):
-            for x in range(W):
+        for y in range(self.h):
+            for x in range(self.w):
                 if (x, y) in self.px:
                     continue
                 below, right = self.px.get((x, y + 1)), self.px.get((x + 1, y))
@@ -248,6 +251,8 @@ def _prep(look):
         "blush": look.get("blush", False),
         "mouth": look.get("mouth", "flat"),
         "eyes_style": look.get("eyes_style"),
+        "ears": look.get("ears"),
+        "gaunt": look.get("gaunt", False),
         "belt": look.get("belt", True) is not False,
     }
     R = {k: _ramp(col(k)) for k in ("skin", "hair", "body", "legs", "boots", "belt", "buckle",
@@ -293,6 +298,13 @@ _HAIR = {
                    (25, 23), (26, 19)], (15.5, -4), 0.31, 2),
         "back": ([(5, 15), (6, 20), (8, 23), (15.5, 25), (23, 23), (25, 20), (26, 15)], (15.5, 1), 0.33, 3),
         "side": ([(7, 7), (9, 6), (12, 5), (13, 8), (14, 20), (16, 24), (20, 26), (23, 24), (25, 19)],
+                 (17, -3), 0.33, 2),
+    },
+    "mane": {
+        "front": ([(5, 19), (6, 23), (7, 24), (8, 13), (9, 7), (12, 3), (15.5, 2), (19, 3), (22, 7), (23, 13),
+                   (24, 24), (25, 23), (26, 19)], (15.5, -4), 0.31, 2),
+        "back": ([(5, 14), (7, 19), (10, 23), (15.5, 24), (21, 23), (24, 19), (26, 14)], (15.5, 1), 0.27, 3),
+        "side": ([(7, 6), (9, 4), (12, 3), (13, 7), (14, 20), (16, 24), (20, 26), (23, 24), (25, 19)],
                  (17, -3), 0.33, 2),
     },
     "cropped": {
@@ -443,6 +455,34 @@ def _hair(c, L, R, hy, view):
                 c.draw(_rows([(hy + 5, 20, 21), (hy + 6, 19, 22), (hy + 7, 20, 21), (hy + 8, 20, 20),
                               (hy + 9, 21, 21)]), rb, "ribbon", shade=(0.6, 0.4), sep=0)
                 c.set(20, hy + 6, rb, 0)
+
+
+# ---------------------------------------------------------------- ears
+
+_EAR_FRONT = [(7, 12), (6, 12), (6, 11), (5, 11), (5, 10), (4, 10), (4, 9), (3, 9), (3, 8), (2, 7)]
+_EAR_SIDE = [(15, 12), (16, 12), (15, 11), (16, 11), (17, 11), (17, 10), (18, 10), (18, 9), (19, 9),
+             (19, 8), (20, 8), (21, 7)]
+
+
+def _elf_ears(c, R, hy, view):
+    sk = R["skin"]
+    if view == "side":
+        pts = [(x, hy + y) for x, y in _EAR_SIDE]
+        c.draw(pts, sk, "ear", idx=2, sep=1)
+        for x, y in ((16, 11), (17, 10), (18, 9)):
+            c.set(x, hy + y, sk, 1)
+        for x, y in ((15, 11), (19, 8), (21, 7)):
+            c.set(x, hy + y, sk, 3)
+        return
+    for side in (0, 1):
+        pts = [(x if side == 0 else W - 1 - x, hy + y) for x, y in _EAR_FRONT]
+        c.draw(pts, sk, "ear", idx=2 if side == 0 else 1, sep=1)
+        upper = [(x, y) for x, y in pts if not c.has(x, y - 1, "ear")]
+        for x, y in upper:
+            c.tone(x, y, 3 if side == 0 else 2)
+        if view == "front":  # the inner fold
+            for x, y in ((5, 10), (4, 9)):
+                c.tone(x if side == 0 else W - 1 - x, hy + y, 1 if side == 0 else 0)
 
 
 # ---------------------------------------------------------------- face
@@ -613,7 +653,7 @@ def _front(c, L, R, frame, back):
     st = (0, 1, -1)[frame]
     T = L["tall"]
     b = 1 if L["build"] == "broad" else 0
-    hy, ty, hip = 3 - T + bob, 21 - T + bob, 35 + bob
+    hy, ty, hip = 3 - min(T, 1) + bob, 21 - T + bob, 35 + bob
     gar = L["garment"]
     long_skirt = gar in ("dress", "robe")
     fwd = (st == 1, st == -1)
@@ -934,9 +974,14 @@ def _front(c, L, R, frame, back):
             if c.has(x, hy + 10, "head"):
                 c.tone(x, hy + 10, 1)
         _face_front(c, L, R, hy)
+        if L["gaunt"]:  # hollow cheeks and a hard jaw
+            for x, y in ((10, 14), (21, 14), (11, 15), (20, 15)):
+                c.set(x, hy + y, R["skin"], 1)
         _beard(c, L, R, hy, "front")
     if L["hat"] == "mitre":
         _mitre(c, R, hy, "back" if back else "front")
+    if L["ears"] == "elf":
+        _elf_ears(c, R, hy, "back" if back else "front")
     c.fray(("coat", "cloak", "cloakback", "apron", "body"))
 
 
@@ -948,7 +993,7 @@ def _side(c, L, R, frame, far):
     st = (0, 1, -1)[frame]
     T = L["tall"]
     b = 1 if L["build"] == "broad" else 0
-    hy, ty, hip = 3 - T + bob, 21 - T + bob, 35 + bob
+    hy, ty, hip = 3 - min(T, 1) + bob, 21 - T + bob, 35 + bob
     gar = L["garment"]
     long_skirt = gar in ("dress", "robe")
     body, coat, cloak = R["body"], R["coat"], R["cloak"]
@@ -1127,6 +1172,11 @@ def _side(c, L, R, frame, far):
     c.draw(_rows(_head_rows(hy, side=True)), R["skin"], "head", shade=(0.7, 0.3, (0.12, 0.8)), sep=0)
     _hair(c, L, R, hy, "side")
     _face_side(c, L, R, hy)
+    if L["gaunt"]:
+        c.set(11, hy + 15, R["skin"], 1)
+        c.set(12, hy + 14, R["skin"], 1)
+    if L["ears"] == "elf":
+        _elf_ears(c, R, hy, "side")
     _beard(c, L, R, hy, "side")
     if L["hat"] == "mitre":
         _mitre(c, R, hy, "side")
@@ -1134,6 +1184,8 @@ def _side(c, L, R, frame, far):
 
 
 def person(look, facing="down", frame=0):
+    if look.get("sprite") == "phoenix":
+        return _phoenix(look, facing, frame)
     L, R = _prep(look)
     c = _Canvas()
     if facing in ("left", "right"):
@@ -1142,3 +1194,203 @@ def person(look, facing="down", frame=0):
         return pygame.transform.flip(img, True, False) if facing == "right" else img
     _front(c, L, R, frame, back=(facing == "up"))
     return c.render()
+
+
+# ---------------------------------------------------------------- the Phoenix
+
+# Amptavæen on the overworld: a burning bird about eagle size, hovering with a
+# glow beneath him. 48x48; frames 0, 1, 2 are wings level, raised and swept down.
+# Wings are an arm (shoulder to wrist) with a fan of primaries from the wrist
+# and shorter secondaries along the arm; every feather burns from amber at the
+# root to blood red at the tip.
+PW, PH = 48, 48
+_GLOW = ((150, 60, 30), (226, 128, 52), (250, 190, 100))
+_EMBERS = ((255, 214, 130), (214, 96, 44), (150, 40, 32))
+_BONE = (206, 184, 146)
+
+
+def _flame(look):
+    def col(k, d):
+        v = look.get(k, d)
+        return tuple(v) if isinstance(v, (list, tuple)) else d
+
+    # Zones from the white-gold core out to blood-red feather tips.
+    return [_ramp(col("core", (232, 194, 104))), _ramp(col("body", (204, 112, 48))),
+            _ramp(col("tips", (146, 42, 34))), _ramp(col("blood", (92, 20, 30)))]
+
+
+def _paint(c, cells, Z, part, sep=0, dim=0):
+    """cells: {(x, y): (zone, shade)}. Draw them as one part, then colour each by zone."""
+    c.draw(list(cells), Z[1], part, idx=2, sep=sep)
+    for (x, y), (z, i) in cells.items():
+        if c.has(x, y, part):
+            c.set(x, y, Z[min(3, z + dim)], max(0, i - dim), part)
+
+
+def _feather(x0, y0, angle, length, wide=2, z0=1):
+    """One feather from (x0, y0) along `angle` (degrees, y down): wide at the root, a point at the tip."""
+    a = math.radians(angle)
+    dx, dy = math.cos(a), math.sin(a)
+    cells = {}
+    n = int(length * 2)
+    for k in range(n + 1):
+        u = k / n
+        x, y = x0 + dx * length * u, y0 + dy * length * u
+        z = min(3, z0 + (0 if u < 0.35 else 1 if u < 0.75 else 2))
+        w = wide if u < 0.6 else 1
+        for j in range(w):
+            p = (round(x - dy * j * 0.9), round(y + dx * j * 0.9))
+            i = 3 if j == 0 and u < 0.7 else 2 if j == 0 else 1
+            if p not in cells or cells[p][0] > z:
+                cells[p] = (z, i)
+    return cells
+
+
+def _wing(S, Wr, prim, sec, plen):
+    """Shoulder S, wrist Wr, primaries fanning over the angle range `prim`, secondaries along `sec`."""
+    cells = {}
+    a0, a1 = prim
+    for k in range(5):
+        cells.update(_feather(Wr[0], Wr[1], a0 + (a1 - a0) * k / 4, plen - abs(k - 1.5) * 0.8, 2, 1))
+    for k in range(4):
+        f = 0.2 + k * 0.22
+        bx, by = S[0] + (Wr[0] - S[0]) * f, S[1] + (Wr[1] - S[1]) * f
+        cells.update(_feather(round(bx), round(by), sec, 5 + k * 0.7, 2, 1))
+    if abs(S[1] - Wr[1]) < abs(S[0] - Wr[0]):  # a mostly level arm: thicken the line instead
+        for x, y in _line(S[0], S[1], Wr[0], Wr[1]):
+            for d in (-1, 0, 1):
+                cells[(x, y + d)] = (0, 3 if d < 0 else 2 if d == 0 else 1)
+    else:
+        for x, y in _line(S[0], S[1], Wr[0], Wr[1]):
+            for d in (-1, 0, 1):
+                cells[(x + d, y)] = (0, 3 if d < 0 else 2 if d == 0 else 1)
+    return cells
+
+
+def _blob(cx, cy, rx, ry):
+    cells = {}
+    for x, y in ellipse_pixels(cx, cy, rx, ry):
+        d = math.hypot((x - cx) / rx, (y - cy) / ry)
+        lit = (x - cx) / rx + (y - cy) / ry
+        z = 0 if d < 0.62 else 1
+        i = 4 if d < 0.3 else 3 if lit < -0.35 else 2 if lit < 0.55 else 1
+        cells[(x, y)] = (z, i)
+    return cells
+
+
+def _mirror_cells(cells, cx2):
+    return {(cx2 - x, y): v for (x, y), v in cells.items()}
+
+
+def _glow_and_embers(s, frame, facing, cx):
+    glow = pygame.Surface((PW, PH), pygame.SRCALPHA)
+    for rx, ry, col, a in ((12, 2.6, _GLOW[0], 50), (8, 1.8, _GLOW[1], 80), (4, 1.0, _GLOW[2], 120)):
+        for x, y in ellipse_pixels(cx, 44.5, rx, ry):
+            if 0 <= x < PW and 0 <= y < PH:
+                glow.set_at((x, y), (*col, a))
+    s.blit(glow, (0, 0), special_flags=pygame.BLEND_RGBA_MAX)
+    k0 = "dlru".index(facing[0])
+    for k in range(6):
+        x = (5 + k * 13 + frame * 7 + k0 * 3) % 42 + 3
+        y = (38 - k * 9 - frame * 4 + k0 * 2) % 32 + 4
+        if s.get_at((x, y)).a == 0 and s.get_at((x, y + 1)).a == 0:
+            s.set_at((x, y), (*_EMBERS[k % 3], 255 if k % 3 < 2 else 200))
+            if k % 3 == 0 and s.get_at((x, y - 1)).a == 0:
+                s.set_at((x, y - 1), (*_EMBERS[1], 150))
+
+
+# Per frame: shoulder, wrist, primaries' angle range, secondaries' angle, primary length.
+_FRONT_WING = (
+    ((19, 18), (10, 14), (196, 150), 100, 11),
+    ((19, 17), (13, 6), (236, 192), 140, 10),
+    ((19, 19), (11, 25), (168, 118), 80, 10),
+)
+_SIDE_WING = (
+    ((22, 19), (31, 12), (-48, 4), 62, 12),
+    ((22, 18), (28, 7), (-118, -40), 30, 11),
+    ((22, 20), (30, 28), (36, 92), -10, 10),
+)
+
+
+def _phoenix_front(c, Z, frame, back):
+    bob = (0, 1, -1)[frame]
+    cx = 23.5
+    sway = (0, 1, -1)[frame]
+    tail = {}
+    for k in range(3):
+        tail.update(_feather(23 + (k > 1), 26 + bob, 74 + k * 16 - sway * 4, 17 - abs(k - 1) * 2.5, 2, 1))
+    if not back:
+        _paint(c, tail, Z, "tail")
+    S, Wr, prim, sec, plen = _FRONT_WING[frame]
+    left = _wing((S[0], S[1] + bob), (Wr[0], Wr[1] + bob), prim, sec, plen)
+    _paint(c, left, Z, "wing", dim=1 if back else 0)
+    _paint(c, _mirror_cells(left, 47), Z, "wing2", dim=0 if back else 1)
+    body = _blob(cx, 20 + bob, 4.6, 7.4)
+    if back:
+        body = {p: (1, i - (1 if i > 2 else 0)) for p, (z, i) in body.items()}
+    _paint(c, body, Z, "body")
+    if not back:  # chest feathers in scallops
+        for x, y in body:
+            if y > 19 + bob and (x + 2 * y) % 4 == 0 and c.px[(x, y)][1] >= 2:
+                c.tone(x, y, c.px[(x, y)][1] - 1)
+    else:
+        _paint(c, tail, Z, "tail")
+    head = _blob(cx, 10 + bob, 3.8, 3.6)
+    if back:
+        head = {p: (1, max(1, i - 1)) for p, (z, i) in head.items()}
+    _paint(c, head, Z, "head")
+    flick = (0, 1, -1)[frame]
+    for x0, ang, ln in ((22, 250 - flick * 6, 6), (24, 272 + flick * 4, 7), (25, 292 - flick * 6, 6)):
+        _paint(c, _feather(x0, 7 + bob, ang, ln, 2, 0), Z, "crest", sep=1)
+    if not back:
+        hy = 10 + bob
+        for ex, bx in ((21, 20), (26, 27)):
+            c.set(ex, hy, Z[3], 0, "eye")
+            c.set(bx, hy - 1, Z[2], 1, "brow")
+            c.set(ex, hy - 1, Z[2], 1, "brow")
+        bone = _ramp(_BONE)
+        c.draw([(23, hy + 1), (24, hy + 1), (23, hy + 2), (24, hy + 2), (24, hy + 3)], bone, "beak", idx=2, sep=0)
+        c.set(23, hy + 1, bone, 3)
+        c.set(24, hy + 3, bone, 0)
+
+
+def _phoenix_side(c, Z, frame):
+    bob = (0, 1, -1)[frame]
+    sway = (0, 1, -1)[frame]
+    S, Wr, prim, sec, plen = _SIDE_WING[frame]
+    far = _wing((S[0] + 3, S[1] - 2 + bob), (Wr[0] + 3, Wr[1] - 2 + bob), prim, sec, plen - 1)
+    _paint(c, far, Z, "farwing", dim=1)
+    tail = {}
+    for k in range(3):
+        tail.update(_feather(29, 24 + bob, -8 + k * 14 + sway * 4, 17 - abs(k - 1) * 2.5, 2, 1))
+    _paint(c, tail, Z, "tail")
+    _paint(c, _blob(23, 23 + bob, 7.2, 4.4), Z, "body")
+    neck = {(x, y): (0, 2) for x, y in _limb(17 + bob, 22 + bob, 14, 18, 4, 5)}
+    _paint(c, neck, Z, "body")
+    _paint(c, _blob(13, 16 + bob, 3.8, 3.5), Z, "head")
+    flick = (0, 1, -1)[frame]
+    for x0, ang, ln in ((14, 300 + flick * 6, 6), (15, 325 - flick * 5, 7), (16, 345 + flick * 4, 6)):
+        _paint(c, _feather(x0, 13 + bob, ang, ln, 2, 0), Z, "crest", sep=1)
+    hy = 16 + bob
+    bone = _ramp(_BONE)
+    c.draw([(9, hy), (8, hy), (7, hy + 1), (8, hy + 1), (7, hy + 2)], bone, "beak", idx=2, sep=0)
+    c.set(9, hy, bone, 3)
+    c.set(7, hy + 2, bone, 0)
+    c.set(11, hy - 1, Z[3], 0, "eye")
+    c.set(12, hy - 2, Z[2], 1, "brow")
+    c.set(10, hy - 2, Z[2], 1, "brow")
+    _paint(c, _wing((S[0], S[1] + bob), (Wr[0], Wr[1] + bob), prim, sec, plen), Z, "wing")
+
+
+def _phoenix(look, facing, frame):
+    Z = _flame(look)
+    c = _Canvas(PW, PH)
+    if facing in ("left", "right"):
+        _phoenix_side(c, Z, frame)
+    else:
+        _phoenix_front(c, Z, frame, back=(facing == "up"))
+    s = c.render()
+    if facing == "right":
+        s = pygame.transform.flip(s, True, False)
+    _glow_and_embers(s, frame, facing, 23.5)
+    return s

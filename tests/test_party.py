@@ -1,0 +1,52 @@
+"""A party bigger than the battle party: the first few fight, the rest wait in reserve."""
+from game import data
+from game.battle import rules
+from game.engine import art, battlers
+from game.scenes.battle import PARTY_SLOTS, Battle
+from game.state import GameState, make_party_member
+
+
+def _big_party(app, n):
+    app.state = GameState.new_game()
+    app.state.party = [make_party_member(["jason", "collin"][i % 2]) for i in range(n)]
+    return app.state.party
+
+
+def test_only_the_battle_party_fights_and_every_size_has_slots(app):
+    party = _big_party(app, rules.BATTLE_PARTY_SIZE + 1)
+    battle = Battle(app, ["pirate_raider"])
+    assert battle.party == party[:rules.BATTLE_PARTY_SIZE]
+    assert battle.reserve() == party[rules.BATTLE_PARTY_SIZE:]
+    assert all(len(PARTY_SLOTS[n]) == n for n in range(1, rules.BATTLE_PARTY_SIZE + 1))
+
+
+def test_swapping_trades_places_with_the_reserve(app):
+    party = _big_party(app, rules.BATTLE_PARTY_SIZE + 1)
+    battle = Battle(app, ["pirate_raider"])
+    out, into = party[1], party[-1]
+    battle.swap_in(out, into)
+    assert battle.party[1] is into
+    assert app.state.party[-1] is out
+    assert battle.reserve() == [out]
+
+
+def test_a_reserve_member_takes_a_fallen_place(app):
+    party = _big_party(app, rules.BATTLE_PARTY_SIZE + 1)
+    battle = Battle(app, ["pirate_raider"])
+    waiting = party[-1]
+    for m in battle.party:
+        m.hp = 0
+    battle.next_turn()
+    assert battle.party[0] is waiting
+    assert battle.mode == "messages"
+    assert "joins the fight" in battle.messages[-1][0]
+
+
+def test_every_member_and_the_phoenix_have_their_own_sprites(app):
+    looks = [m["look"] for m in data.party().values()] + [{"sprite": "phoenix"}]
+    for look in looks:
+        assert look["sprite"] in battlers.GRIDS
+        for frame in range(battlers.FRAMES):
+            assert art.battler(look, frame).get_bounding_rect().h > 0
+        for facing in ("down", "left", "right", "up"):
+            assert art.person(look, facing).get_bounding_rect().h > 0
