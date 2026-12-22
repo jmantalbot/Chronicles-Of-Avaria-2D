@@ -28,7 +28,7 @@
     {"name": "Eric", "pos": [13, 5], "facing": "up", "if": ["amelia_left_inn"], "unless": ["chapter_1_done"],
      "look": {"sprite": "eric", "skin": [190, 148, 120], "hair": [176, 146, 92], "eyes": [70, 92, 104], "hair_style": "untidy", "body": [70, 78, 92], "legs": [50, 44, 44], "boots": [44, 36, 34], "boot_h": 8, "belt": [62, 46, 36], "strap": [92, 74, 52], "coat": [62, 58, 50], "lining": [120, 108, 90], "scar": true, "brows": true},
      "lines": ["Go on. Don't keep her waiting.", "Why wait?"]},
-    {"name": "Katelyn", "pos": [12, 4], "facing": "right", "if": ["amelia_left_inn"], "unless": ["chapter_1_done"],
+    {"name": "Katelyn", "pos": [12, 4], "facing": "right", "if": ["katelyn_at_inn"], "unless": ["chapter_1_done"],
      "look": {"sprite": "katelyn", "skin": [224, 196, 180], "hair": [190, 166, 108], "eyes": [84, 104, 132], "hair_style": "long", "garment": "dress", "body": [72, 62, 88], "cloak": [96, 92, 96], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false},
      "lines": ["I've known her all my life, Jason. She would not have given you another day if she didn't believe in you."]},
     {"name": "Innkeeper", "pos": [2, 3], "facing": "down",
