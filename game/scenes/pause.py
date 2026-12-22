@@ -1,7 +1,9 @@
-"""The pause menu: party status, the bag, and quitting."""
+"""The pause menu: party status, the bag, saving and quitting."""
 from game import data, settings
 from game.engine import art, music, ui
 from game.engine.app import Scene
+from game.scenes.chapters import Chapters
+from game.scenes.slots import Slots
 from game.state import point_choices, spend_point, xp_to_next
 
 
@@ -10,7 +12,8 @@ class PauseMenu(Scene):
 
     def __init__(self, app):
         super().__init__(app)
-        self.menu = ui.Menu(["Party", "Items", "Weapons", "Music", "Resume", "Quit"])
+        self.menu = ui.Menu(["Party", "Items", "Weapons", "Save", "Music"] + ["Chapters"] * settings.DEV
+                            + ["Resume", "Quit"])
         self.page = "party"
         self.picker = None   # the menu for spending points, while it is open
         self.spender = None  # who is spending; None while choosing who
@@ -18,22 +21,24 @@ class PauseMenu(Scene):
     def update(self, dt):
         if self.picker and (self.input.pressed("cancel") or not self.input.pressed("menu")):
             return self.update_points()  # Escape is both cancel and menu: here it backs out one step
-        if self.input.pressed("menu"):
+        if self.input.pressed("menu") or self.input.pressed("cancel"):
             return self.app.pop()
-        choice = self.menu.update(self.input)
-        if choice is None:
-            if self.menu.index < 3:
-                self.page = ("party", "items", "weapons")[self.menu.index]
-            return
-        if choice == 0:
+        choice = self.menu.chosen(self.input)
+        if self.menu.index < 3:
+            self.page = ("party", "items", "weapons")[self.menu.index]
+        if choice == "Party":
             self.choose_spender()
-        elif choice == 2:
+        elif choice == "Weapons":
             self.change_weapon()
-        elif choice == 3:
+        elif choice == "Save":
+            self.app.push(Slots(self.app, saving=True))
+        elif choice == "Music":
             music.toggle()
-        elif choice == -1 or choice == 4:
+        elif choice == "Chapters":
+            self.app.push(Chapters(self.app))
+        elif choice == "Resume":
             self.app.pop()
-        elif choice == 5:
+        elif choice == "Quit":
             self.app.quit()
 
     def with_points(self):
@@ -73,9 +78,10 @@ class PauseMenu(Scene):
         state = self.app.state
         W, H = settings.VIEW_W, settings.VIEW_H
         panel = ui.box(surf, (8, 8, W - 156, H - 16))
-        ui.box(surf, (W - 144, 8, 136, 152))
+        ui.box(surf, (W - 144, 8, 136, 32 + ui.LINE_H * len(self.menu.options)))
         self.menu.draw(surf, W - 132, 22)
-        ui.text(surf, "off" if music.muted else "on", (W - 24, 22 + 3 * ui.LINE_H), settings.COLOR_DIM, align="right")
+        tune_y = 22 + self.menu.options.index("Music") * ui.LINE_H
+        ui.text(surf, "off" if music.muted else "on", (W - 24, tune_y), settings.COLOR_DIM, align="right")
         gold = ui.box(surf, (W - 144, H - 62, 136, 54))
         ui.text(surf, "Italos", (gold.x + 14, gold.y + 10), settings.COLOR_HILITE)
         ui.text(surf, f"{state.italos}", (gold.right - 14, gold.y + 30), align="right")

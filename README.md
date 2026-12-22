@@ -27,6 +27,21 @@ X/Backspace go back, Esc/Tab open the menu, F11 toggles fullscreen.
 **Xbox controller:** left stick or D-pad moves, hold B or X to run, A confirms or talks,
 B goes back, Start opens the menu. Plug it in before or during play.
 
+## Saving
+
+Open the menu and choose **Save**: there are three slots, kept as files in `saves/`. The title screen
+offers **Continue** once there is one.
+
+## Start anywhere, for testing
+
+```powershell
+.venv\Scripts\python main.py --dev
+```
+
+This adds **Chapters** to the title and pause menus. Pick a chapter, then a scene: the game sets up the party,
+levels, swords, bag and story as they would be by then, and plays that scene. A new chapter file needs a line in
+`data/chapters.json` with its name and the level the party should be.
+
 ## What's in the demo
 
 - **Sealenski:** Jason's home, the church, the Danska forge, the inn and the pier.
@@ -34,6 +49,8 @@ B goes back, Start opens the menu. Plug it in before or during play.
   Alakhine and Amelia.
 - **The Snowy Plains:** leave by the road east. Deep snow drifts work like tall grass:
   pirates, and the odd Crusada Aicra, attack while you walk through them.
+- **The mountains and the Sofia Pont:** the road east goes on through Chapters V to VIII, over the mountain path,
+  through the storm and up the switchbacks to the golden bridge, where Vithia joins.
 - **Battles:** Jason and Collin take turns by speed. Fight, Defend, Skills, Eldera (spells),
   Item, Flee. Skills cost **MP** and need enough of it.
   Speaking the Lingua Eldera costs **MP**. When MP runs out, the word draws

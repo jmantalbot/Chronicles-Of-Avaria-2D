@@ -1,4 +1,5 @@
 .venv/
+saves/
 __pycache__/
 *.pyc
 .agent-artifacts/
