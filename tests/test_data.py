@@ -29,7 +29,8 @@ def _walkable(map_id, pos):
 def test_npcs_warps_and_encounters_point_at_real_things(map_id):
     d = data.map_data(map_id)
     for npc in d.get("npcs", []):
-        assert _walkable(map_id, npc["pos"]), npc["name"]
+        afloat = npc["look"].get("sprite") == "longboat"
+        assert _walkable(map_id, npc["pos"]) != afloat, npc["name"]
     for warp in d.get("warps", []):
         assert warp["to"] in MAPS
         assert _walkable(warp["to"], warp["dest"])
@@ -50,7 +51,8 @@ def test_party_spells_and_start_exist():
 
 
 STEPS = {"say", "card", "warp", "set", "party", "goal", "italos", "give", "heal", "losing_battle", "sparring",
-         "walk", "turn", "pause", "act", "carry", "wear"}
+         "walk", "turn", "pause", "act", "carry", "wear",
+         "glide", "place", "toss"}
 
 
 def _all_flags():

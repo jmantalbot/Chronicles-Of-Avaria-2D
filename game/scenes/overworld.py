@@ -13,7 +13,7 @@ from game.engine.backdrops import BAYER
 from game.scenes.card import Card
 from game.scenes.dialogue import Dialogue
 from game.scenes.pause import PauseMenu
-from game.world.actor import Actor
+from game.world.actor import STEP, Actor
 from game.world.tilemap import TileMap
 
 T = settings.TILE
@@ -30,7 +30,10 @@ class Overworld(Scene):
         self.time = 0.0
         self.script = deque()    # story steps still to play
         self.goal_time = 0.0
-        self.walks = []          # [actor, directions left] for story walks under way
+        self.walks = []          # story walks under way
+        self.glides = []         # people and boats being carried along, whatever the ground
+        self.stone = None        # a stone in flight
+        self.brief = None        # who is holding a pose only until the pause ends
         self.pause = 0.0         # seconds before the next story step
         self.load_map(app.state.map_id, app.state.pos, app.state.facing)
 
@@ -52,6 +55,7 @@ class Overworld(Scene):
             if self.app.state.met(n):
                 npc = here.get(id(n)) or Actor(*n["pos"], n["look"], n.get("facing", "down"))
                 npc.data = n
+                npc.pose = n.get("pose", npc.pose)
                 self.npcs.append(npc)
 
     # ------------------------------------------------------------- story
@@ -69,39 +73,84 @@ class Overworld(Scene):
         return False
 
     def actor(self, name):
+        """Whoever a story step means: the player's character, or an NPC by "id" or name."""
         if name == self.app.state.party[0].name:
             return self.player
-        return next(n for n in self.npcs if n.data["name"] == name)
+        return next(n for n in self.npcs if name in (n.data.get("id"), n.data["name"]))
+
+    def route(self, actor, goal):
+        """The shortest way for an actor to a tile, around walls and people, as directions."""
+        start, goal = (actor.x, actor.y), tuple(goal)
+        taken = {(a.x, a.y) for a in [self.player, *self.npcs] if a is not actor} - {goal}
+        came, queue = {start: None}, deque([start])
+        while queue and goal not in came:
+            at = queue.popleft()
+            for d, (dx, dy) in STEP.items():
+                n = (at[0] + dx, at[1] + dy)
+                if n not in came and n not in taken and not self.map.blocked(*n):
+                    came[n] = (at, d)
+                    queue.append(n)
+        if goal not in came:
+            raise ValueError(f"no way from {start} to {goal} on {self.map.id}")
+        path = []
+        while came[goal]:
+            goal, d = came[goal]
+            path.append(d)
+        return path[::-1]
 
     def act_out(self, dt):
-        """Carry on with story walks and pauses. Returns True while there is something to watch."""
+        """Carry on with story walks, glides and pauses. Returns True while the script must wait for them."""
         for walk in self.walks:
-            actor, path = walk
-            actor.update(dt, settings.WALK_SPEED)
+            actor, path = walk["actor"], walk["path"]
+            actor.update(dt, walk["speed"])
             if not actor.moving and path and not actor.try_step(path.pop(0), self.map, []):
                 raise ValueError(f"a story walk on {self.map.id} runs into something at {actor.facing_tile()}")
-        self.walks = [w for w in self.walks if w[0].moving or w[1]]
-        self.pause = max(0.0, self.pause - dt)
+        self.walks = [w for w in self.walks if w["actor"].moving or w["path"]]
+        for g in self.glides:
+            step = min(dt, g["left"])
+            g["left"] -= step
+            for a in g["actors"]:
+                a.px += g["by"][0] * T * step / g["for"]
+                a.py += g["by"][1] * T * step / g["for"]
+                a.x, a.y = round(a.px / T), round(a.py / T)
+        self.glides = [g for g in self.glides if g["left"] > 0]
+        if self.stone and self.stone.done(dt):
+            self.stone = None
         for a in [self.player, *self.npcs]:
             a.pose_time += dt
-            if not self.pause:
-                a.pose = None
+        self.pause = max(0.0, self.pause - dt)
+        if self.brief and not self.pause:
+            self.brief.pose = self.brief = None
         self.app.state.pos = (self.player.x, self.player.y)
-        return bool(self.walks or self.pause)
+        return bool(self.pause or self.stone or any(w["wait"] for w in self.walks + self.glides))
 
     def run_step(self, step):
         state = self.app.state
         if "say" in step:
             self.app.push(Dialogue(self.app, step["say"], step.get("by")))
         elif "walk" in step:
-            self.walks.append([self.actor(step["walk"]), list(step["path"])])
+            actor = self.actor(step["walk"])
+            path = list(step["path"]) if "path" in step else self.route(actor, step["to"])
+            speed = settings.RUN_SPEED if step.get("run") else settings.WALK_SPEED
+            self.walks.append({"actor": actor, "path": path, "speed": speed, "wait": step.get("wait", True)})
+        elif "glide" in step:
+            self.glides.append({"actors": [self.actor(n) for n in step["glide"]], "by": step["by"],
+                                "for": step["for"], "left": step["for"], "wait": step.get("wait", True)})
+        elif "place" in step:
+            actor = self.actor(step["place"])
+            actor.x, actor.y = step["at"]
+            actor.px, actor.py = actor.x * T, actor.y * T
+        elif "toss" in step:
+            self.stone = Stone(self.actor(step["toss"]), step["to"], step.get("skips", 0), step.get("star", False))
         elif "turn" in step:
             self.actor(step["turn"]).facing = step["to"]
         elif "pause" in step:
             self.pause = step["pause"]
         elif "act" in step:
             actor = self.actor(step["act"])
-            actor.pose, actor.pose_time, self.pause = step["pose"], 0.0, step["for"]
+            actor.pose, actor.pose_time, actor.shift = step["pose"], 0.0, step.get("shift", 0)
+            if "for" in step:
+                self.pause, self.brief = step["for"], actor
             if step["pose"] == "rummage":
                 actor.facing = "down"
         elif "carry" in step:
@@ -158,7 +207,9 @@ class Overworld(Scene):
             return
         if self.script and not self.player.moving:
             # "warp" then "card" play back to back in the dark; everything else waits for the fade.
-            if self.fade == 0 or "card" in self.script[0]:
+            # Steps that take no time all happen in the same frame.
+            while (self.script and (self.fade == 0 or "card" in self.script[0]) and self.app.scenes[-1] is self
+                   and not self.act_out(0)):
                 self.run_step(self.script.popleft())
             return
 
@@ -253,6 +304,8 @@ class Overworld(Scene):
         # Draw actors top to bottom so lower ones overlap higher ones.
         for actor in sorted(self.npcs + [self.player], key=lambda a: a.py):
             actor.draw(surf, cam)
+        if self.stone:
+            self.stone.draw(surf, cam)
         surf.blit(self.map.front, (-cam[0], -cam[1]))
         if self.map.tint:
             surf.fill(self.map.tint, special_flags=pygame.BLEND_RGB_MULT)
@@ -309,6 +362,42 @@ def swordlight(strength):
             k = int(max(0.0, 1 - math.hypot(x / 28 - 1, y / 38 - 1)) * strength + BAYER[y & 3][x & 3] / 16)
             s.set_at((x, y), (9 * k, 11 * k, 15 * k))
     return s
+
+
+class Stone:
+    """A stone (or a sea star) thrown over the water, skipping as many times as it is told."""
+
+    def __init__(self, thrower, to, skips, star):
+        self.start = thrower.px + T // 2, thrower.py + 4
+        self.end = to[0] * T + T // 2, to[1] * T + T // 2
+        self.hops, self.star, self.t = skips + 1, star, 0.0
+        self.time = 0.35 + 0.3 * self.hops
+
+    def done(self, dt):
+        self.t += dt
+        return self.t > self.time + 0.6  # the last ripple spreads
+
+    def at(self, f):
+        return tuple(a + (b - a) * f for a, b in zip(self.start, self.end, strict=True))
+
+    def draw(self, surf, cam):
+        f = min(1.0, self.t / self.time)
+        for hop in range(1, self.hops + 1):
+            age = self.t - self.time * hop / self.hops
+            if 0 <= age < 0.6:
+                x, y = self.at(hop / self.hops)
+                r = 3 + int(age * 18)
+                pygame.draw.ellipse(surf, (150, 176, 204), (x - cam[0] - r, y - cam[1] - r // 2, 2 * r, r), 1)
+        if f < 1:
+            x, y = self.at(f)
+            arc = f * self.hops
+            y -= abs(math.sin(math.pi * arc)) * 22 / (1 + int(arc))
+            if self.star:
+                x, y = round(x - cam[0]), round(y - cam[1])
+                pygame.draw.line(surf, (206, 112, 84), (x - 3, y), (x + 3, y), 2)
+                pygame.draw.line(surf, (226, 142, 104), (x, y - 3), (x, y + 3), 2)
+            else:
+                pygame.draw.ellipse(surf, (188, 192, 204), (round(x - cam[0]) - 3, round(y - cam[1]) - 1, 6, 4))
 
 
 class Snowfall:

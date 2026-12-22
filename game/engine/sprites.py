@@ -1215,6 +1215,8 @@ def _side(c, L, R, frame, far):
 def person(look, facing="down", frame=0):
     if look.get("sprite") == "phoenix":
         return _phoenix(look, facing, frame)
+    if look.get("sprite") == "longboat":
+        return longboat()
     L, R = _prep(look)
     c = _Canvas()
     if facing in ("left", "right"):
@@ -1223,6 +1225,29 @@ def person(look, facing="down", frame=0):
         return pygame.transform.flip(img, True, False) if facing == "right" else img
     _front(c, L, R, frame, back=(facing == "up"))
     return c.render()
+
+
+def longboat():
+    """The pirates' rowing boat, broadside. Drawn over the people in it, so the hull hides their legs."""
+    w, h = 84, 34
+    s = pygame.Surface((w, h), pygame.SRCALPHA)
+    wood = _ramp((74, 54, 46))
+    for x in range(1, w - 1):
+        u = abs(x - w / 2) / (w / 2)
+        top = round(13 - 10 * u ** 3)  # the ends sweep up
+        bottom = round(29 - 15 * u ** 4)
+        for y in range(top, bottom + 1):
+            plank = (y - top) % 5
+            i = 4 if y == top else 3 if y == top + 1 else 0 if plank == 0 else 2 if plank < 3 else 1
+            if y > bottom - 3:
+                i = 0
+            if (x * 7 + y * 3) % 31 == 0 and i > 0:
+                i -= 1
+            s.set_at((x, y), wood[i])
+    for x0 in (22, 58):  # oars
+        pygame.draw.line(s, wood[4], (x0, 11), (x0 - 9, 30), 2)
+        pygame.draw.line(s, wood[1], (x0 - 9, 28), (x0 - 11, 32), 3)
+    return outline(s)
 
 
 def white_sword():

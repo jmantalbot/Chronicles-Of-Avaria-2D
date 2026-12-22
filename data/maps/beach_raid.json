@@ -18,8 +18,10 @@
     "WWWWWWWWWWWWWWWWWWWWWW"
   ],
   "npcs": [
-    {"name": "Pirate Captain", "pos": [9, 8], "facing": "up", "unless": ["raid_aftermath"], "look": {"sprite": "pirate", "skin": [176, 136, 112], "hair": [92, 90, 94], "eyes": [40, 36, 40], "hair_style": "cropped", "beard": "full", "body": [46, 42, 46], "coat": [80, 40, 42], "legs": [34, 32, 40], "boots": [44, 34, 30], "boot_h": 8, "belt": [80, 40, 34], "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern", "tall": 1}, "lines": ["..."]},
-    {"name": "Collin", "pos": [12, 7], "facing": "down", "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"}, "lines": ["..."]}
+    {"name": "Pirate Captain", "pos": [11, 7], "facing": "right", "unless": ["raid_aftermath"], "look": {"sprite": "pirate", "skin": [176, 136, 112], "hair": [92, 90, 94], "eyes": [40, 36, 40], "hair_style": "cropped", "beard": "full", "body": [46, 42, 46], "coat": [80, 40, 42], "legs": [34, 32, 40], "boots": [44, 34, 30], "boot_h": 8, "belt": [80, 40, 34], "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern", "tall": 1}, "lines": ["..."]},
+    {"name": "Collin", "pos": [12, 7], "facing": "down", "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"}, "lines": ["..."], "unless": ["raid_aftermath"], "pose": "fallen"},
+    {"name": "Collin", "pos": [12, 7], "facing": "down", "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"}, "lines": ["..."], "if": ["raid_aftermath"], "pose": "sit"},
+    {"name": "Boat", "pos": [8, 10], "unless": ["raid_aftermath"], "look": {"sprite": "longboat"}, "lines": ["..."]}
   ],
   "signs": [],
   "warps": []
