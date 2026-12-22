@@ -12,7 +12,7 @@ edge gets a near-black outline, tinted by the colour it touches.
 
 Look keys (all optional): skin, hair, eyes, body, legs, boots, boot_h, belt,
 buckle, hair_style (untidy, neat, bun, long, cropped, bald_fringe), beard
-(full, long), brows, lashes, blush, mouth (smile, flat), eyes_style (kind),
+(full, long), brows, lashes, blush, mouth (smile, flat), eyes_style (kind), scar (chin),
 build (broad), tall (-1..1), garment (tunic, dress, robe), sleeves (rolled,
 wide), coat + lining (open hooded coat), cloak, apron + apron_style (cloth,
 leather), stole, hat (mitre) + hat_color + trim, ribbon, sword (white, steel),
@@ -253,6 +253,7 @@ def _prep(look):
         "eyes_style": look.get("eyes_style"),
         "ears": look.get("ears"),
         "gaunt": look.get("gaunt", False),
+        "scar": look.get("scar", False),
         "belt": look.get("belt", True) is not False,
     }
     R = {k: _ramp(col(k)) for k in ("skin", "hair", "body", "legs", "boots", "belt", "buckle",
@@ -535,6 +536,9 @@ def _face_front(c, L, R, hy):
     else:
         c.set(15, hy + 15, sk, 1)
         c.set(16, hy + 15, sk, 1)
+    if L["scar"]:
+        c.set(17, hy + 16, R["blush"], 1)
+        c.set(18, hy + 15, R["blush"], 1)
 
 
 def _face_side(c, L, R, hy):

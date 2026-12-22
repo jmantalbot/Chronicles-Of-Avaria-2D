@@ -46,6 +46,9 @@ def test_chapter_two_plays_through(app):
     app.push(ow)
 
     assert _settle(app, ow) == [] and state.map_id == "sealenski"
+    ow.player.x, ow.player.y, ow.player.facing = 26, 5, "up"  # the forge door
+    ow.interact()
+    _settle(app, ow)
     _talk(ow, "Daniel Danska")
     _settle(app, ow)
     assert "daniel_said_yes" in state.flags

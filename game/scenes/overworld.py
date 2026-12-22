@@ -211,13 +211,16 @@ class Overworld(Scene):
         for actor in sorted(self.npcs + [self.player], key=lambda a: a.py):
             actor.draw(surf, cam)
         surf.blit(self.map.front, (-cam[0], -cam[1]))
-        self.snowfall.draw(surf, cam, self.time)
         if self.map.tint:
             surf.fill(self.map.tint, special_flags=pygame.BLEND_RGB_MULT)
         for x, y in self.map.fires:
             glow = firelight(int(self.time * 7) % 3)
             surf.blit(glow, glow.get_rect(center=(x * T + T // 2 - cam[0], y * T + T // 2 - cam[1])),
                       special_flags=pygame.BLEND_RGB_ADD)
+        if self.map.light and self.app.state.met(self.map.light):
+            surf.blit(self.map.light_frames[frame], (-cam[0], -cam[1]), special_flags=pygame.BLEND_RGB_MULT)
+        if not self.map.indoors:
+            self.snowfall.draw(surf, cam, self.time)
 
         if self.banner > 0:
             w = ui.text_width(self.map.name) + 32

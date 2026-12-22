@@ -85,3 +85,9 @@ Copy `data/maps/snowy_plains.json`. Each character in `rows` is one tile, as
 named in `legend`; every row must be the same length. `warps` connect maps,
 `signs` make a tile say something when you face it and press Z, and
 `encounters` sets the battle rate and enemy groups for `drift` tiles.
+
+For a room, copy `data/maps/home.json`: two rows of wall along the top, `void`
+around it and a `mat` in the doorway. Furniture that covers several tiles is one
+picture, so repeat its character. `"indoors": true` stops the snow, and
+`"light": {"ambient": [r, g, b]}` darkens the map except near fires, candles and
+windows (add `if`/`unless` flags to make a map dark only for part of the story).

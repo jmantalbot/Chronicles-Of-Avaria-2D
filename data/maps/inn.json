@@ -1,0 +1,54 @@
+{
+  "name": "The Inn",
+  "indoors": true,
+  "light": {"ambient": [114, 100, 118]},
+  "legend": {
+    "v": "void", "w": "oak_wall", ".": "dark_boards", "H": "hearth", "K": "casks", "n": "casement", "A": "bar",
+    "r": "rug", "t": "table", "e": "bench", "B": "barrel", "M": "mat"
+  },
+  "rows": [
+    "vvvvvvvvvvvvvvvvv",
+    "vKKKKwwHHwwnwwnwv",
+    "vKKKKwwHHwwnwwnwv",
+    "v............ee.v",
+    "v.AAAA.rr....tt.v",
+    "v......rr....ee.v",
+    "v.eee....eee....v",
+    "v.ttt....ttt....v",
+    "v.eee....eee..BBv",
+    "vvvvvvvMvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Amelia", "pos": [14, 3], "facing": "down", "unless": ["amelia_left_inn"],
+     "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false},
+     "lines": ["You're late."]},
+    {"name": "Eric", "pos": [13, 5], "facing": "up", "if": ["amelia_left_inn"], "unless": ["chapter_1_done"],
+     "look": {"sprite": "eric", "skin": [190, 148, 120], "hair": [176, 146, 92], "eyes": [70, 92, 104], "hair_style": "untidy", "body": [70, 78, 92], "legs": [50, 44, 44], "boots": [44, 36, 34], "boot_h": 8, "belt": [62, 46, 36], "strap": [92, 74, 52], "coat": [62, 58, 50], "lining": [120, 108, 90], "scar": true, "brows": true},
+     "lines": ["Go on. Don't keep her waiting.", "Why wait?"]},
+    {"name": "Katelyn", "pos": [12, 4], "facing": "right", "if": ["amelia_left_inn"], "unless": ["chapter_1_done"],
+     "look": {"sprite": "katelyn", "skin": [224, 196, 180], "hair": [190, 166, 108], "eyes": [84, 104, 132], "hair_style": "long", "garment": "dress", "body": [72, 62, 88], "cloak": [96, 92, 96], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false},
+     "lines": ["I've known her all my life, Jason. She would not have given you another day if she didn't believe in you."]},
+    {"name": "Innkeeper", "pos": [2, 3], "facing": "down",
+     "look": {"skin": [196, 152, 126], "hair": [170, 146, 100], "eyes": [70, 76, 84], "hair_style": "bald_fringe", "beard": "full", "body": [104, 92, 78], "legs": [52, 46, 46], "boots": [48, 38, 34], "apron": [138, 128, 108], "build": "broad", "sleeves": "rolled", "brows": true},
+     "lines": ["Your father's walls still keep the wind out, Jason. There isn't better oakwork this side of Oacia.", "Sit, if you can find a place."]},
+    {"name": "Farmer", "pos": [3, 6], "facing": "down", "unless": ["chapter_1_done"],
+     "look": {"skin": [186, 142, 116], "hair": [168, 142, 90], "eyes": [66, 60, 52], "hair_style": "cropped", "beard": "full", "body": [84, 68, 52], "legs": [54, 48, 44], "boots": [44, 36, 32], "brows": true},
+     "lines": ["Snow on the ground at Easter again, you mark me."]},
+    {"name": "Farmer", "pos": [4, 8], "facing": "up", "unless": ["chapter_1_done"],
+     "look": {"skin": [200, 158, 132], "hair": [184, 158, 106], "eyes": [66, 60, 52], "hair_style": "neat", "body": [62, 72, 58], "legs": [54, 48, 44], "boots": [44, 36, 32], "brows": true},
+     "lines": ["He says that every year. Every year he's right, and every year he's surprised."]},
+    {"name": "Fisherman", "pos": [10, 6], "facing": "down", "unless": ["chapter_1_done"],
+     "look": {"skin": [180, 136, 112], "hair": [196, 184, 158], "eyes": [70, 86, 96], "hair_style": "untidy", "beard": "long", "body": [60, 72, 90], "legs": [48, 44, 48], "boots": [44, 36, 32], "boot_h": 8, "brows": true},
+     "lines": ["I sang that one well! Ask anybody. Ask them kindly."]}
+  ],
+  "signs": [
+    {"pos": [7, 2], "text": "My father set every stone of this hearth himself."},
+    {"pos": [8, 2], "text": "My father set every stone of this hearth himself."},
+    {"pos": [9, 2], "text": "Dark oak, carved by hand. It was, I believe, my father's greatest work."},
+    {"pos": [10, 2], "text": "Dark oak, carved by hand. It was, I believe, my father's greatest work."}
+  ],
+  "warps": [
+    {"pos": [7, 9], "to": "sealenski", "dest": [34, 5], "facing": "down"}
+  ]
+}

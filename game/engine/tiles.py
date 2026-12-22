@@ -59,6 +59,8 @@ SOLID_TALL = {"wall", "chapel", "door", "chapel_door", "pine", "rock"}
 BUILDING = {"wall", "chapel", "door", "chapel_door", "roof"}
 WALLS = ("wall", "chapel", "door", "chapel_door")
 ROADLIKE = ("path", "door", "chapel_door", "pier")
+ANIMATED = {"water", "pirate_fire"}
+WHOLE_MAP = set()  # tiles whose picture depends on the whole map (see interiors.py)
 
 P = 128           # ground textures repeat every 4 tiles, so tiles join seamlessly
 K = math.tau / P
@@ -89,7 +91,9 @@ class Ctx:
 
     def key(self):
         around = tuple(self.n(dx, dy) for dy in (-1, 0, 1) for dx in (-1, 0, 1))
-        frame = self.frame if self.name in ("water", "pirate_fire") else 0
+        frame = self.frame if self.name in ANIMATED else 0
+        if self.name in WHOLE_MAP:
+            return (self.name, self.x, self.y, frame, tuple(map(tuple, self.grid)))
         if self.name in BUILDING:
             # Buildings look at their whole row and column (chimney, cross, door).
             return (self.name, around, self.x, self.y)
@@ -1503,6 +1507,7 @@ MAKERS = {
     "pine": pine, "rock": rock, "pirate_fire": pirate_fire, "roof": roof, "wall": wall, "chapel": chapel,
     "door": door, "chapel_door": chapel_door, "pier": pier,
 }
+OUTDOORS = frozenset(MAKERS)  # interiors.py adds the rest
 
 _cache = {}
 _png = {}

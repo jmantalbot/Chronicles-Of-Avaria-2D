@@ -1,1 +1,171 @@
-[]
+[
+  {
+    "id": "white_sword",
+    "on": {"enter": "forge"},
+    "do": [
+      {"card": ["Chapter I", "The Weight of Steel", "IX March, MDVIII"]},
+      {"say": ["The heavy door thudded shut behind me. A hammer struck steel, and I flinched.",
+               "I had come to ask Daniel Danska for the hand of his only daughter.",
+               "\"I would like to marry your daughter, sir.\" I rehearsed the words again, and prayed that he would not bend me as easily as his steel."]},
+      {"by": "Daniel Danska", "say": ["Need anything?"]},
+      {"by": "Jason", "say": ["Yes, sir. Is that sword for sale?"]},
+      {"say": ["It hung in the back, almost hidden: pure marble white, with symbols on its side that no one could read. It seemed to make its own light."]},
+      {"by": "Daniel Danska", "say": ["A thousand Italos."]},
+      {"say": ["I searched my bag, my pants and my coat for any forgotten coin."]},
+      {"by": "Jason", "say": ["I only have nine hundred and fifty."]},
+      {"by": "Daniel Danska", "say": ["Why don't you come and work for me tomorrow, for fifty. Five in the morning."]},
+      {"by": "Jason", "say": ["Thank you, sir. I'll be there early."]},
+      {"say": ["Now. I had only to say it now. But the words stuck in my throat, and my courage failed."]},
+      {"by": "Daniel Danska", "say": ["I never said you couldn't take it now."]},
+      {"italos": -950},
+      {"say": ["He dropped the sword into my hands, and it almost fell to the floor. It was far too dense for any man-made steel.",
+               "(Jason received the white sword. He paid 950 Italos.)"]},
+      {"by": "Daniel Danska", "say": ["You're a man of your word, just like your father."]},
+      {"say": ["My father died defending our village from the pirates. I could not help but smile.",
+               "I tried once more to speak, and my tongue would not form the words."]},
+      {"goal": "Leave the forge and go home"}
+    ]
+  },
+  {
+    "id": "spar",
+    "on": {"step": "forge", "at": [[6, 7]]},
+    "if": ["white_sword"],
+    "do": [
+      {"by": "Daniel Danska", "say": ["Jason. Hold.",
+                                      "That blade has put grown men on their backs. You'll not walk out with it until I've seen you hold it.",
+                                      "Coat off. Feet apart. Come at me."]},
+      {"give": {"medicine": 1}},
+      {"sparring": ["daniel"], "backdrop": "forge",
+       "lessons": [
+         {"do": "Fight", "say": ["Don't wave it about. Put your weight behind it and strike. Choose Fight."]},
+         {"do": "Item", "say": ["That's going to bruise. A man who won't tend his wounds doesn't live to brag of them.", "There's medicine in your bag. Choose Item, and use it."]},
+         {"do": "Defend", "say": ["Now I'm coming at you in earnest. Get the blade up and hold your ground. Choose Defend."]},
+         {"do": "Fight", "say": ["Good. You felt that. Half the blow, and you're still standing. Now answer it."]}
+       ],
+       "end": ["Enough!"]},
+      {"by": "Daniel Danska", "say": ["You stand like a carpenter. But you kept hold of it.",
+                                      "Go home. Five in the morning."]},
+      {"say": ["He had already turned back to the forge. I pulled open the door, and the cold took me in."]},
+      {"goal": "Go home to Mama"}
+    ]
+  },
+  {
+    "id": "home_evening",
+    "on": {"enter": "home"},
+    "if": ["spar"],
+    "do": [
+      {"by": "Sierra", "say": ["Jason! You're back. Are you cold? Come warm up."]},
+      {"say": ["She was my brother's wife, but she and I were closer than that. My own mother died giving birth to me. Sierra raised me, and I called her Mama."]},
+      {"by": "Jason", "say": ["I'm alright, Mama. Is Collin here?"]},
+      {"by": "Sierra", "say": ["Not yet. He's still in the shop. What do you need?"]},
+      {"by": "Jason", "say": ["I'm working for Amelia's father tomorrow. Collin needs to know that I won't be there."]},
+      {"by": "Sierra", "say": ["Why did he ask for you? Did you finally speak with him?"]},
+      {"say": ["I stared into the fire, doing my best to avoid her gaze."]},
+      {"by": "Sierra", "say": ["Oh, Jason."]},
+      {"by": "Jason", "say": ["I'm doing it tomorrow."]},
+      {"by": "Sierra", "say": ["I hope she's willing to give you one more day. You'd better get going if you want to see her.",
+                               "And please wear a better coat. I don't want you to catch a cold! Just don't be late for dinner."]},
+      {"by": "Jason", "say": ["I wouldn't dream of being late for your cooking, Mama."]},
+      {"goal": "Meet Amelia at the inn"}
+    ]
+  },
+  {
+    "id": "inn_arrival",
+    "on": {"enter": "inn"},
+    "do": [
+      {"say": ["It was already past six, and she hated when I was late.",
+               "I searched a sea of flaxen hair for one small, flickering flame. She was in the far corner, trying to hide herself away from the world."]}
+    ]
+  },
+  {
+    "id": "inn_amelia",
+    "on": {"talk": "Amelia"},
+    "if": ["inn_arrival"],
+    "do": [
+      {"by": "Amelia", "say": ["You're late."]},
+      {"by": "Jason", "say": ["I apologize."]},
+      {"say": ["Beneath the heavy oak table her fingers found mine, trembling slightly.",
+               "There were dark spots of ink on her blouse, as if someone had thrown a bottle at her. I could see that she'd been crying."]},
+      {"by": "Jason", "say": ["Who was it?"]},
+      {"by": "Amelia", "say": ["Jason, don't. It'll just make it worse. Please."]},
+      {"by": "Jason", "say": ["I want to keep you safe."]},
+      {"say": ["She looked down at the sword hanging from my waist."]},
+      {"by": "Amelia", "say": ["Now you're brave. You were with him for an hour, Jason."]},
+      {"by": "Jason", "say": ["I tried! I had the speech memorized, but I just couldn't find the breath to say your name."]},
+      {"by": "Amelia", "say": ["I've given you a dozen chances. I don't want to hide anymore.",
+                               "One more day, Jason. If you don't speak with him by nightfall tomorrow, don't bother coming to see me again."]},
+      {"by": "Jason", "say": ["I promise I'll tell him tomorrow."]},
+      {"by": "Amelia", "say": ["I pray your actions match your confidence.", "May I see it? The sword?"]},
+      {"say": ["I set it on the table between us: a brilliant white sword, made for a king, in a simple tavern."]},
+      {"by": "Jason", "say": ["I had a plan. Buy the sword to impress him, then ask for your hand."]},
+      {"by": "Amelia", "say": ["It is very beautiful. A blade this fine... It's meant for a man who knows what he's fighting for."]},
+      {"by": "Jason", "say": ["Would you like to go to the beach later tonight?"]},
+      {"by": "Amelia", "say": ["I'll be there as quickly as I can."]},
+      {"say": ["She gave my hand one last, lingering squeeze. We always left at different times, to keep our secret."]},
+      {"set": "amelia_left_inn"},
+      {"warp": "inn", "at": [13, 3], "facing": "down"}
+    ]
+  },
+  {
+    "id": "inn_friends",
+    "on": {"enter": "inn"},
+    "if": ["amelia_left_inn"],
+    "do": [
+      {"say": ["The air in the room seemed to go stale the moment she left. I hadn't even heard the door open again."]},
+      {"by": "Eric", "say": ["Were you just here with Amelia? How'd she take it?"]},
+      {"by": "Jason", "say": ["Better than I expected. She's giving me another chance. The last one, I'm afraid."]},
+      {"by": "Eric", "say": ["You're afraid? A year ago, you would have done anything to be where you now sit.",
+                             "I'm probably going to ask Katelyn's father as well. We've been courting for three months."]},
+      {"say": ["Three months. Amelia and I had been courting for over a year. He was already crossing the river while I stood at the bank, still afraid of the ice."]},
+      {"by": "Jason", "say": ["Already?"]},
+      {"by": "Eric", "say": ["Why wait?"]},
+      {"by": "Katelyn", "say": ["Hello, Jason! It was difficult enough to get you to court her in the first place. I can understand that this is quite the undertaking."]},
+      {"by": "Jason", "say": ["For her, it will be well worth it."]},
+      {"by": "Eric", "say": ["Good luck tomorrow. You're going to need it."]},
+      {"goal": "Meet Amelia by the rocks on the shore"}
+    ]
+  },
+  {
+    "id": "shore",
+    "on": {"talk": "Amelia"},
+    "if": ["inn_friends"],
+    "do": [
+      {"say": ["She was sitting on the rocks, swinging her feet so that the heels of her boots hit against them. The wind and the waves seemed silent beside her.",
+               "The moonlight lit her hair into a brilliant fire, plain to any wandering eye. So we climbed down the jagged rock, where no one could see us.",
+               "I reached the bottom first. She jumped into my arms without hesitating, and I held her just a heartbeat longer than necessary.",
+               "A small, playful smile crossed her lips. She took my hand and pulled me inside the cave."]},
+      {"warp": "sea_cave", "at": [7, 7], "facing": "up"},
+      {"say": ["The tide had been carving this place for centuries. It was the only place where she and I could truly be alone."]},
+      {"goal": "Sit with Amelia"}
+    ]
+  },
+  {
+    "id": "sea_cave",
+    "on": {"talk": "Amelia"},
+    "if": ["shore"],
+    "do": [
+      {"goal": ""},
+      {"say": ["She had found a lone sea star in the pool. With a flick of her wrist, she sent it flying back into the ocean."]},
+      {"by": "Amelia", "say": ["How're you feeling?"]},
+      {"say": ["I found a flat, round stone and snapped my wrist. It skipped across the tidal pool and into the sea."]},
+      {"by": "Jason", "say": ["I'm fine."]},
+      {"say": ["Amelia simply waited, her silence sharper than any question. My next stone crashed against the cave floor."]},
+      {"by": "Jason", "say": ["He won't want you to marry me. Why would he? I'm a carpenter, and you deserve a far better life than I can give you."]},
+      {"by": "Amelia", "say": ["I don't care about that! I do not wish to marry some lord, Jason. I want to marry you!",
+                               "He is not going to say no! He trusts you enough to give you that sword without you paying for it!"]},
+      {"by": "Jason", "say": ["I paid for most of it."]},
+      {"by": "Amelia", "say": ["Jason! You know that's not what I mean."]},
+      {"say": ["I was afraid to let her words sink into me. If I had hope, and it were dashed, I could not survive it.",
+               "She laid her head against my shoulder, and we looked out at the stars until my heart was still."]},
+      {"by": "Jason", "say": ["You look very pretty today."]},
+      {"say": ["I could not break away from those green eyes. I knew that it was wrong. We were not betrothed. Helpless against the current, I leaned in."]},
+      {"by": "Amelia", "say": ["I love you."]},
+      {"say": ["I was plunged into the ice-cold sea. In Sealenski, to speak those words before betrothal was forbidden. If anyone had heard, she would be ruined.",
+               "She hid her face as the silence stretched between us. I wanted to scream the words back to her, and my lips refused to form them.",
+               "Then I heard her small sobs. It was too much to bear."]},
+      {"by": "Jason", "say": ["I've got to go. I... I don't want to be late for dinner. Mama told me not to be late."]},
+      {"set": "chapter_1_done"},
+      {"warp": "home", "at": [5, 6], "facing": "up"}
+    ]
+  }
+]

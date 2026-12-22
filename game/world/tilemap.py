@@ -8,7 +8,7 @@ import random
 import pygame
 
 from game import data, settings
-from game.engine import tiles
+from game.engine import interiors, tiles
 
 T = settings.TILE
 
@@ -27,6 +27,41 @@ TILE_RULES = {
     "roof": {"solid": True},
     "door": {"solid": True},
     "chapel_door": {"solid": True},
+    # Indoors and in caves
+    "boards": {},
+    "dark_boards": {},
+    "flags": {},
+    "cave_floor": {},
+    "rug": {},
+    "mat": {},
+    "bench": {},
+    "ledge": {},
+    "void": {"solid": True},
+    "log_wall": {"solid": True},
+    "oak_wall": {"solid": True},
+    "stone_wall": {"solid": True},
+    "cave_wall": {"solid": True},
+    "hearth": {"solid": True},
+    "forge_fire": {"solid": True},
+    "weapon_rack": {"solid": True},
+    "tools": {"solid": True},
+    "shelf": {"solid": True},
+    "casement": {"solid": True},
+    "stairs": {"solid": True},
+    "casks": {"solid": True},
+    "sea_window": {"solid": True},
+    "table": {"solid": True},
+    "bar": {"solid": True},
+    "anvil": {"solid": True},
+    "barrel": {"solid": True},
+    "quench": {"solid": True},
+    "crate": {"solid": True},
+    "coal": {"solid": True},
+    "tide_pool": {"solid": True},
+    "stalagmite": {"solid": True},
+    "crag": {"solid": True},
+    "cave_mouth": {"solid": True},
+    "clock": {"solid": True},
 }
 
 
@@ -44,7 +79,11 @@ class TileMap:
         self.encounters = d.get("encounters")
         self.tint = d.get("tint")  # [r, g, b] the whole view is multiplied by, e.g. for night
         self.fires = [(x, y) for y in range(self.h) for x in range(self.w) if self.grid[y][x] == "pirate_fire"]
+        self.indoors = d.get("indoors", False)
         self.ground, self.front = self._render()
+        # "light": {"ambient": colour, "if"/"unless": flags}: how dark it is away from fires and windows.
+        self.light = d.get("light")
+        self.light_frames = interiors.light(self.grid, self.light["ambient"]) if self.light else []
 
     def tile(self, x, y):
         if 0 <= x < self.w and 0 <= y < self.h:
