@@ -9,10 +9,11 @@ class Combatant:
     id: str
     name: str
     max_hp: int
-    max_vg: int  # Vigor: the body's strength that the Lingua Eldera draws on
+    max_mp: int  # MP: the body's strength that the Lingua Eldera draws on
     atk: int
     defn: int
     mag: int
+    mdef: int  # turns aside the Lingua Eldera, as defn does blows
     spd: int
     spells: list = field(default_factory=list)
     weak: list = field(default_factory=list)
@@ -24,7 +25,7 @@ class Combatant:
     xp_reward: int = 0
     italos_reward: int = 0
     hp: int = -1
-    vg: int = -1
+    mp: int = -1
     is_enemy: bool = False
     weapon: str = ""  # an id in data/weapons.json
     guarding: bool = False  # chose Defend; lasts until their next turn
@@ -32,8 +33,8 @@ class Combatant:
     def __post_init__(self):
         if self.hp < 0:
             self.hp = self.max_hp
-        if self.vg < 0:
-            self.vg = self.max_vg
+        if self.mp < 0:
+            self.mp = self.max_mp
 
     @property
     def alive(self):
@@ -55,7 +56,7 @@ class Combatant:
         self.look = {**self.look, **data.weapons()[weapon_id]["look"]}
 
     def restore_all(self):
-        self.hp, self.vg = self.max_hp, self.max_vg
+        self.hp, self.mp = self.max_hp, self.max_mp
 
 
 def make_party_member(member_id):
@@ -71,7 +72,7 @@ def make_enemy(enemy_id):
 
 
 def point_choices(member):
-    """The stats this member can put a point into. Vigor and Magic only serve those who know a word."""
+    """The stats this member can put a point into. MP and Magic only serve those who know a word."""
     return [s for s, d in data.stat_points().items() if member.spells or not d.get("speakers_only")]
 
 
@@ -81,8 +82,8 @@ def spend_point(member, stat):
     setattr(member, stat, getattr(member, stat) + gain)
     if stat == "max_hp" and member.alive:
         member.hp += gain
-    elif stat == "max_vg":
-        member.vg += gain
+    elif stat == "max_mp":
+        member.mp += gain
 
 
 def xp_to_next(level):

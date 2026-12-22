@@ -2,6 +2,6 @@
   "max_hp": {"name": "Health",   "gain": 8},
   "atk":    {"name": "Strength", "gain": 1},
   "defn":   {"name": "Defence",  "gain": 2},
-  "max_vg": {"name": "Vigor",    "gain": 4, "speakers_only": true},
+  "max_mp": {"name": "MP",       "gain": 4, "speakers_only": true},
   "mag":    {"name": "Magic",    "gain": 2, "speakers_only": true}
 }

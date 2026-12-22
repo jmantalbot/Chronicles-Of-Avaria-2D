@@ -586,8 +586,8 @@ class Battle(Scene):
             ui.text(surf, m.name, (r.x + 12, r.y + 6), color)
             ui.text(surf, f"{round(self.shown.get(m, m.hp))}/{m.max_hp}", (r.right - 12, r.y + 6), align="right")
             ui.bar(surf, (r.x + 12, r.y + bar_y, 190, 4), self.shown.get(m, m.hp) / m.max_hp, settings.COLOR_HP)
-            if m.max_vg:
-                ui.bar(surf, (r.x + 12, r.y + bar_y + 6, 190, 2), m.vg / m.max_vg, settings.COLOR_VG)
+            if m.max_mp:
+                ui.bar(surf, (r.x + 12, r.y + bar_y + 6, 190, 2), m.mp / m.max_mp, settings.COLOR_MP)
 
     def draw_text_box(self, surf):
         """Messages and prompts along the bottom; menus pop up at its right."""

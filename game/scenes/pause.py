@@ -90,11 +90,12 @@ class PauseMenu(Scene):
                 ui.text(surf, "HP", (tx, y + 24), settings.COLOR_DIM)
                 ui.text(surf, f"{m.hp}/{m.max_hp}", (tx + 120, y + 24), align="right")
                 ui.bar(surf, (tx + 128, y + 28, 110, 8), m.hp / m.max_hp, settings.COLOR_HP)
-                if m.max_vg:
-                    ui.text(surf, "VG", (tx, y + 44), settings.COLOR_DIM)
-                    ui.text(surf, f"{m.vg}/{m.max_vg}", (tx + 120, y + 44), align="right")
-                    ui.bar(surf, (tx + 128, y + 48, 110, 8), m.vg / m.max_vg, settings.COLOR_VG)
-                ui.text(surf, f"Atk {m.atk}  Def {m.defn}  Mag {m.mag}  Spd {m.spd}", (tx, y + 66), settings.COLOR_DIM)
+                if m.max_mp:
+                    ui.text(surf, "MP", (tx, y + 44), settings.COLOR_DIM)
+                    ui.text(surf, f"{m.mp}/{m.max_mp}", (tx + 120, y + 44), align="right")
+                    ui.bar(surf, (tx + 128, y + 48, 110, 8), m.mp / m.max_mp, settings.COLOR_MP)
+                stats = f"Atk {m.atk}  Def {m.defn}  Mag {m.mag}  MDef {m.mdef}  Spd {m.spd}"
+                ui.text(surf, stats, (tx, y + 66), settings.COLOR_DIM)
                 col = tx + 262
                 if m.points:
                     ui.text(surf, f"+{m.points}", (tx + 200, y + 2), settings.COLOR_HILITE)

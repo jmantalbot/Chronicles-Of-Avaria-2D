@@ -11,7 +11,7 @@ CRIT_CHANCE = 1 / 16
 FLEE_CHANCE = 0.6
 GUARD = 0.5  # share of an attack that gets through to someone defending, unless their weapon says otherwise
 BATTLE_PARTY_SIZE = 4  # who fights; anyone after them waits in reserve
-HP_PER_MISSING_VIGOR = 2  # "To every act of magic, there is a cost."
+HP_PER_MISSING_MP = 2  # "To every act of magic, there is a cost."
 
 
 def _vary(x):
@@ -41,13 +41,13 @@ def defend(user):
 
 
 def pay_cost(user, cost):
-    """Vigor first; whatever is missing is taken from the speaker's body."""
-    if user.vg >= cost:
-        user.vg -= cost
+    """MP first; whatever is missing is taken from the speaker's body."""
+    if user.mp >= cost:
+        user.mp -= cost
         return []
-    missing = cost - user.vg
-    user.vg = 0
-    hp_cost = missing * HP_PER_MISSING_VIGOR
+    missing = cost - user.mp
+    user.mp = 0
+    hp_cost = missing * HP_PER_MISSING_MP
     user.hp = max(0, user.hp - hp_cost)
     out = [(f"The word draws on {user.name}'s body: {hp_cost} HP.", [(user, str(hp_cost), "damage")])]
     if not user.alive:
@@ -68,7 +68,7 @@ def speak(user, spell_id, targets):
             healed = t.heal(spell["heal"] + user.mag)
             out.append((f"{t.name}'s pain eases. (+{healed} HP)", [(t, str(healed), "heal")]))
         else:
-            dmg = spell["power"] + round(user.mag * 1.5) - t.defn // 2
+            dmg = spell["power"] + round(user.mag * 1.5) - t.mdef
             weak = spell.get("element") in t.weak
             if weak:
                 dmg = round(dmg * 1.5)
@@ -91,10 +91,10 @@ def use_item(user, item_id, target, bag):
         healed = target.heal(item["heal"])
         out.append((f"{user.name} uses {item['name']}. {target.name} recovers {healed} HP.",
                     [(target, str(healed), "heal")]))
-    if "vigor" in item:
-        before = target.vg
-        target.vg = min(target.max_vg, target.vg + item["vigor"])
-        out.append((f"{user.name} uses {item['name']}. {target.name} recovers {target.vg - before} Vigor.", []))
+    if "mp" in item:
+        before = target.mp
+        target.mp = min(target.max_mp, target.mp + item["mp"])
+        out.append((f"{user.name} uses {item['name']}. {target.name} recovers {target.mp - before} MP.", []))
     return out
 
 
