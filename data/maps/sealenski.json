@@ -1,8 +1,11 @@
 {
   "name": "Sealenski",
+  "music": [{"play": "lament", "if": ["raid"]}, {"play": "village"}],
+  "light": {"ambient": [98, 106, 150], "when": [{"unless": ["chapter_1_done"]}, {"if": ["raid"], "unless": ["morning_after"]}]},
   "legend": {
     ".": "snow", ",": "path", "=": "ice", "W": "water", "T": "pine", "R": "rock",
-    "#": "wall", "H": "chapel", "^": "roof", "D": "door", "C": "chapel_door", "P": "pier", "*": "drift"
+    "#": "wall", "H": "chapel", "^": "roof", "D": "door", "C": "chapel_door", "P": "pier", "*": "drift",
+    "c": "crag", "m": "cave_mouth", "o": "clock"
   },
   "rows": [
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -13,9 +16,9 @@
     "TT....,.........,.........,.......,...TT",
     "TT..,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
     "TT........,...........................TT",
-    "TT........,.......T.........T.........TT",
-    "TT........,...........................TT",
-    "TT........,...........................TT",
+    "TT........,.......o.........T.........TT",
+    "TTccccc...,...........................TT",
+    "TTccmcc...,...........................TT",
     "TT========,===========================TT",
     "WWWWWWWWWWPWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
     "WWWWWWWWWWPWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -24,27 +27,49 @@
     "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
     "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
   ],
+  "horses": {"if": ["horses"]},
   "npcs": [
-    {"name": "Sierra", "pos": [4, 7], "facing": "right", "heals": true,
-     "look": {"sprite": "sierra", "skin": [212, 174, 148], "hair": [198, 168, 86], "eyes": [62, 94, 140], "hair_style": "bun", "garment": "dress", "body": [84, 56, 70], "apron": [160, 150, 130], "boots": [64, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false},
-     "lines": ["Sit down and eat something before you freeze. You look like you walked here from Arctos.", "(Your party's HP and Vigor are restored.)"]},
-    {"name": "Daniel Danska", "pos": [27, 5], "facing": "down",
+    {"name": "Amelia", "pos": [6, 5], "facing": "right", "if": ["betrothed"], "unless": ["amelia_indoors"],
+     "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false},
+     "lines": ["Thank you for keeping your promise."]},
+    {"name": "Daniel Danska", "pos": [6, 7], "facing": "up", "if": ["morning_after"], "unless": ["horses"],
      "look": {"sprite": "daniel", "skin": [188, 140, 112], "hair": [146, 120, 82], "eyes": [56, 48, 42], "hair_style": "cropped", "beard": "full", "body": [92, 94, 106], "legs": [44, 40, 40], "boots": [44, 34, 30], "apron": [82, 54, 38], "apron_style": "leather", "build": "broad", "tall": 1, "sleeves": "rolled", "brows": true},
-     "lines": ["Back at my forge again, Jason?", "That white sword is heavier than it looks. Most men can't lift it twice."]},
-    {"name": "Bishop Alakhine", "pos": [18, 5], "facing": "down",
+     "lines": ["Take good care of her, Jason."]},
+    {"id": "horse_1", "name": "Horse", "pos": [8, 7], "facing": "left", "if": ["morning_after"], "unless": ["horses"],
+     "look": {"sprite": "bay"},
+     "lines": ["(They're old, mature and gentle.)"]},
+    {"id": "horse_2", "name": "Horse", "pos": [11, 7], "facing": "left", "if": ["morning_after"], "unless": ["horses"],
+     "look": {"sprite": "grey"},
+     "lines": ["(They're old, mature and gentle.)"]},
+    {"name": "Amelia", "pos": [10, 14], "facing": "up", "if": ["daniel_said_yes"], "unless": ["betrothed"], "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["You came."]},
+    {"name": "Bishop Alakhine", "pos": [18, 5], "facing": "down", "unless": ["raid"],
      "look": {"sprite": "alakhine", "skin": [198, 162, 140], "hair": [196, 196, 204], "eyes": [60, 58, 72], "hair_style": "bald_fringe", "beard": "long", "garment": "robe", "body": [206, 204, 198], "boots": [76, 56, 44], "stole": [150, 120, 70], "hat": "mitre", "hat_color": [212, 210, 204], "trim": [150, 120, 70], "sleeves": "wide", "eyes_style": "kind", "brows": true},
      "lines": ["Peace be with you, Brother Jason.", "Whatever you are carrying, you need not carry it alone."]},
-    {"name": "Amelia", "pos": [10, 15], "facing": "up",
+    {"name": "Amelia", "pos": [7, 10], "facing": "down", "if": ["inn_friends"], "unless": ["shore"],
      "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false},
-     "lines": ["You came out to the pier just to stand there?", "One more day, Jason. That's all I'm giving you."]}
+     "lines": ["You came."]},
+    {"name": "Sister Roarke", "pos": [21, 7], "facing": "up", "unless": ["chapter_1_done"],
+     "look": {"skin": [214, 180, 158], "hair": [186, 170, 128], "eyes": [84, 88, 100], "hair_style": "bun", "garment": "dress", "body": [40, 40, 52], "cloak": [52, 50, 62], "boots": [48, 40, 38], "lashes": true, "blush": false, "mouth": "flat", "belt": false},
+     "lines": ["You and Collin did good work on the shed this morning. I'll hear no more about doing it for free.", "Did you eat the cookies? See that Collin gets one."]},
+    {"name": "Boy", "pos": [12, 8], "facing": "right", "unless": ["chapter_1_done"],
+     "look": {"skin": [216, 178, 152], "hair": [196, 170, 108], "eyes": [70, 92, 120], "hair_style": "untidy", "body": [96, 60, 48], "legs": [54, 50, 56], "boots": [60, 46, 38], "tall": -1, "mouth": "smile"},
+     "lines": ["I hit the church door from here! With an icicle!", "...Don't tell the bishop."]},
+    {"name": "Fisherman", "pos": [9, 15], "facing": "down", "unless": ["chapter_1_done"],
+     "look": {"skin": [184, 140, 114], "hair": [180, 158, 112], "eyes": [70, 86, 96], "hair_style": "neat", "beard": "full", "body": [58, 68, 80], "legs": [46, 44, 48], "boots": [44, 36, 32], "boot_h": 8, "coat": [52, 56, 60], "lining": [120, 112, 96], "brows": true},
+     "lines": ["Ice on every line tonight. The sea gives when she likes, and not before."]}
   ],
   "signs": [
-    {"pos": [6, 4],  "text": "Home. Collin's tools hang by the door, and the fire is still going."},
-    {"pos": [16, 4], "text": "Sealenski's church. Bishop Alakhine keeps the door unlocked."},
-    {"pos": [26, 4], "text": "The Danska forge. The air near the door is warm."},
-    {"pos": [34, 4], "text": "The inn. Someone inside is singing badly."}
+    {"pos": [18, 8], "text": "The town clock. Whatever hour it shows, I am usually late."}
   ],
   "warps": [
-    {"pos": [39, 6], "to": "snowy_plains", "dest": [1, 3], "facing": "right"}
+    {"pos": [6, 4], "to": "home", "dest": [5, 7], "facing": "up"},
+    {"pos": [16, 4], "to": "church", "dest": [6, 11], "facing": "up"},
+    {"pos": [26, 4], "to": "forge", "dest": [6, 7], "facing": "up"},
+    {"pos": [34, 4], "to": "inn", "dest": [7, 8], "facing": "up", "if": ["home_evening"],
+     "closed": ["Mama will be waiting for me. I should go home before anything else."]},
+    {"pos": [4, 10], "to": "sea_cave", "dest": [7, 7], "facing": "up", "if": ["shore"],
+     "closed": ["The sea has worn a cave into the rock here. It is no place to go alone in the dark."]},
+    {"pos": [39, 6], "to": "snowy_plains", "dest": [1, 3], "facing": "right", "if": ["horses"],
+     "closed": ["The road east is deep in snow, and everyone I love is behind me."]}
   ]
 }

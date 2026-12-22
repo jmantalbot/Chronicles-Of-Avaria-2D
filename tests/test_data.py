@@ -1,10 +1,10 @@
 """Content in data/ must be internally consistent: every id it mentions exists."""
 import pytest
 
-from game import data
+from game import data, settings
 from game.world.tilemap import TILE_RULES
 
-MAPS = ["sealenski", "snowy_plains"]
+MAPS = sorted(p.stem for p in (settings.DATA / "maps").glob("*.json"))
 
 
 @pytest.mark.parametrize("map_id", MAPS)
@@ -29,7 +29,8 @@ def _walkable(map_id, pos):
 def test_npcs_warps_and_encounters_point_at_real_things(map_id):
     d = data.map_data(map_id)
     for npc in d.get("npcs", []):
-        assert _walkable(map_id, npc["pos"]), npc["name"]
+        afloat = npc["look"].get("sprite") == "longboat"
+        assert _walkable(map_id, npc["pos"]) != afloat or npc["look"].get("sprite") == "dove", npc["name"]
     for warp in d.get("warps", []):
         assert warp["to"] in MAPS
         assert _walkable(warp["to"], warp["dest"])
@@ -47,3 +48,59 @@ def test_party_spells_and_start_exist():
             assert spell in data.eldera()
     for item_id in start["items"]:
         assert item_id in data.items()
+
+
+STEPS = {"say", "card", "warp", "set", "party", "goal", "italos", "give", "heal", "losing_battle", "sparring",
+         "walk", "turn", "pause", "act", "carry", "weapon",
+         "glide", "place", "toss", "mount", "music"}
+
+
+def _all_flags():
+    scenes = data.story()
+    return {s["id"] for s in scenes} | {step["set"] for s in scenes for step in s["do"] if "set" in step}
+
+
+def test_story_scenes_point_at_real_things():
+    names = {n["name"] for m in MAPS for n in data.map_data(m).get("npcs", [])}
+    ids = [s["id"] for s in data.story()]
+    assert len(ids) == len(set(ids))
+    for scene in data.story():
+        on = scene["on"]
+        assert set(on) in ({"enter"}, {"talk"}, {"step", "at"}), scene["id"]
+        assert on.get("enter", MAPS[0]) in MAPS
+        assert on.get("talk") in names | {None}
+        for pos in on.get("at", []):
+            assert _walkable(on["step"], pos), scene["id"]
+        for step in scene["do"]:
+            assert len(STEPS & set(step)) == 1, step
+            if step.get("music"):
+                assert step["music"] in data.load("music")
+            if "warp" in step:
+                assert _walkable(step["warp"], step["at"]), step
+            for enemy_id in step.get("losing_battle", []) + step.get("then", []) + step.get("sparring", []):
+                assert enemy_id in data.enemies()
+            for member_id in step.get("party", []):
+                assert member_id in data.party()
+            for item_id in step.get("give", {}):
+                assert item_id in data.items()
+
+
+def test_every_flag_asked_for_is_set_somewhere():
+    entries = data.story() + data.load("defeat")
+    for m in MAPS:
+        entries = entries + data.map_data(m).get("npcs", []) + data.map_data(m).get("warps", [])
+    asked = {f for e in entries for key in ("if", "unless") for f in e.get(key, [])}
+    assert asked <= _all_flags()
+
+
+def test_every_tune_is_recorded_and_its_bars_add_up():
+    scores = data.load("music")
+    for name, score in scores.items():
+        assert (settings.ASSETS / "music" / f"{name}.wav").exists(), f"run tools/compose.py {name}"
+        for part in score["form"]:
+            for _, tune in score[part]:
+                assert sum(int(n.split(":")[1]) for n in tune.split()) == score["steps"], (name, tune)
+    for m in MAPS:
+        tunes = data.map_data(m)["music"]
+        for t in [{"play": tunes}] if isinstance(tunes, str) else tunes:
+            assert t["play"] in scores

@@ -1,4 +1,14 @@
 {
+  "wolf": {
+    "name": "Wolf", "sprite": "wolf",
+    "stats": {"max_hp": 24, "max_vg": 0, "atk": 9, "defn": 2, "mag": 0, "spd": 9},
+    "xp": 8, "italos": 0
+  },
+  "arctian_bear": {
+    "name": "Arctian Bear", "sprite": "bear",
+    "stats": {"max_hp": 70, "max_vg": 0, "atk": 13, "defn": 5, "mag": 0, "spd": 4},
+    "xp": 26, "italos": 0
+  },
   "pirate_raider": {
     "name": "Pirate Raider", "sprite": "pirate",
     "stats": {"max_hp": 28, "max_vg": 0, "atk": 9, "defn": 3, "mag": 0, "spd": 6},
@@ -8,6 +18,16 @@
     "name": "Pirate Brute", "sprite": "brute",
     "stats": {"max_hp": 55, "max_vg": 0, "atk": 12, "defn": 5, "mag": 0, "spd": 3},
     "xp": 18, "italos": 25
+  },
+  "pirate_captain": {
+    "name": "Pirate Captain", "sprite": "captain",
+    "stats": {"max_hp": 400, "max_vg": 0, "atk": 14, "defn": 7, "mag": 0, "spd": 5},
+    "xp": 0, "italos": 0
+  },
+  "daniel": {
+    "name": "Daniel Danska", "sprite": "daniel",
+    "stats": {"max_hp": 120, "max_vg": 0, "atk": 12, "defn": 6, "mag": 0, "spd": 5},
+    "xp": 0, "italos": 0
   },
   "crusada_aicra": {
     "name": "Crusada Aicra", "sprite": "aicra",

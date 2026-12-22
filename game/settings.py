@@ -15,6 +15,7 @@ FPS = 60
 
 WALK_SPEED = 4.0   # tiles per second
 RUN_SPEED = 8.0    # while holding Shift
+GALLOP_SPEED = 11.0  # a Cervidæ at full tilt
 
 # Window palette, in the spirit of classic SNES/GBA menus.
 COLOR_BOX = (30, 30, 42)

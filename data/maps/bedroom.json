@@ -1,0 +1,34 @@
+{
+  "name": "My Room",
+  "music": [{"play": "lament", "if": ["raid"]}, {"play": "home"}],
+  "indoors": true,
+  "day": {"if": ["morning_after"]},
+  "light": {"ambient": [104, 104, 136]},
+  "legend": {
+    "v": "void", "w": "log_wall", ".": "boards", "n": "casement", "s": "shelf", "t": "table", "e": "bench",
+    "b": "bed", "r": "rug", "C": "crate", "M": "mat"
+  },
+  "rows": [
+    "vvvvvvvvv",
+    "vwnwwsswv",
+    "vwnwwsswv",
+    "vtt...bCv",
+    "vee...b.v",
+    "v..rr...v",
+    "v..rr...v",
+    "vvvvMvvvv",
+    "vvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Dove", "pos": [1, 3], "facing": "right", "if": ["home_from_the_beach"], "unless": ["letter_sent"],
+     "look": {"sprite": "dove"}, "lines": ["..."]}
+  ],
+  "signs": [
+    {"pos": [1, 3], "text": "The desk where I write to Amelia, by candlelight."},
+    {"pos": [2, 2], "text": "I leave the window open a hand's width, for her dove."},
+    {"pos": [6, 3], "text": "The quilt is cold. The whole room is."}
+  ],
+  "warps": [
+    {"pos": [4, 7], "to": "home", "dest": [10, 3], "facing": "down"}
+  ]
+}

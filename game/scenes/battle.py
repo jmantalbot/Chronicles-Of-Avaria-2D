@@ -12,14 +12,17 @@ import pygame
 
 from game import data, settings
 from game.battle import rules
-from game.engine import art, pixel, ui
+from game.engine import art, battlers, enemies, music, pixel, ui
 from game.engine.app import Scene
+from game.scenes.battle_moves import HIT_STOP, Effects, Move
 from game.state import gain_xp, make_enemy
 
 W, H = settings.VIEW_W, settings.VIEW_H
 TEXT_Y = 272         # top of the text box along the bottom of the screen
 MESSAGE_TIME = 1.2
-DIE_TIME = 0.6
+DIE_TIME = 0.9
+HURT_TIME = 0.36
+CUTS = {"aicra": "blood", "wolf": "claws", "bear": "claws"}  # how an enemy's blow looks, if not a blade's
 
 # Staged like a handheld RPG: the enemies face us on a platform in the middle
 # distance, the party stands on a platform in the foreground, seen from behind,
@@ -39,9 +42,13 @@ PARTY_SLOTS = {
 }
 
 
-def _pad(w, h):
-    """A snowy platform: a lit oval with a shaded rim, like a battle stage."""
+def _pad(w, h, snowy):
+    """A snowy platform: a lit oval with a shaded rim, like a battle stage. Elsewhere, only shade."""
     s = pygame.Surface((w, h), pygame.SRCALPHA)
+    if not snowy:
+        pygame.draw.ellipse(s, (8, 6, 14, 90), (0, 0, w, h))
+        pygame.draw.ellipse(s, (8, 6, 14, 130), (w // 8, h // 8, w * 3 // 4, h * 3 // 4))
+        return s
     pygame.draw.ellipse(s, (44, 46, 64, 150), (0, 0, w, h))
     pygame.draw.ellipse(s, (96, 102, 124, 190), (4, 2, w - 8, h - 8))
     pygame.draw.ellipse(s, (122, 128, 150, 200), (w // 6, 4, w * 2 // 3, h - 16))
@@ -52,16 +59,25 @@ class BattleIntro(Scene):
     """A quick flash before the battle starts, like stepping into tall grass."""
     transparent = True
 
-    def __init__(self, app, enemy_ids, on_defeat=None):
+    def __init__(self, app, enemy_ids, on_defeat=None, step=None):
         super().__init__(app)
-        self.enemy_ids, self.on_defeat = enemy_ids, on_defeat
+        self.enemy_ids, self.on_defeat, self.step = enemy_ids, on_defeat, step
         self.t = 0.0
+        # Drawing the fighters' poses takes a moment: do one a frame behind the flash.
+        foes = {data.enemies()[e]["sprite"] for e in enemy_ids}
+        self.unseen = [(art.enemy, s, p) for s in sorted(foes) for p in enemies.POSES]
+        self.unseen += [(art.battler, m.look, p) for m in app.state.party[:rules.BATTLE_PARTY_SIZE]
+                        for p in battlers.POSES]
 
     def update(self, dt):
         self.t += dt
+        music.play("battle")
+        if self.unseen:
+            make, *what = self.unseen.pop()
+            make(*what)
         if self.t >= 0.7:
             self.app.pop()
-            self.app.push(Battle(self.app, self.enemy_ids, self.on_defeat))
+            self.app.push(Battle(self.app, self.enemy_ids, self.on_defeat, self.step))
 
     def draw(self, surf):
         if int(self.t * 10) % 2 == 0:
@@ -72,9 +88,22 @@ class BattleIntro(Scene):
 
 
 class Battle(Scene):
-    def __init__(self, app, enemy_ids, on_defeat=None):
+    """A battle. Story battles pass their `step` (see docs/decisions/0002-story-scenes-as-data.md):
+
+    - "losing_battle" only ends in defeat: whenever the enemies fall, the "then" group arrives.
+    - "sparring" teaches: each lesson allows one command, and the bout ends after the last.
+    """
+
+    def __init__(self, app, enemy_ids, on_defeat=None, step=None):
         super().__init__(app)
         self.state = app.state
+        step = step or {}
+        self.losing = step if "losing_battle" in step else None
+        self.sparring = step if "sparring" in step else None
+        self.lessons = list(step.get("lessons", []))
+        self.taught = False  # the current lesson has been explained
+        self.wait = False    # messages wait for a button press
+        self.bag = dict(self.state.items)  # given back after a battle that couldn't be won
         self.party = self.state.party[:rules.BATTLE_PARTY_SIZE]
         self.enemies = [make_enemy(e) for e in enemy_ids]
         self._name_duplicates()
@@ -84,12 +113,22 @@ class Battle(Scene):
         self.msg_time = 0.0
         self.popups = []     # [combatant, text, kind, seconds_left]
         self.flash = {}      # combatant -> seconds of hit-flash left
+        self.hurt = {}       # combatant -> seconds of recoil left
+        self.shown = {}      # combatant -> HP on their bar, which drains after a blow lands
+        self.move = None     # the blow being struck
+        self.intent = None   # (kind of move, element) behind the messages being shown
+        self.held = []       # numbers to show when the blow lands
+        self.stop = 0.0      # a beat of stillness on impact
+        self.fx = Effects()
         self.dying = {}      # enemy -> seconds of fade-out left
         self.gone = set()    # enemies that have faded away
         self.t = 0.0
-        self.backdrop = data.map_data(app.state.map_id).get("battle_bg", "snowfield")
+        self.backdrop = step.get("backdrop") or data.map_data(app.state.map_id).get("battle_bg", "snowfield")
         self.shadow = pixel.shadow(56, 12, alpha=110)
-        self.pads = [(_pad(w, h), (x - w // 2, y - h // 2)) for x, y, w, h in (ENEMY_PAD, PARTY_PAD)]
+        snowy = self.backdrop == "snowfield"
+        self.pads = [(_pad(w, h, snowy), (x - w // 2, y - h // 2)) for x, y, w, h in (ENEMY_PAD, PARTY_PAD)]
+        self.cast = False    # the speaker has already raised a hand this turn
+        self.snowy = snowy
         self.queue = []
         self.actor = None
         self.mode = "messages"
@@ -111,7 +150,9 @@ class Battle(Scene):
                 e.name = f"{e.name} {'ABC'[seen[e.name] - 1]}"
 
     # ------------------------------------------------------- turn flow
-    def say(self, results):
+    def say(self, results, wait=False, intent=None):
+        self.wait = wait
+        self.intent = intent
         for msg, popups in results:
             self.messages.append((msg, popups))
         self.mode = "messages"
@@ -122,16 +163,54 @@ class Battle(Scene):
             return
         msg, popups = self.messages[0]
         self.msg_time = MESSAGE_TIME
-        for who, txt, kind in popups:
-            self.popups.append([who, txt, kind, 1.0])
-            if kind == "damage":
-                self.flash[who] = 0.18
-                if who.is_enemy and not who.alive:
-                    self.dying[who] = DIE_TIME
+        self.held = list(popups)
+        kind = self.intent and self.intent[0]
+        if kind in ("melee", "bow") and popups:
+            self.start_move(kind, popups[0][0])
+        elif kind in ("speak", "aid") and self.move is None and not self.cast:
+            self.cast = True
+            self.start_move(kind, popups[0][0] if popups else self.actor)
+        else:
+            self.land()
+
+    def start_move(self, kind, target):
+        home, there = self.position(self.actor), self.position(target)
+        side = -1 if self.actor.is_enemy else 1
+        self.move = Move(kind, self.actor, home, target, (there[0] + side * 104, there[1] + side * 18))
+        self.msg_time = self.move.length + 0.45
+        if kind == "melee":
+            self.fx.dust(*home, self.snowy)
+
+    def land(self):
+        """The blow arrives: numbers, recoil, sparks."""
+        kind, element = self.intent or (None, None)
+        for who, txt, effect in self.held:
+            self.popups.append([who, txt, effect, 1.0])
+            x, y = self.middle(who)
+            if effect == "heal":
+                self.fx.burst(x, y, "heal")
+                continue
+            self.flash[who] = 0.12
+            self.hurt[who] = HURT_TIME
+            if kind in ("melee", "bow"):
+                if kind == "melee":
+                    style = CUTS.get(self.actor.sprite) or self.actor.look.get("sword", "steel")
+                    self.fx.slash(x, y, 1 if self.actor.is_enemy else -1, style)
+                self.fx.hit(x, y, who.guarding, "critical" in self.messages[0][0])
+                self.stop = HIT_STOP
+            elif element and who is not self.actor:
+                self.fx.burst(x, y, element)
+            if who.is_enemy and not who.alive:
+                self.dying[who] = DIE_TIME
+        self.held = []
+
+    def middle(self, c):
+        x, y = self.position(c)
+        return x, y - (54 if c.is_enemy else 74)
 
     def next_turn(self):
         if not any(e.alive for e in self.enemies):
-            return self.victory()
+            return self.reinforce() if self.losing else self.victory()
         joined = self.fill_fallen_places()
         if joined:
             return self.say(joined)
@@ -144,9 +223,10 @@ class Battle(Scene):
             self.actor = self.queue.pop(0)
             if self.actor.alive and (self.actor.is_enemy or self.actor in self.party):
                 break
+        self.actor.guarding = False
         if self.actor.is_enemy:
             self.after_messages = self.next_turn
-            self.say(rules.enemy_turn(self.actor, self.party))
+            self.say(rules.enemy_turn(self.actor, self.party), intent=("melee", None))
         else:
             self.open_commands()
 
@@ -168,20 +248,50 @@ class Battle(Scene):
         return joined
 
     def open_commands(self):
-        has_items = bool(self.state.items)
-        self.menu = ui.Menu(["Fight", "Eldera", "Item", "Swap", "Flee"],
-                            [True, bool(self.actor.spells), has_items, bool(self.reserve()), True])
+        if self.sparring and not self.lessons:
+            self.after_messages = self.end
+            return self.say([(line, []) for line in self.sparring["end"]], wait=True)
+        if self.lessons and not self.taught:
+            self.taught = True
+            self.after_messages = self.open_commands
+            return self.say([(line, []) for line in self.lessons[0]["say"]], wait=True)
+        options = {"Fight": True, "Defend": True}
+        if self.actor.spells:
+            options["Eldera"] = True
+        options["Item"] = bool(self.state.items)
+        if self.reserve():
+            options["Swap"] = True
+        options["Flee"] = not self.losing
+        if self.lessons:
+            options = {o: o == self.lessons[0]["do"] for o in options}
+        self.menu = ui.Menu(list(options), list(options.values()))
+        self.menu.index = list(options.values()).index(True)
         self.mode = "command"
 
-    def act(self, results):
+    def act(self, results, intent=None):
+        if self.lessons:
+            self.lessons.pop(0)
+            self.taught = False
         self.after_messages = self.next_turn
-        self.say(results)
+        self.cast = False
+        self.say(results, intent=intent)
+
+    def reinforce(self):
+        self.enemies = [make_enemy(e) for e in self.losing["then"]]
+        self._name_duplicates()
+        self.queue = []
+        self.gone.clear()
+        self.popups.clear()
+        self.hurt.clear()
+        self.move = None
+        self.after_messages = self.next_turn
+        self.say([(self.losing["more"], [])])
 
     def victory(self):
         xp = sum(e.xp_reward for e in self.enemies)
         italos = sum(e.italos_reward for e in self.enemies)
         self.state.italos += italos
-        results = [("Victory!", []), (f"Gained {xp} XP and {italos} Italos.", [])]
+        results = [("Victory!", []), (f"Gained {xp} XP" + (f" and {italos} Italos." if italos else "."), [])]
         for m in self.party:
             if m.alive:
                 results += [(msg, []) for msg in gain_xp(m, xp)]
@@ -190,12 +300,14 @@ class Battle(Scene):
 
     def defeat(self):
         self.after_messages = self.end_defeat
-        self.say([("The party has fallen...", [])])
+        self.say([(self.losing["defeat"] if self.losing else "The party has fallen...", [])])
 
     def end(self):
         self.app.pop()
 
     def end_defeat(self):
+        if self.losing:
+            self.state.items = self.bag
         self.app.pop()
         if self.on_defeat:
             self.on_defeat()
@@ -203,6 +315,21 @@ class Battle(Scene):
     # ---------------------------------------------------------- update
     def update(self, dt):
         self.t += dt
+        music.play("battle")
+        self.fx.update(dt)
+        self.stop = max(0.0, self.stop - dt)
+        if self.move and not self.stop:
+            self.advance_move(dt)
+        for who in list(self.hurt):
+            self.hurt[who] -= dt
+            if self.hurt[who] <= 0:
+                del self.hurt[who]
+        waiting = {who for who, _, _ in self.held}
+        for c in self.party + self.enemies:
+            shown = self.shown.setdefault(c, c.hp)
+            if c not in waiting:
+                step = c.max_hp * dt * 1.4
+                self.shown[c] = max(c.hp, shown - step) if shown > c.hp else min(c.hp, shown + step)
         for e in list(self.dying):
             if e not in self.flash:
                 self.dying[e] -= dt
@@ -220,36 +347,60 @@ class Battle(Scene):
         handler = getattr(self, f"update_{self.mode}")
         handler(dt)
 
+    def advance_move(self, dt):
+        move = self.move
+        before, move.t = move.t, move.t + dt
+        if move.kind == "speak" and move.t < move.impact:
+            x, y = self.position(move.actor)
+            self.fx.gather(x + 22, y - 128)
+        if move.kind == "bow" and before < 0.55 <= move.t:
+            x, y = self.position(move.actor)
+            self.fx.shots.append([(x - 46, y - 78), self.middle(move.target), 0.0, move.impact - 0.55])
+        if move.t >= move.impact and not move.landed:
+            move.landed = True
+            self.land()
+        if move.done:
+            self.move = None
+
     def update_messages(self, dt):
         if not self.messages:
             self.after_messages()
             return
+        if self.move and self.input.pressed("confirm"):  # hurry it along
+            if not self.move.landed:
+                self.move.landed = True
+                self.land()
+            self.move = None
+            return
         self.msg_time -= dt
-        if self.msg_time <= 0 or self.input.pressed("confirm"):
+        if (self.msg_time <= 0 and not self.wait) or self.input.pressed("confirm"):
             self.messages.popleft()
             self._show_next_message()
 
     def update_command(self, dt):
-        choice = self.menu.update(self.input)
-        if choice is None or choice == -1:
+        index = self.menu.update(self.input)
+        if index is None or index == -1:
             return
-        if choice == 0:
+        choice = self.menu.options[index]
+        if choice == "Fight":
             self.choose_target("enemy", ("fight", None))
-        elif choice == 1:
+        elif choice == "Defend":
+            self.act(rules.defend(self.actor))
+        elif choice == "Eldera":
             spells = [data.eldera()[s] for s in self.actor.spells]
             labels = [f"{s['name']}  {s['cost']}" for s in spells]
             self.sub = ("eldera", self.actor.spells, ui.Menu(labels))
             self.mode = "submenu"
-        elif choice == 2:
-            ids = list(self.state.items)
+        elif choice == "Item":
+            ids = [i for i in self.state.items if not self.lessons or "heal" in data.items()[i]]
             labels = [f"{data.items()[i]['name']}  x{self.state.items[i]}" for i in ids]
             self.sub = ("item", ids, ui.Menu(labels))
             self.mode = "submenu"
-        elif choice == 3:
+        elif choice == "Swap":
             reserve = self.reserve()
             self.sub = ("swap", reserve, ui.Menu([f"{m.name}  {m.hp}/{m.max_hp}" for m in reserve]))
             self.mode = "submenu"
-        elif choice == 4:
+        elif choice == "Flee":
             if random.random() < rules.FLEE_CHANCE:
                 self.after_messages = self.end
                 self.say([("You got away safely!", [])])
@@ -272,7 +423,7 @@ class Battle(Scene):
         elif kind == "eldera":
             target = data.eldera()[chosen]["target"]
             if target == "all_enemies":
-                self.act(rules.speak(self.actor, chosen, [e for e in self.enemies if e.alive]))
+                self.act(rules.speak(self.actor, chosen, [e for e in self.enemies if e.alive]), self.word(chosen))
             else:
                 self.choose_target(target, ("eldera", chosen))
         else:
@@ -299,11 +450,15 @@ class Battle(Scene):
         target = self.targets[self.target_index]
         kind, what = self.pending
         if kind == "fight":
-            self.act(rules.attack(self.actor, target))
+            bow = self.actor.look.get("bow")
+            self.act(rules.attack(self.actor, target), ("bow" if bow else "melee", None))
         elif kind == "eldera":
-            self.act(rules.speak(self.actor, what, [target]))
+            self.act(rules.speak(self.actor, what, [target]), self.word(what))
         else:
-            self.act(rules.use_item(self.actor, what, target, self.state.items))
+            self.act(rules.use_item(self.actor, what, target, self.state.items), ("aid", None))
+
+    def word(self, spell_id):
+        return "speak", data.eldera()[spell_id].get("element")
 
     # ------------------------------------------------------------ draw
     def position(self, c):
@@ -316,28 +471,48 @@ class Battle(Scene):
         return x, y
 
     def image(self, c):
+        """The sprite for this moment, feet at the middle of its bottom edge."""
+        striking = self.move and self.move.actor is c
+        pose = self.move.pose() if striking else "hurt" if c in self.hurt or c in self.dying else "idle"
         if c.is_enemy:
-            return art.enemy(c.sprite)
-        return art.battler(c.look, int(self.t * 2 + self.party.index(c)) % 2)
+            if pose == "idle" and math.sin(self.t * 2.6 + self.enemies.index(c) * 2) > 0.2:
+                pose = "breathe"
+            return art.enemy(c.sprite, {"ready": "windup", "follow": "strike", "cast": "windup"}.get(pose, pose))
+        if not c.alive and c not in self.hurt and c in self.shown and self.shown[c] <= 0:
+            return art.battler(c.look, "fall")
+        if pose in ("idle", "hurt") and c.guarding:
+            pose = "guard"
+        beat = self.t + self.party.index(c) * 0.7
+        sway = round(math.sin(beat * 1.7) * 2) if pose in ("idle", "guard") else 0
+        return art.battler(c.look, pose, int(beat * 1.6) % 2 if pose == "idle" else 0, sway)
+
+    def height(self, c):
+        return 96 if c.is_enemy else 128
 
     def draw(self, surf):
+        shake = self.fx.offset()
         surf.blit(art.backdrop(self.backdrop, W, H), (0, 0))
         for pad, pos in self.pads:
             surf.blit(pad, pos)
         for e in sorted(self.enemies, key=lambda e: self.position(e)[1]):
-            self.draw_enemy(surf, e)
+            if not (self.move and self.move.actor is e):
+                self.draw_enemy(surf, e)
         for m in sorted(self.party, key=lambda m: self.position(m)[1]):
             self.draw_member(surf, m)
+        if self.move and self.move.actor.is_enemy:  # it has come to our side
+            self.draw_enemy(surf, self.move.actor)
+        self.fx.draw(surf)
+        if any(shake):
+            surf.blit(surf.copy(), shake)
 
         if self.mode == "target":
             target = self.targets[self.target_index]
             x, y = self.position(target)
-            img = self.image(target)
-            ui.cursor(surf, x - img.get_width() // 2 - 14, max(y - img.get_height() // 2, 40))
+            ui.cursor(surf, x - 58, max(y - self.height(target) // 2, 40))
 
         for who, txt, kind, left in self.popups:
             x, y = self.position(who)
-            top = max(y - self.image(who).get_height(), 30)
+            top = max(y - self.height(who), 30)
             age = 1 - left
             hop = int(abs(math.sin(min(age, 0.5) * 2 * math.pi)) * 10 * max(0, 1 - age * 2))
             color = (150, 210, 130) if kind == "heal" else (255, 255, 255)
@@ -347,32 +522,42 @@ class Battle(Scene):
         self.draw_text_box(surf)
 
     def draw_enemy(self, surf, e):
-        img = art.enemy(e.sprite)
-        x, y = self.position(e)
-        if e is self.actor and self.mode == "messages":
-            x, y = x + 12, y + 6  # lunges toward the party
         if e in self.gone:
             return
-        if e in self.dying:  # fades out in red, as defeated monsters do
+        img = self.image(e)
+        x, y, lift = self.stand(e)
+        if e in self.dying:  # sinks to the ground and comes apart into ash
+            left = self.dying[e] / DIE_TIME
             img = img.copy()
-            img.fill((255, 110, 130, int(255 * self.dying[e] / DIE_TIME)), special_flags=pygame.BLEND_RGBA_MULT)
+            img.fill((*(int(120 + 135 * left),) * 3, 255), special_flags=pygame.BLEND_RGBA_MULT)
+            sink = int((1 - left) * 46)
+            img = img.subsurface((0, 0, img.get_width(), img.get_height() - sink))
+            img.set_alpha(int(255 * min(1, left * 1.8)))
+            if random.random() < 0.7:
+                self.fx.spray(x, y - 30, 2, 20, ((120, 112, 118), (76, 70, 80), (40, 36, 46)), -60, 10, 0.8, 2, 26)
         surf.blit(self.shadow, (x - self.shadow.get_width() // 2, y - 6))
-        bob = 0 if not e.alive else int(math.sin(self.t * 3 + self.enemies.index(e)) * 1.2)
-        rect = img.get_rect(midbottom=(x, y + bob))
+        rect = img.get_rect(midbottom=(x, y - lift))
         surf.blit(img, rect)
         if e in self.flash:
             surf.blit(pixel.silhouette(img, (255, 255, 255, 220)), rect)
 
+    def stand(self, c):
+        """Where a combatant is right now: feet, and height off the ground."""
+        if self.move and self.move.actor is c:
+            return self.move.place()
+        x, y = self.position(c)
+        if c in self.hurt:  # knocked back, away from the other side
+            push = (4 if c.guarding else 14) * (-1 if c.is_enemy else 1)
+            x += round(math.sin(math.pi * self.hurt[c] / HURT_TIME) * push)
+        return x, y, 0
+
     def draw_member(self, surf, m):
-        x, y = self.position(m)
+        x, y, lift = self.stand(m)
         img = self.image(m)
-        if not m.alive:  # slumps down, greyed
+        if not m.alive and m not in self.hurt:  # down on the ground, greyed
             img = img.copy()
             img.fill((150, 140, 180, 255), special_flags=pygame.BLEND_RGBA_MULT)
-            y += 28
-        rect = img.get_rect(midbottom=(x, y))
-        if m in self.flash and int(self.flash[m] * 30) % 2:
-            rect.x += 3
+        rect = img.get_rect(midbottom=(x, y - lift))
         surf.blit(img, rect)
         if m in self.flash:
             surf.blit(pixel.silhouette(img, (255, 255, 255, 160)), rect)
@@ -385,7 +570,7 @@ class Battle(Scene):
             for i, e in enumerate(foes):
                 y = r.y + 8 + i * 26
                 ui.text(surf, e.name, (r.x + 12, y))
-                ui.bar(surf, (r.x + 12, y + 19, 188, 4), e.hp / e.max_hp, settings.COLOR_HP)
+                ui.bar(surf, (r.x + 12, y + 19, 188, 4), self.shown.get(e, e.hp) / e.max_hp, settings.COLOR_HP)
         # Up to three get a plate each; four share one panel so the field stays clear.
         compact = len(self.party) > 3
         if compact:
@@ -399,8 +584,8 @@ class Battle(Scene):
             if m is self.actor:
                 color = settings.COLOR_HILITE
             ui.text(surf, m.name, (r.x + 12, r.y + 6), color)
-            ui.text(surf, f"{m.hp}/{m.max_hp}", (r.right - 12, r.y + 6), align="right")
-            ui.bar(surf, (r.x + 12, r.y + bar_y, 190, 4), m.hp / m.max_hp, settings.COLOR_HP)
+            ui.text(surf, f"{round(self.shown.get(m, m.hp))}/{m.max_hp}", (r.right - 12, r.y + 6), align="right")
+            ui.bar(surf, (r.x + 12, r.y + bar_y, 190, 4), self.shown.get(m, m.hp) / m.max_hp, settings.COLOR_HP)
             if m.max_vg:
                 ui.bar(surf, (r.x + 12, r.y + bar_y + 6, 190, 2), m.vg / m.max_vg, settings.COLOR_VG)
 
@@ -415,6 +600,8 @@ class Battle(Scene):
             line = f"What will {self.actor.name} do?"
         for i, part in enumerate(ui.wrap(line, r.w - 40 if self.mode == "messages" else r.w - 220)[:3]):
             ui.text(surf, part, (r.x + 18, r.y + 12 + i * 20))
+        if self.mode == "command" and self.actor.weapon:
+            ui.text(surf, data.weapons()[self.actor.weapon]["name"], (r.x + 18, r.y + 40), settings.COLOR_HILITE)
         menu = self.menu if self.mode == "command" else self.sub[2] if self.mode == "submenu" else None
         if menu:
             width = max(150, max(ui.text_width(o) for o in menu.options) + 44)

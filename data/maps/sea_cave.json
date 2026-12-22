@@ -1,0 +1,30 @@
+{
+  "name": "The Sea Cave",
+  "music": "cave",
+  "indoors": true,
+  "light": {"ambient": [116, 124, 156]},
+  "legend": {
+    "v": "void", "w": "cave_wall", ".": "cave_floor", "O": "sea_window", "p": "tide_pool", "L": "ledge",
+    "s": "stalagmite", "M": "mat"
+  },
+  "rows": [
+    "vvvvvvvvvvvvvvv",
+    "vwwwwOOOOOwwwwv",
+    "vwwwwOOOOOwwwwv",
+    "v...pppppp...sv",
+    "v.LL.pppp.....v",
+    "v......p......v",
+    "vs............v",
+    "vvv.........svv",
+    "vvvvvvvMvvvvvvv",
+    "vvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Amelia", "pos": [3, 4], "facing": "right", "unless": ["chapter_1_done"],
+     "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false},
+     "lines": ["Come and sit with me."]}
+  ],
+  "warps": [
+    {"pos": [7, 8], "to": "sealenski", "dest": [4, 11], "facing": "down"}
+  ]
+}

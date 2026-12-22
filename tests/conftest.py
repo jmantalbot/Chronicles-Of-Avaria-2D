@@ -17,8 +17,9 @@ def app():
     yield a
     import pygame
 
-    from game.engine import art, ui
+    from game.engine import art, music, ui
     pygame.quit()
     # Fonts and images belong to the pygame session that made them.
     ui._boxes.clear()
     art.clear()
+    music.reset()

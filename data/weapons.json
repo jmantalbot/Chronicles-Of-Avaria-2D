@@ -1,0 +1,6 @@
+{
+  "white_sword": {"name": "White Sword", "for": "jason", "desc": "Marble white, with signs no one can read.",
+                  "look": {"sword": "white", "scabbard": [168, 164, 158]}},
+  "black_sword": {"name": "Black Sword", "for": "jason", "desc": "Blacker than midnight on a new moon.",
+                  "look": {"sword": "black", "scabbard": [46, 44, 58]}}
+}

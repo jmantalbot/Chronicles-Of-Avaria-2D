@@ -12,7 +12,7 @@ edge gets a near-black outline, tinted by the colour it touches.
 
 Look keys (all optional): skin, hair, eyes, body, legs, boots, boot_h, belt,
 buckle, hair_style (untidy, neat, bun, long, cropped, bald_fringe), beard
-(full, long), brows, lashes, blush, mouth (smile, flat), eyes_style (kind),
+(full, long), brows, lashes, blush, mouth (smile, flat), eyes_style (kind), scar (chin),
 build (broad), tall (-1..1), garment (tunic, dress, robe), sleeves (rolled,
 wide), coat + lining (open hooded coat), cloak, apron + apron_style (cloth,
 leather), stole, hat (mitre) + hat_color + trim, ribbon, sword (white, steel),
@@ -24,8 +24,10 @@ import math
 
 import pygame
 
-from game.engine.pixel import ellipse_pixels
+from game.engine.pixel import ellipse_pixels, outline
 W, H = 32, 48
+SWORDS = {"white": (236, 236, 242), "black": (56, 54, 74), "steel": (176, 184, 200)}
+RUMMAGE = 3  # frames 3 to 5, facing down: digging through a satchel, then the coat
 
 DEFAULT = {
     "skin": [244, 204, 172], "hair": [120, 80, 50], "eyes": [50, 36, 30],
@@ -253,6 +255,7 @@ def _prep(look):
         "eyes_style": look.get("eyes_style"),
         "ears": look.get("ears"),
         "gaunt": look.get("gaunt", False),
+        "scar": look.get("scar", False),
         "belt": look.get("belt", True) is not False,
     }
     R = {k: _ramp(col(k)) for k in ("skin", "hair", "body", "legs", "boots", "belt", "buckle",
@@ -260,7 +263,7 @@ def _prep(look):
     for k in ("coat", "cloak", "apron", "stole", "ribbon", "sword_color"):
         R[k] = _ramp(col(k)) if look.get(k) else None
     if L["sword"] and not R["sword_color"]:
-        R["sword_color"] = _ramp((236, 236, 242) if L["sword"] == "white" else (176, 184, 200))
+        R["sword_color"] = _ramp(SWORDS.get(L["sword"], SWORDS["steel"]))
     R["white"] = _ramp((246, 244, 250))
     R["blush"] = _ramp(_mix(col("skin"), (232, 96, 104), 0.38))
     R["feather"] = _ramp((206, 70, 56))
@@ -535,6 +538,9 @@ def _face_front(c, L, R, hy):
     else:
         c.set(15, hy + 15, sk, 1)
         c.set(16, hy + 15, sk, 1)
+    if L["scar"]:
+        c.set(17, hy + 16, R["blush"], 1)
+        c.set(18, hy + 15, R["blush"], 1)
 
 
 def _face_side(c, L, R, hy):
@@ -648,7 +654,29 @@ def _sword_front(c, R, ty, back):
     c.set(*hilt[0], sw, 4)
 
 
+def _rummage_arms(c, L, R, ty, pose):
+    """An open satchel at the belt: one hand holds it, the other digs in it (0, 1) or in the coat (2)."""
+    sleeve = R["coat"] or R["body"]
+    c.draw(_rows([(ty + 8, 11, 20)] + [(y, 10, 21) for y in range(ty + 9, ty + 15)] + [(ty + 15, 11, 20)]),
+           R["strap"], "bag", shade=(0.6, 0.4, (0.2, 0.7)), sep=0)
+    for x in range(12, 20):
+        c.set(x, ty + 9, R["strap"], 0, "bag")  # its dark mouth
+    c.set(15, ty + 13, R["buckle"], 3)
+    c.set(16, ty + 13, R["buckle"], 2)
+    hand = ((18, ty + 5), (17, ty + 8), (17, ty + 4))[pose]
+    for shoulder, elbow, wrist, cuts in (((7, ty + 2), (6, ty + 8), (9, ty + 11), (0.3, 0.75)),
+                                         ((24, ty + 2), (25, ty + 7), (hand[0] + 3, hand[1] + 1), (0.0, 0.45))):
+        pts = {(x + dx, y + dy) for a, b in ((shoulder, elbow), (elbow, wrist))
+               for x, y in _line(*a, *b) for dx in (-1, 0, 1) for dy in (0, 1)}
+        c.draw(pts, sleeve, "arm", shade=(0.8, 0.2, cuts), sep=0)
+    c.draw(_rect(9, ty + 11, 3, 3), R["skin"], "hand", shade=(0.8, 0.2, (0.3, 0.75)), sep=0)
+    if pose == 0:  # out of the bag again, with nothing in it
+        c.draw(_rect(hand[0] - 1, hand[1], 3, 3), R["skin"], "hand", shade=(0.8, 0.2, (0.0, 0.45)), sep=0)
+
+
 def _front(c, L, R, frame, back):
+    pose = frame - RUMMAGE if frame >= RUMMAGE else None
+    frame = 0 if pose is not None else frame
     bob = 1 if frame else 0
     st = (0, 1, -1)[frame]
     T = L["tall"]
@@ -868,7 +896,9 @@ def _front(c, L, R, frame, back):
             _sword_front(c, R, ty, back)
 
     # Arms.
-    if not cloak:
+    if pose is not None:
+        _rummage_arms(c, L, R, ty, pose)
+    elif not cloak:
         sleeve = coat or body
         for i in (0, 1):
             aw = 3 + b
@@ -1186,6 +1216,8 @@ def _side(c, L, R, frame, far):
 def person(look, facing="down", frame=0):
     if look.get("sprite") == "phoenix":
         return _phoenix(look, facing, frame)
+    if look.get("sprite") == "longboat":
+        return longboat()
     L, R = _prep(look)
     c = _Canvas()
     if facing in ("left", "right"):
@@ -1194,6 +1226,49 @@ def person(look, facing="down", frame=0):
         return pygame.transform.flip(img, True, False) if facing == "right" else img
     _front(c, L, R, frame, back=(facing == "up"))
     return c.render()
+
+
+def longboat():
+    """The pirates' rowing boat, broadside. Drawn over the people in it, so the hull hides their legs."""
+    w, h = 84, 34
+    s = pygame.Surface((w, h), pygame.SRCALPHA)
+    wood = _ramp((74, 54, 46))
+    for x in range(1, w - 1):
+        u = abs(x - w / 2) / (w / 2)
+        top = round(13 - 10 * u ** 3)  # the ends sweep up
+        bottom = round(29 - 15 * u ** 4)
+        for y in range(top, bottom + 1):
+            plank = (y - top) % 5
+            i = 4 if y == top else 3 if y == top + 1 else 0 if plank == 0 else 2 if plank < 3 else 1
+            if y > bottom - 3:
+                i = 0
+            if (x * 7 + y * 3) % 31 == 0 and i > 0:
+                i -= 1
+            s.set_at((x, y), wood[i])
+    for x0 in (22, 58):  # oars
+        pygame.draw.line(s, wood[4], (x0, 11), (x0 - 9, 30), 2)
+        pygame.draw.line(s, wood[1], (x0 - 9, 28), (x0 - 11, 32), 3)
+    return outline(s)
+
+
+def held_sword(kind):
+    """The white sword, or its black twin, point down: signs along the blade that no one can read."""
+    s = pygame.Surface((11, 42), pygame.SRCALPHA)
+    ramp = _ramp(SWORDS[kind])
+    for y in range(12, 41):
+        half = 1 if y < 38 else 0
+        for x in range(5 - half, 6 + half):
+            s.set_at((x, y), ramp[4] if x < 5 else ramp[3] if x == 5 else ramp[2])
+        if y % 5 == 1 and y < 36:
+            s.set_at((5, y), (120, 150, 190))
+            s.set_at((5, y + 1), (150, 178, 210))
+    pygame.draw.rect(s, ramp[3], (1, 10, 9, 2))
+    pygame.draw.line(s, ramp[4], (1, 10), (9, 10))
+    pygame.draw.rect(s, (92, 88, 98), (4, 3, 3, 7))
+    for y in (4, 6, 8):
+        pygame.draw.line(s, (142, 138, 148), (4, y), (6, y))
+    pygame.draw.rect(s, ramp[4], (4, 1, 3, 2))
+    return outline(s)
 
 
 # ---------------------------------------------------------------- the Phoenix

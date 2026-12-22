@@ -2,7 +2,7 @@
 import math
 
 from game import settings
-from game.engine import art, ui
+from game.engine import art, music, ui
 from game.engine.app import Scene
 from game.scenes.overworld import Snowfall
 from game.state import GameState
@@ -17,6 +17,7 @@ class Title(Scene):
 
     def update(self, dt):
         self.t += dt
+        music.play("title")
         choice = self.menu.update(self.input)
         if choice == 0:
             from game.scenes.overworld import Overworld
@@ -36,5 +37,6 @@ class Title(Scene):
                 outline=(24, 26, 60))
         ui.box(surf, (w // 2 - 80, 196, 160, 64))
         self.menu.draw(surf, w // 2 - 62, 210)
-        ui.text(surf, "Z confirm   X back   Esc menu   F11 fullscreen", (w // 2, h - 22), (140, 136, 140),
-                align="center", outline=(24, 26, 60))
+        hint = ("A confirm   B back / run   Start menu" if self.input.using_pad
+                else "Z confirm   X back   Esc menu   F11 fullscreen")
+        ui.text(surf, hint, (w // 2, h - 22), (140, 136, 140), align="center", outline=(24, 26, 60))

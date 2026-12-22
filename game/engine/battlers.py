@@ -12,6 +12,8 @@ JSON edit. The ramps are built for a cold, dark-fantasy north: shadows sink to a
 near-black blue-violet, highlights are few and dull, and the only brightness that
 is allowed to sing is the white sword. Light comes from the upper left.
 """
+import math
+
 import pygame
 
 W, H = 96, 128
@@ -90,6 +92,172 @@ def _palette(look):
     return pal
 
 
+# How each pose of a rigged fighter bends the still sprite. lean: pixels the head moves (+ is away
+# from the enemy); drop: how far the knees bend; arm: degrees the sword arm swings up from rest;
+# blade: the direction the blade points (90 is straight up); behind: the arm is beyond the body.
+POSES = {
+    "idle": dict(lean=0, drop=0, arm=0, blade=81),
+    "ready": dict(lean=2, drop=5, arm=22, blade=68),
+    "windup": dict(lean=9, drop=8, arm=88, blade=28),
+    "strike": dict(lean=-13, drop=5, arm=196, blade=150, behind=True),
+    "follow": dict(lean=-15, drop=10, arm=236, blade=206, behind=True),
+    "guard": dict(lean=3, drop=9, arm=128, blade=166, behind=True),
+    "cast": dict(lean=-2, drop=0, arm=112, blade=94),
+    "hurt": dict(lean=13, drop=8, arm=-18, blade=48),
+    "fall": dict(lean=20, drop=34, arm=-30, blade=4),
+}
+MARGIN = 48  # air around a posed sprite, for the sword to swing in
+SHOULDER, HAND = (68, 48), (81, 65)  # Jason's sword arm
+BLADES = {  # dark, middle, light, edge light; the signs; the guard; the glow
+    "white": ((150, 160, 186), (206, 212, 226), (238, 240, 246), (255, 255, 255), (112, 146, 196),
+              (176, 178, 190), (170, 200, 255, 46)),
+    "black": ((8, 7, 14), (20, 18, 30), (38, 35, 54), (178, 172, 226), (150, 128, 214),
+              (92, 88, 112), (104, 76, 172, 120)),
+    "steel": ((58, 62, 76), (106, 112, 126), (152, 158, 170), (206, 210, 218), None, (110, 92, 62), None),
+}
+
+
+def draw_sword(out, hand, angle, kind):
+    """A long sword held at `hand`, drawn fresh for its angle so the edge stays clean."""
+    dark, mid, light, edge, signs, guard, glow = BLADES.get(kind, BLADES["steel"])
+    a = math.radians(angle)
+    ux, uy = math.cos(a), -math.sin(a)
+    px = {}
+    halo = []
+    for y in range(int(hand[1]) - 68, int(hand[1]) + 69):
+        for x in range(int(hand[0]) - 68, int(hand[0]) + 69):
+            dx, dy = x - hand[0], y - hand[1]
+            along, across = dx * ux + dy * uy, dx * uy - dy * ux
+            wide = 2.5 if along < 52 else 2.5 * (61 - along) / 9
+            if 8 <= along <= 61 and abs(across) <= wide:
+                c = edge if across < -1.5 else light if across < -0.3 else mid if across < 1.4 else dark
+                if signs and abs(across) < 0.8 and 14 < along < 50 and int(along) % 8 < 3:
+                    c = signs
+                px[(x, y)] = c
+            elif 5.5 <= along < 8.5 and abs(across) <= 8:
+                px[(x, y)] = edge if along > 7.4 else guard
+            elif -8 <= along < 5.5 and abs(across) <= 1.6:
+                px[(x, y)] = (70, 54, 50) if int(along) % 3 else (38, 28, 32)
+            elif -11.5 <= along < -8 and abs(across) <= 2.4:
+                px[(x, y)] = guard
+            elif glow and 8 <= along <= 64 and abs(across) <= 4 and (x + y) % 2:
+                halo.append((x, y))
+    w, h = out.get_size()
+    for x, y in halo:
+        if 0 <= x < w and 0 <= y < h and not out.get_at((x, y))[3]:
+            out.set_at((x, y), glow)
+    for x, y in px:
+        for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if n not in px and 0 <= n[0] < w and 0 <= n[1] < h:
+                out.set_at(n, OUTLINE)
+    for (x, y), c in px.items():
+        if 0 <= x < w and 0 <= y < h:
+            out.set_at((x, y), c)
+
+
+def _split(rows):
+    """Jason's grid as (body without the sword arm, the sword arm without the sword)."""
+    body, arm = [], []
+    for y, row in enumerate(rows):
+        seam = 64 if y < 58 else 66 if y < 63 else 68
+        if not 40 <= y < 72:
+            body.append("".join("." if x > 73 and ch in "1234567890*vwuQRST" and y < 80 else ch
+                                for x, ch in enumerate(row)))
+            arm.append("." * len(row))
+            continue
+        edge = 63 if y < 42 else 65 if y < 46 else 66
+        b = [ch if x < seam else "." for x, ch in enumerate(row)]
+        for x in range(min(seam, edge), edge):
+            b[x] = "b"
+        b[edge:edge + 2] = ["*", "a"]
+        body.append("".join(b))
+        arm.append("".join(ch if x >= seam and ch in "abcdepqrstFGIJK*" and not (ch == "*" and x > 79) else "."
+                           for x, ch in enumerate(row)))
+    return body, arm
+
+
+def _paint(rows, pal):
+    out = pygame.Surface((len(rows[0]), len(rows)), pygame.SRCALPHA)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                out.set_at((x, y), pal[ch])
+    return out
+
+
+def _bow(out, rows, pal, dx, name):
+    """Collin's bow at full draw: the string pulled back past his arm and the arrow laid across it."""
+    top, bottom, back_at = (16 + MARGIN + dx, 8 + MARGIN), (16 + MARGIN, 122 + MARGIN), (33 + MARGIN, 60 + MARGIN)
+    if name == "windup":
+        pygame.draw.line(out, pal["r"], top, back_at)
+        pygame.draw.line(out, pal["r"], back_at, bottom)
+        tip = (MARGIN - 26, 46 + MARGIN)
+        pygame.draw.line(out, OUTLINE, (back_at[0], back_at[1] + 1), (tip[0], tip[1] + 1), 3)
+        pygame.draw.line(out, pal["Y"], back_at, tip)
+        pygame.draw.polygon(out, pal["0"], [(tip[0] - 8, tip[1] - 2), (tip[0], tip[1] - 3), (tip[0] + 1, tip[1] + 3)])
+
+
+def pose(look, name="idle", beat=0, sway=0):
+    """A party member in a battle pose, with MARGIN of air on the left, right and top; feet on the bottom row."""
+    key = look.get("sprite") if look.get("sprite") in GRIDS else "jason"
+    rows = GRIDS[key][beat % FRAMES]
+    pal = _palette(look)
+    p = POSES[name]
+    if key == "phoenix":
+        p = dict(p, lean=p["lean"] // 2, drop=0)
+    arm = None
+    if key == "jason":
+        rows, arm = _split(rows)
+    if key == "collin" and name in ("windup", "strike", "follow", "fall", "guard"):  # the arrow has left his hand
+        rows = [r if y > 36 else r[:70] + "".join("." if ch in "#STRQXYWVZ67890" else ch for ch in r[70:])
+                for y, r in enumerate(rows)]
+        if name == "windup":
+            rows = [r[:16] + "." + r[17:] if 7 < y < 122 and r[16] == "p" else r for y, r in enumerate(rows)]
+    still = _paint(rows, pal)
+    w, h = still.get_size()
+    out = pygame.Surface((w + 2 * MARGIN, h + MARGIN), pygame.SRCALPHA)
+    hem = h - 16  # below this are the legs, which stay planted
+
+    def shift(y):
+        dx = p["lean"] * ((h - y) / h) ** 1.4
+        if h * 0.58 < y < hem:
+            dx += sway * (y - h * 0.58) / (hem - h * 0.58)
+        elif y < h * 0.2:
+            dx += sway * 0.5
+        return round(dx)
+
+    for y in range(hem, h):
+        out.blit(still, (MARGIN, MARGIN + y), (0, y, w, 1))
+    trunk = pygame.Surface(out.get_size(), pygame.SRCALPHA)
+    for y in range(hem):
+        trunk.blit(still, (MARGIN + shift(y), MARGIN + y + p["drop"]), (0, y, w, 1))
+    if arm:
+        swing = math.radians(p["arm"])
+        cos, sin = math.cos(swing), math.sin(swing)
+        sx, sy = MARGIN + SHOULDER[0] + shift(SHOULDER[1]), MARGIN + SHOULDER[1] + p["drop"] - beat
+        hx, hy = HAND[0] - SHOULDER[0], HAND[1] - SHOULDER[1]
+        limb = pygame.Surface(out.get_size(), pygame.SRCALPHA)
+        draw_sword(limb, (sx + hx * cos + hy * sin, sy - hx * sin + hy * cos), p["blade"], look.get("sword", "steel"))
+        fine = pygame.transform.scale2x(pygame.transform.scale2x(_paint(arm, pal)))
+        for y in range(max(0, sy - 34), min(out.get_height(), sy + 35)):
+            for x in range(sx - 34, sx + 35):
+                dx, dy = x - sx, y - sy
+                at = (int((SHOULDER[0] + dx * cos - dy * sin + 0.5) * 4),
+                      int((SHOULDER[1] + dx * sin + dy * cos + 0.5) * 4))
+                if 0 <= at[0] < w * 4 and 0 <= at[1] < h * 4:
+                    c = fine.get_at(at)
+                    if c[3]:
+                        limb.set_at((x, y), c)
+        first, second = (limb, trunk) if p.get("behind") else (trunk, limb)
+        out.blit(first, (0, 0))
+        out.blit(second, (0, 0))
+    else:
+        out.blit(trunk, (0, 0))
+    if key == "collin":
+        _bow(out, rows, pal, shift(8), name)
+    return out
+
+
 def back(look, frame=0):
     grids = GRIDS.get(look.get("sprite"), GRIDS["jason"])
     rows = grids[frame % FRAMES]
@@ -124,14 +292,14 @@ GRIDS = {
             "..................................AEEECEEEEEDCEEEDDCEDDDBBDDCCC*A........................154431.",
             "..................................AEEDCEEEEDDDBEEDDBEDDDCCBBACCC*A.......................154231.",
             "..................................AEDDBEEEDDDDBEEDDDBEDDCCBBAABBAA.......................154231.",
-            "................................FFCDDBEEEDDDDCBEEDDCBEDDCCBBAFFA........................154231..",
-            "...............................FJGBDCCEEEDDDCCBEDDDCCBDDCCBBAGIF........................154231..",
-            "...............................FKIDBBDEEDDDCCCBEDDDCCBBDCCBBAGJ*........................154231..",
-            "...............................FJIGCBDEDDDCCCBBEDDCCCBBBCCBBAGIF........................154231..",
-            "...............................FJGGBEDEDDCCCBCCBDDCCBBABBCBBAGI*........................154231..",
-            "................................FGGAEECDDCCBCDCBDDCCBBCCBCCBAGF.........................155231..",
-            ".................................FGGADCDCCBCDCCBDCCBBABCCBCBAF..........................154231..",
-            "....................................ADCDCBCDDCCBCCCBABBACCBBAA..........................154231..",
+            ".................................AEDDBEEEDDDDCBEEDDCBEDDCCBBACB*A.......................154231..",
+            ".................................AEDCCEEEDDDCCBEDDDCCBDDCCBBACCB*A......................154231..",
+            ".................................AEEBDEEDDDCCCBEDDDCCBBDCCBBACCB*A......................154231..",
+            ".................................AEDBDEDDDCCCBBEDDCCCBBBCCBBACCBAA......................154231..",
+            ".................................ACDEDEDDCCCBCCBDDCCBBABBCBBABCB*A......................154231..",
+            ".................................ACDEECDDCCBCDCBDDCCBBCCBCCBABBAA.......................155231..",
+            "..................................ADCDCDCCBCDCCBDCCBBABCCBCBABAA........................154231..",
+            "...................................AADCDCBCDDCCBCCCBABBACCBBAAA.........................154231..",
             "....................................ADBDBBDDCCCBBCBBABBABCCB*A.........................154231...",
             "....................................ACBDABDDCCCBACBABBBABBCC*A.........................154231...",
             "....................................CCCBBADCCCBBACBBBBBABBAA*A.........................154231...",
@@ -253,14 +421,14 @@ GRIDS = {
             "..................................AEEECEEEEEDCEEEDDCEDDDBBDDCCC*A........................155431.",
             "..................................AEEDCEEEEDDDBEEDDBEDDDCCBBACCC*A.......................154231.",
             "..................................AEDDBEEEDDDDBEEDDDBEDDCCBBAABBAA.......................154231.",
-            "..................................CDDBEEEDDDDCBEEDDCBEDDCCBBAA*A........................154231..",
-            "................................FFBDCCEEEDDDCCBEDDDCCBDDCCBBAFF.........................154231..",
-            "...............................FJGDBBDEEDDDCCCBEDDDCCBBDCCBBAGIF........................154231..",
-            "...............................FKIGCBDEDDDCCCBBEDDCCCBBBCCBBAGJ*........................154231..",
-            "...............................FJIGBEDEDDCCCBCCBDDCCBBABBCBBAGIF........................154231..",
-            "...............................FJGGAEECDDCCBCDCBDDCCBBCCBCCBAGI*........................154231..",
-            "................................FGGGADCDCCBCDCCBDCCBBABCCBCBAGF.........................154231..",
-            ".................................FGGADCDCBCDDCCBCCCBABBACCBBAF..........................154231..",
+            ".................................AEDDBEEEDDDDCBEEDDCBEDDCCBBACB*A.......................154231..",
+            ".................................AEDCCEEEDDDCCBEDDDCCBDDCCBBACCB*A......................154231..",
+            ".................................AEEBDEEDDDCCCBEDDDCCBBDCCBBACCB*A......................154231..",
+            ".................................AEDBDEDDDCCCBBEDDCCCBBBCCBBACCBAA......................154231..",
+            ".................................ACDEDEDDCCCBCCBDDCCBBABBCBBABCB*A......................154231..",
+            ".................................ACDEECDDCCBCDCBDDCCBBCCBCCBABBAA.......................154231..",
+            "..................................ADCDCDCCBCDCCBDCCBBABCCBCBABAA........................154231..",
+            "...................................AADCDCBCDDCCBCCCBABBACCBBAAA.........................154231..",
             "....................................ADBDBBDDCCCBBCBBABBABCCB*A.........................154231...",
             "....................................ACBDABDDCCCBACBABBBABBCC*A.........................154231...",
             "....................................CCCBBADCCCBBACBBBBBABBAA*A.........................154231...",

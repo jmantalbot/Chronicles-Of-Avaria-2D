@@ -8,7 +8,7 @@ import random
 import pygame
 
 from game import data, settings
-from game.engine import tiles
+from game.engine import interiors, tiles
 
 T = settings.TILE
 
@@ -21,27 +21,83 @@ TILE_RULES = {
     "water": {"solid": True},
     "pine": {"solid": True},
     "rock": {"solid": True},
+    "cliff": {"solid": True},
+    "pirate_fire": {"solid": True},
     "wall": {"solid": True},
     "chapel": {"solid": True},
     "roof": {"solid": True},
     "door": {"solid": True},
     "chapel_door": {"solid": True},
+    # Indoors and in caves
+    "boards": {},
+    "dark_boards": {},
+    "flags": {},
+    "cave_floor": {},
+    "rug": {},
+    "mat": {},
+    "bench": {},
+    "ledge": {},
+    "void": {"solid": True},
+    "log_wall": {"solid": True},
+    "oak_wall": {"solid": True},
+    "stone_wall": {"solid": True},
+    "cave_wall": {"solid": True},
+    "hearth": {"solid": True},
+    "forge_fire": {"solid": True},
+    "weapon_rack": {"solid": True},
+    "tools": {"solid": True},
+    "shelf": {"solid": True},
+    "casement": {"solid": True},
+    "casement_day": {"solid": True},
+    "stairs": {"solid": True},
+    "casks": {"solid": True},
+    "sea_window": {"solid": True},
+    "table": {"solid": True},
+    "bar": {"solid": True},
+    "anvil": {"solid": True},
+    "barrel": {"solid": True},
+    "quench": {"solid": True},
+    "crate": {"solid": True},
+    "coal": {"solid": True},
+    "tide_pool": {"solid": True},
+    "stalagmite": {"solid": True},
+    "crag": {"solid": True},
+    "cave_mouth": {"solid": True},
+    "clock": {"solid": True},
+    "stained_glass": {"solid": True},
+    "crucifix": {"solid": True},
+    "altar": {"solid": True},
+    "candelabra": {"solid": True},
+    "pew": {"solid": True},
+    "bed": {"solid": True},
 }
 
 
 class TileMap:
-    def __init__(self, map_id):
+    def __init__(self, map_id, met=lambda when: False):
         d = data.map_data(map_id)
         self.id = map_id
         self.name = d["name"]
         self.grid = [[d["legend"][ch] for ch in row] for row in d["rows"]]
+        if "day" in d and met(d["day"]):  # {"if": flags}: when daylight comes through the windows
+            self.grid = [["casement_day" if t == "casement" else t for t in row] for row in self.grid]
         self.h = len(self.grid)
         self.w = len(self.grid[0])
         self.npcs = d.get("npcs", [])
         self.signs = {tuple(s["pos"]): s["text"] for s in d.get("signs", [])}
         self.warps = {tuple(w["pos"]): w for w in d.get("warps", [])}
         self.encounters = d.get("encounters")
+        self.white_sword = d.get("white_sword")  # {"pos": ..., "unless": ...}: where it hangs
+        self.tint = d.get("tint")  # [r, g, b] the whole view is multiplied by, e.g. for night
+        self.night = d.get("night")  # {"tint": ..., "if": flags}: a tint for part of the story
+        self.fires = [(x, y) for y in range(self.h) for x in range(self.w) if self.grid[y][x] == "pirate_fire"]
+        self.music = d["music"]  # a tune, or a list of {"play": tune, "if": flags}: the first that fits
+        self.indoors = d.get("indoors", False)
+        self.horses = d.get("horses")  # {"if": flags}: the party rides here
         self.ground, self.front = self._render()
+        # "light": {"ambient": colour, "when": [flags, ...]}: how dark it is away from fires and windows.
+        self.light = d.get("light")
+        self.light_frames = interiors.light(self.grid, self.light["ambient"]) if self.light else []
 
     def tile(self, x, y):
         if 0 <= x < self.w and 0 <= y < self.h:

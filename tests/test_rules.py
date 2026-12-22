@@ -1,6 +1,7 @@
 """Combat rules: damage, the cost of the Lingua Eldera, items, levelling."""
 import random
 
+from game import data
 from game.battle import rules
 from game.state import GameState, gain_xp, make_enemy, make_party_member
 
@@ -56,10 +57,27 @@ def test_items_are_used_up():
     assert jason.hp == 40 and "medicine" not in bag
 
 
-def test_level_up_restores_and_teaches_ircta_at_3():
+def test_level_up_restores_and_teaches_what_the_member_learns(monkeypatch):
     jason = make_party_member("jason")
+    monkeypatch.setitem(data.party()["jason"], "learns", {"3": ["ircta"]})
     jason.hp = 1
     gain_xp(jason, 20)
     assert jason.level == 2 and jason.hp == jason.max_hp
     gain_xp(jason, 40)
     assert jason.level == 3 and "ircta" in jason.spells
+
+
+def test_nobody_knows_magic_at_the_start():
+    assert not any(make_party_member(m).spells for m in ("jason", "collin"))
+
+
+def test_defending_halves_a_blow():
+    jason, raider = make_party_member("jason"), make_enemy("pirate_raider")
+    random.seed(1)
+    rules.attack(raider, jason)
+    full = jason.max_hp - jason.hp
+    jason.restore_all()
+    rules.defend(jason)
+    random.seed(1)
+    rules.attack(raider, jason)
+    assert jason.max_hp - jason.hp == round(full * rules.GUARD)

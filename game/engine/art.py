@@ -11,7 +11,7 @@
 import pygame
 
 from game import settings
-from game.engine import backdrops, battlers, enemies, sprites, tiles
+from game.engine import beasts, backdrops, battlers, enemies, sprites, tiles
 
 DIRS = ("down", "left", "right", "up")
 _cache = {}
@@ -31,6 +31,7 @@ def person(look, facing="down", frame=0):
     if key not in _cache:
         sheet = _load("sprites", f"{look.get('sprite', '')}.png")
         if sheet is not None:
+            frame = min(frame, sheet.get_width() // sprites.W - 1)
             img = sheet.subsurface((frame * sprites.W, DIRS.index(facing) * sprites.H, sprites.W, sprites.H)).copy()
         else:
             img = sprites.person(look, facing, frame)
@@ -38,23 +39,46 @@ def person(look, facing="down", frame=0):
     return _cache[key]
 
 
-def battler(look, frame=0):
-    key = ("battler", _key(look), frame)
+def beast(kind, facing, frame, rider=None):
+    """An animal on the map, with someone (their look) on its back if given."""
+    key = ("beast", kind, facing, frame, rider and _key(rider))
+    if key not in _cache:
+        seat = rider and person(rider, "right" if facing == "left" else facing)
+        _cache[key] = beasts.beast(kind, facing, frame, seat, rider)
+    return _cache[key]
+
+
+def dove(flap):
+    if ("dove", flap) not in _cache:
+        _cache["dove", flap] = beasts.dove(flap)
+    return _cache["dove", flap]
+
+
+def held_sword(kind="white", flat=False):
+    key = ("held_sword", kind, flat)
+    if key not in _cache:
+        img = _load("sprites", f"{kind}_sword.png") or sprites.held_sword(kind)
+        _cache[key] = pygame.transform.rotate(img, 90) if flat else img
+    return _cache[key]
+
+
+def battler(look, pose="idle", beat=0, sway=0):
+    key = ("battler", _key(look), pose, beat, sway)
     if key not in _cache:
         sheet = _load("battlers", f"{look.get('sprite', '')}.png")
         if sheet is not None:
             w = sheet.get_width() // battlers.FRAMES
-            img = sheet.subsurface((frame * w, 0, w, sheet.get_height())).copy()
+            img = sheet.subsurface((beat % battlers.FRAMES * w, 0, w, sheet.get_height())).copy()
         else:
-            img = battlers.back(look, frame)
+            img = battlers.pose(look, pose, beat, sway)
         _cache[key] = img
     return _cache[key]
 
 
-def enemy(name):
-    key = ("enemy", name)
+def enemy(name, pose="idle"):
+    key = ("enemy", name, pose)
     if key not in _cache:
-        _cache[key] = _load("enemies", f"{name}.png") or enemies.enemy(name)
+        _cache[key] = _load("enemies", f"{name}.png") or enemies.enemy(name, pose)
     return _cache[key]
 
 
