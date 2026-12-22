@@ -167,7 +167,7 @@ class Canvas:
 
     def px(self, x, y, color):
         x, y = self.to(x, y)
-        self.details[(round(x), round(y))] = color
+        self.details[(math.floor(x + 0.5), math.floor(y + 0.5))] = color  # round() would merge rows at .5
 
     def mist(self, x, y, color):
         """A pixel painted after the outline (breath, smoke)."""
@@ -676,91 +676,90 @@ def _captain(pose):
 def _daniel(pose):
     """The blacksmith, sparring: tall and heavy in the shoulder, a blunt practice blade up between you."""
     c = Canvas(SIZE, SIZE, "daniel", pose)
-    # Long ash-blond hair, falling behind his shoulders.
-    mane = c.part(FLAX, 5, folds=0.6, fold_len=4, fold_dir=(1, 0.15), bias=-0.14)
-    c.stroke(mane, [(41, -2, 7), (36, 10, 7), (34, 22, 6), (33, 33, 3)])
     # Far arm hanging ready, the sleeve rolled to the elbow.
-    fore_f = c.part(FAIR, 4.5, kind="skin", bias=-0.14)
-    c.stroke(fore_f, [(23, 44, 5.4), (19, 54, 4.3), (19, 59, 3.8)])
-    c.poly(fore_f, [(14, 58), (23, 58), (25, 64), (22, 70), (16, 70), (13, 64)])
-    arm_f = c.part(SMOCK, 5, folds=0.5, bias=-0.15)
-    c.stroke(arm_f, [(32, 32, 7.5), (25, 43, 6.6)])
+    fore_f = c.part(FAIR, 4.5, kind="skin", bias=-0.12)
+    c.stroke(fore_f, [(23, 42, 5), (20, 52, 4.4), (20, 57, 3.6)])
+    c.poly(fore_f, [(16, 56), (23, 56), (25, 61), (23, 67), (18, 67), (15, 62)])
     leg_b = c.part(WOOL, 5, folds=0.5, bias=-0.1)
-    c.stroke(leg_b, [(40, 62, 7.5), (36, 76, 6.2), (33, 86, 5.2)])
+    c.stroke(leg_b, [(40, 58, 7.5), (37, 72, 6.2), (34, 84, 5.2)])
     boot_b = c.part(LEATHER, 4, kind="leather", bias=-0.1)
-    c.poly(boot_b, [(27, 78), (40, 78), (39, 88), (41, 93), (19, 93), (20, 89), (27, 87)])
+    c.poly(boot_b, [(29, 79), (40, 79), (39, 87), (40, 93), (23, 93), (24, 89), (29, 87)])
     leg_f = c.part(WOOL, 5, folds=0.5)
-    c.stroke(leg_f, [(54, 62, 8), (59, 75, 6.6), (61, 86, 5.4)])
+    c.stroke(leg_f, [(54, 58, 7.5), (58, 72, 6.4), (60, 84, 5.4)])
     boot_f = c.part(LEATHER, 4, kind="leather")
-    c.poly(boot_f, [(55, 78), (68, 78), (68, 87), (77, 89), (78, 93), (54, 93)])
+    c.poly(boot_f, [(54, 79), (66, 79), (66, 87), (73, 89), (74, 93), (54, 93)])
     neck = c.part(FAIR, 4, kind="skin", bias=-0.2)
-    c.poly(neck, [(42, 12), (54, 14), (57, 28), (40, 28)])
-    body = c.part(SMOCK, 9, folds=0.6, fold_len=11, fold_dir=(1, -0.2))
-    c.poly(body, [(39, 24), (47, 30), (57, 25), (66, 29), (69, 36), (65, 48), (61, 58), (61, 66), (33, 66), (32, 56),
-                  (27, 42), (26, 32), (30, 26)])
-    apron = c.part(APRON, 6, kind="leather", folds=0.5, fold_len=13, fold_dir=(1, 0.1))
-    c.poly(apron, [(41, 36), (59, 36), (61, 48), (62, 58), (66, 80), (52, 83), (37, 81), (35, 58), (38, 48)])
+    c.poly(neck, [(41, 10), (56, 10), (58, 27), (39, 27)])
+    # One broad mass from shoulder to shoulder, so neither arm looks stuck on.
+    body = c.part(SMOCK, 8, folds=0.5, fold_len=11, fold_dir=(1, -0.2))
+    c.poly(body, [(39, 21), (48, 27), (57, 21), (63, 24), (66, 29), (66, 38), (63, 46), (62, 60), (34, 60), (32, 46),
+                  (27, 47), (18, 43), (21, 32), (26, 26)])
+    apron = c.part(APRON, 7, kind="leather", folds=0.3, fold_len=14, fold_dir=(1, 0.1))
+    c.poly(apron, [(39, 32), (58, 32), (60, 44), (62, 54), (64, 68), (51, 71), (36, 69), (34, 54), (37, 44)])
     strap = c.part(LEATHER, 1.6, kind="leather")
-    c.stroke(strap, [(42, 37, 1.6), (38, 26, 1.6)])
-    c.stroke(strap, [(58, 37, 1.6), (60, 27, 1.6)])
+    c.stroke(strap, [(40, 33, 1.5), (36, 23, 1.5)])
+    c.stroke(strap, [(57, 33, 1.5), (60, 23, 1.5)])
     belt = c.part(LEATHER, 2, kind="leather", bias=0.06)
-    c.poly(belt, [(32, 54), (62, 53), (63, 58), (33, 60)])
-    # Head: three quarters toward us, a broad brow and a full beard.
-    face = c.part(FAIR, 5, kind="skin", bias=0.02)
-    c.poly(face, [(41, -5), (57, -5), (60, 1), (60, 10), (56, 18), (46, 18), (41, 9)])
-    ear = c.part(FAIR, 2, kind="skin", bias=-0.06)
-    c.ellipse(ear, (39, 2, 5, 8))
-    beard = c.part(FLAX, 3.5, folds=0.7, fold_len=3.5, fold_dir=(1, 0.12), bias=-0.02)
-    c.poly(beard, [(42, 7), (45, 11), (50, 12), (57, 11), (61, 9), (62, 16), (59, 25), (54, 31), (48, 27), (43, 18)])
-    nose = c.part(FAIR, 2, kind="skin", bias=0.12, line=False)
-    c.poly(nose, [(54, 2), (57, 2), (60, 8), (57, 10), (53, 9)])
-    lip = c.part(FLAX, 1.8, folds=0.5, fold_len=3, bias=0.1)
-    c.poly(lip, [(49, 12), (55, 10), (61, 11), (62, 14), (56, 13), (50, 16)])
-    hair = c.part(FLAX, 5, folds=0.7, fold_len=4.5, fold_dir=(0.8, 0.6), bias=0.05)
-    c.poly(hair, [(36, 9), (35, -2), (39, -9), (47, -12), (56, -11), (61, -5), (60, -1), (54, -5), (47, -4), (43, 1),
-                  (42, 8), (39, 13)])
+    c.poly(belt, [(34, 51), (62, 51), (63, 55), (34, 56)])
+    # Head: turned a little to the right, both eyes well inside the face. Cropped hair, full beard.
+    face = c.part(FAIR, 7, kind="skin", bias=0.04)
+    c.poly(face, [(39, -5), (57, -5), (59, 1), (59, 8), (57, 15), (41, 15), (39, 8)])
+    beard = c.part(FLAX, 5, folds=0.35, fold_len=3.5, fold_dir=(1, 0.08), bias=0.02)
+    c.poly(beard, [(39, 4), (41, 5), (43, 10), (47, 11), (55, 11), (57, 9), (59, 5), (60, 12), (58, 19), (54, 24),
+                   (49, 25), (44, 22), (40, 16)])
+    hair = c.part(FLAX, 5, folds=0.4, fold_len=4.5, fold_dir=(0.8, 0.5), bias=0.06)
+    c.poly(hair, [(37, 6), (36, -3), (39, -9), (45, -12), (53, -12), (58, -9), (60, -3), (59, 3), (57, -2), (53, -4),
+                  (47, -3), (42, -2), (41, 3), (40, 6)])
+    ear = c.part(FAIR, 2, kind="skin")
+    c.ellipse(ear, (36, 2, 5, 8))
 
-    with c.swing((62, 33)):
+    with c.swing((63, 31)):
         blade = c.part(IRON, 1.8, kind="metal", line=False, bias=0.16)
         c.poly(blade, [(80, 28), (84, 30), (100, -3), (101, -10), (97, -6)])
         hilt = c.part(LEATHER, 1.6, kind="leather")
         c.stroke(hilt, [(75, 43, 1.8), (81, 31, 1.8)])
         fore_n = c.part(FAIR, 4.5, kind="skin")
-        c.stroke(fore_n, [(68, 46, 5.6), (74, 42, 4.8), (77, 38, 4.2)])
-        arm_n = c.part(SMOCK, 5.5, folds=0.5)
-        c.stroke(arm_n, [(62, 33, 8), (67, 44, 6.8)])
+        c.stroke(fore_n, [(67, 47, 5), (73, 43, 4.6), (77, 38, 4)])
+        arm_n = c.part(SMOCK, 9, folds=0.4, fold_len=9, bias=-0.04)
+        c.stroke(arm_n, [(63, 31, 6.6), (65, 38, 6.4), (67, 45, 6)])
         guard = c.part(IRON, 1.5, kind="metal", bias=0.15)
         c.stroke(guard, [(76, 26, 1.7), (88, 32, 1.7)])
         fist = c.part(FAIR, 3, kind="skin", bias=0.04)
-        c.poly(fist, [(74, 32), (80, 30), (85, 34), (83, 40), (77, 43), (72, 39)])
+        c.poly(fist, [(74, 32), (80, 30), (84, 34), (83, 39), (77, 42), (72, 38)])
         c.line((81, 27), (97, -4), IRON[4])
         for y in (33, 36, 39):                                  # fingers round the grip
-            c.line((79, y), (83, y + 1), FAIR[1])
-        c.line((63, 44), (71, 47), SMOCK[4])                    # the roll of the sleeve
-        c.line((63, 45), (71, 48), SMOCK[0])
+            c.line((79, y), (82, y + 1), FAIR[1])
 
-    c.shade([(42, 18), (57, 20), (58, 27), (41, 26)], -1)       # his beard's shadow on his throat
-    c.shade([(33, 60), (63, 58), (63, 62), (33, 64)], -1)
-    c.shade([(43, -3), (60, -4), (60, 0), (43, 1)], -1)         # and his hair's on his brow
-    for x0, x1 in ((47, 51), (55, 59)):                         # level brows, steady eyes
-        c.line((x0, 2), (x1, 2), FLAX[1])
-        c.line((x0, 3), (x1, 3), FAIR[1])
-    for x in (48, 56):
-        c.px(x, 4, (200, 194, 182))
-        c.px(x + 1, 4, (58, 74, 92))
-        c.px(x + 2, 4, (30, 26, 34))
-        c.line((x, 6), (x + 2, 6), FAIR[1])
-    c.line((54, 10), (57, 10), FAIR[0])
-    c.line((53, 15), (59, 14), (62, 36, 38))
-    c.line((41, 5), (42, 7), FAIR[0])
-    for x, y in ((38, 12), (36, 20), (51, 22), (55, 25), (47, -9)):
-        c.line((x, y), (x, y + 3), SMOCK[3])                    # ash in his hair and beard
-    for x, y in ((45, 44), (52, 50), (47, 68), (57, 71), (43, 74)):
-        c.line((x, y), (x + 2, y + 1), APRON[0])                # scorch marks
-    c.line((50, 60), (51, 79), APRON[1])
-    c.line((25, 48), (15, 45), SMOCK[0])
-    for x in (16, 19, 22):
-        c.line((x, 65), (x, 69), FAIR[1])
+    c.shade([(40, 21), (58, 21), (57, 27), (42, 27)], -1)       # his beard's shadow on his collar
+    c.shade([(34, 57), (63, 56), (63, 59), (34, 60)], -1)       # and the belt's on the apron
+    # The face, pixel by pixel: nothing brighter than the whites of his eyes.
+    dark, iris, white = (34, 26, 32), (62, 84, 104), (204, 198, 186)
+    c.line((44, 1), (49, 2), FLAX[1])                           # brows, a little drawn together
+    c.line((44, 2), (49, 3), FLAX[0])
+    c.line((53, 2), (57, 1), FLAX[1])
+    c.line((53, 3), (57, 2), FLAX[0])
+    for x, colors in ((45, (white, iris, dark, white)), (53, (white, iris, dark))):
+        for i, color in enumerate(colors):
+            c.px(x + i, 4, color)
+            c.px(x + i, 5, color)
+        c.line((x, 6), (x + len(colors) - 1, 6), FAIR[2])
+    for y, x0, x1, tone in ((7, 43, 51, 3), (8, 43, 50, 3), (9, 44, 50, 3), (10, 45, 56, 2),
+                            (7, 53, 57, 2), (8, 53, 57, 2), (9, 53, 56, 2)):
+        c.line((x0, y), (x1, y), FAIR[tone])                    # cheeks
+    c.line((51, 4), (51, 8), FAIR[3])                           # the nose, its shaded side and tip
+    c.line((52, 4), (52, 7), FAIR[2])
+    c.line((50, 8), (51, 8), FAIR[4])
+    c.line((49, 9), (53, 9), FAIR[1])
+    c.line((46, 11), (57, 11), FLAX[4])                         # moustache, mouth, lower lip
+    c.line((45, 12), (58, 12), FLAX[3])
+    c.line((49, 14), (55, 14), (62, 36, 38))
+    c.line((50, 15), (54, 15), FAIR[2])
+    c.line((38, 5), (38, 7), FAIR[1])
+    for x, y in ((46, 42), (53, 46), (45, 60), (56, 63), (42, 65)):
+        c.line((x, y), (x + 2, y + 1), APRON[1])                # scorch marks
+    c.line((50, 57), (51, 68), APRON[1])
+    for x in (18, 21):
+        c.line((x, 62), (x, 65), FAIR[1])
     return _finish(c, rim=(150, 84, 48), rim_mix=0.35)
 
 

@@ -60,7 +60,12 @@
     "id": "home_evening", "on": {"enter": "home"}, "if": ["spar"],
     "do": [
       {"by": "Sierra", "say": ["Jason! You're back. Are you cold? Come warm up."]},
+      {"walk": "Jason", "to": [4, 3]},
+      {"turn": "Jason", "to": "up"},
+      {"pause": 0.8},
       {"say": ["Sierra was my brother's wife. She had raised me, and I called her Mama."]},
+      {"turn": "Jason", "to": "right"},
+      {"pause": 0.3},
       {"by": "Jason", "say": ["I'm alright, Mama. Is Collin here?"]},
       {"by": "Sierra", "say": ["Not yet. He's still in the shop. What do you need?"]},
       {"by": "Jason", "say": ["I'm working for Amelia's father tomorrow. Collin needs to know that I won't be there."]},
