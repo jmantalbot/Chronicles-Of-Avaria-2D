@@ -10,8 +10,9 @@ argument-hint: "[optional extra context]"
 2. **Clean tree.** Commit or ask about any uncommitted changes.
 3. **Evidence.** If `.agent-artifacts/<branch>/validation.md` is missing or older than the last commit, run `/validate` first. Failing lint or tests stops here.
 4. **Single purpose.** If the branch mixes unrelated changes, suggest splitting it.
-5. **Push:** `git push -u origin <branch>`. If SSH is refused (`Permission denied (publickey)`), push over HTTPS with the GitHub CLI's login: `git -c credential.helper= -c credential.helper='!gh auth git-credential' push -u https://github.com/jmantalbot/MetroidVania.git <branch>`.
-6. **Open the PR** with `gh pr create --base main --title "<imperative summary>" --body-file <tmpfile>`, body:
+5. **Screenshots.** For any visible change, pick the screenshots from `.agent-artifacts/<branch>/` that show it best (about 3 to 8; one for each new place, screen or effect). Copy them to `docs/screenshots/<topic>/` with plain names and commit them. `gh` can't upload images, so the PR shows them from the repository.
+6. **Push:** `git push -u origin <branch>`. If SSH is refused (`Permission denied (publickey)`), push over HTTPS with the GitHub CLI's login: `git -c credential.helper= -c credential.helper='!gh auth git-credential' push -u https://github.com/jmantalbot/MetroidVania.git <branch>`.
+7. **Open the PR** with `gh pr create --base main --title "<imperative summary>" --body-file <tmpfile>`, body:
 
 ```markdown
 ## What changed
@@ -21,7 +22,13 @@ argument-hint: "[optional extra context]"
 <the problem or plan this serves; link docs/plans/... if any>
 
 ## Verification
-<lint result; tests passed with counts; screenshots for visible changes>
+<lint result; tests passed with counts>
+
+### Screenshots
+<required for visible changes, one per line, pinned to the pushed commit so they outlive the branch:
+**<what it shows>**
+![<what it shows>](https://raw.githubusercontent.com/<owner>/<repo>/<commit sha>/docs/screenshots/<topic>/<name>.png)
+or "Nothing visible changed">
 
 ## Playtest
 <the human checklist from /validate, unticked>
@@ -35,4 +42,5 @@ argument-hint: "[optional extra context]"
 
 End the body with the attribution line from the session's instructions, if one is set.
 
-7. Give the user the PR link. **Don't merge it**: merging is the user's call.
+8. **Check the images:** each URL must answer 200 (`curl -sI <url>`). Fix the body with `gh pr edit --body-file` if one doesn't.
+9. Give the user the PR link. **Don't merge it**: merging is the user's call.

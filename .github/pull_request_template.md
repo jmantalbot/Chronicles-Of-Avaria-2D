@@ -3,7 +3,7 @@
 ## Why
 
 ## Verification
-<!-- Lint result, tests passed with counts, screenshots for visible changes -->
+<!-- Lint result, tests passed with counts. Screenshots of every visible change, as images (see AGENTS.md) -->
 
 ## Playtest
 - [ ]

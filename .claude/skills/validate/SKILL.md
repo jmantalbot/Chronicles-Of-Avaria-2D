@@ -25,7 +25,7 @@ Read the pass/fail counts. **Zero tests collected is a failure**, not a pass. A 
 
 ## 3. See it
 
-For any visible change, drive the game headlessly (`SDL_VIDEODRIVER=dummy`, as `tests/test_smoke.py` does) to the changed screen and save a screenshot with `pygame.image.save(app.screen, ...)` into `.agent-artifacts/<branch>/`. Look at each screenshot before claiming the change looks right.
+For any visible change, drive the game headlessly (`SDL_VIDEODRIVER=dummy`, as `tests/test_smoke.py` does) to the changed screen and save a screenshot with `pygame.image.save(app.screen, ...)` into `.agent-artifacts/<branch>/`. Look at each screenshot before claiming the change looks right. The best of them go in the PR (`/create-pr`), so give them plain names and take at least one of each new place, screen or effect.
 
 ## 4. Playtest checklist
 
