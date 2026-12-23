@@ -7,11 +7,13 @@
   assets/battlers/<name>.png  a party member's battle sprite seen from behind,
                               frames side by side, any size
   assets/backdrops/<name>.png a battle backdrop, any size (scaled to fit)
+  assets/pictures/<name>.png  a full-screen story picture, 680x380 (the view is
+                              640x360: the rest is room to drift)
 """
 import pygame
 
 from game import settings
-from game.engine import beasts, backdrops, battlers, enemies, sprites, tiles
+from game.engine import beasts, backdrops, battlers, enemies, paintings, sprites, tiles
 
 DIRS = ("down", "left", "right", "up")
 _cache = {}
@@ -89,6 +91,14 @@ def backdrop(name, w, h):
         img = _load("backdrops", f"{name}.png")
         _cache[key] = pygame.transform.scale(img, (w, h)) if img else backdrops.backdrop(name, w, h)
     return _cache[key]
+
+
+def picture(name, t):
+    """A full-screen story picture as it is t seconds in: its snow, fire and sea keep moving."""
+    key = ("picture", name)
+    if key not in _cache:
+        _cache[key] = _load("pictures", f"{name}.png")
+    return _cache[key] or paintings.painting(name, t)
 
 
 def tile(name):

@@ -27,6 +27,7 @@ A scene plays once, when its trigger happens and its flags allow:
   - `{"hear": text, "by": who}` shows words that pass by themselves, without a box to close. The speaker need not be there.
   - `{"trial": [steps], "moved": [lines]}` plays steps that must be endured standing still: press any direction and everyone goes back to their places, `moved` is said, and it starts over. Use `hear` in it, not `say`.
   - `{"plain": name}` dresses a party member as they were at home, until the next map. For memories.
+  - `{"picture": name, "drift": [right, down]}` melts from the map into a full-screen painting, which drifts that many pixels (up to 40 by 20) as the scene plays on over it. Another melts into the next; `{"picture": null}` goes back to the map. Paintings are in `game/engine/paintings.py`, or `assets/pictures/<name>.png`. Keep them for the moments that matter most.
   - `{"shake": seconds}` makes the ground tremble, holding the scene for that long.
   - `{"flash": seconds}` whites out the screen and fades back, holding the scene for that long.
   - `{"companions": [ids]}` sets who walks behind the party without fighting (`data/companions.json`). Whoever joins or leaves in the middle of a scene does so where they stand, taking the place of the NPC of the same name: so change the party first, then `set` the flag that removes the NPC.
