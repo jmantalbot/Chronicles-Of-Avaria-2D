@@ -1,4 +1,7 @@
 {
   "eric": {"name": "Eric", "look": {"sprite": "eric", "skin": [190, 148, 120], "hair": [176, 146, 92], "eyes": [70, 92, 104], "hair_style": "untidy", "body": [70, 78, 92], "legs": [50, 44, 44], "boots": [44, 36, 34], "boot_h": 8, "belt": [62, 46, 36], "strap": [92, 74, 52], "coat": [62, 58, 50], "lining": [120, 108, 90], "scar": true, "brows": true}},
-  "katelyn": {"name": "Katelyn", "look": {"sprite": "katelyn", "skin": [224, 196, 180], "hair": [190, 166, 108], "eyes": [84, 104, 132], "hair_style": "long", "garment": "dress", "body": [72, 62, 88], "cloak": [96, 92, 96], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}}
+  "katelyn": {"name": "Katelyn", "look": {"sprite": "katelyn", "skin": [224, 196, 180], "hair": [190, 166, 108], "eyes": [84, 104, 132], "hair_style": "long", "garment": "dress", "body": [72, 62, 88], "cloak": [96, 92, 96], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}},
+  "mark": {"name": "Mark", "look": {"sprite": "mark", "skin": [176, 130, 102], "hair": [52, 42, 40], "eyes": [70, 58, 44], "hair_style": "untidy", "body": [98, 84, 66], "legs": [70, 62, 54], "boots": [58, 46, 38], "tall": -2, "brows": true, "belt": [60, 46, 36]}},
+  "serpirca": {"name": "Serpirca", "look": {"sprite": "serpent"}, "worn": {"serpent": true}},
+  "amelia": {"name": "Amelia", "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "worn": {"in_arms": true}}
 }

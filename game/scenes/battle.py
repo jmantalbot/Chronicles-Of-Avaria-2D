@@ -22,7 +22,8 @@ TEXT_Y = 272         # top of the text box along the bottom of the screen
 MESSAGE_TIME = 1.2
 DIE_TIME = 0.9
 HURT_TIME = 0.36
-CUTS = {"aicra": "blood", "wolf": "claws", "bear": "claws"}  # how an enemy's blow looks, if not a blade's
+# how an enemy's blow looks, if not a blade's
+CUTS = {"aicra": "blood", "wolf": "claws", "bear": "claws", "leviathan": "claws", "throat": "claws"}
 
 # Staged like a handheld RPG: the enemies face us on a platform in the middle
 # distance, the party stands on a platform in the foreground, seen from behind,

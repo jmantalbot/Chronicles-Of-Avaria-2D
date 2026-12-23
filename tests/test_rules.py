@@ -188,3 +188,25 @@ def test_dried_fish_restores_mp():
     collin.mp = 0
     rules.use_item(collin, "dried_fish", collin, bag)
     assert collin.mp == 10 and not bag
+
+
+def test_a_boss_warns_before_a_heavy_blow():
+    jason, boss = make_party_member("jason"), make_enemy("pirate_king")
+    jason.max_hp = jason.hp = 10000
+    lost = []
+    for _ in range(boss.heavy["every"]):
+        before = jason.hp
+        said = rules.enemy_turn(boss, [jason])
+        lost.append(before - jason.hp)
+    assert lost[-2] == 0, "it gathers itself, and strikes nobody"
+    assert said[0][0] == boss.heavy["text"]
+    assert lost[-1] > 1.5 * lost[0]
+
+
+def test_an_ordinary_enemy_only_attacks():
+    jason, wolf = make_party_member("jason"), make_enemy("wolf")
+    jason.max_hp = jason.hp = 10000
+    for _ in range(6):
+        before = jason.hp
+        rules.enemy_turn(wolf, [jason])
+        assert jason.hp < before

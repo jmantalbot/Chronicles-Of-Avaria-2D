@@ -1,0 +1,62 @@
+{
+  "name": "La Placa do Prætia et Pætiara",
+  "music": "city",
+  "indoors": true,
+  "light": {"ambient": [196, 190, 204]},
+  "legend": {"v": "void", "n": "painting", "W": "marble_wall", "d": "inner_door", "m": "marble", "I": "column", "c": "candelabra", "S": "statue", "u": "statue", "k": "statue_queen", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vnnWddWnnnWWddWnnWWddWnnnWddWWnnnWddWnWv",
+    "vnnWddWnnnWWddWnnWWddWnnnWddWWnnnWddWnWv",
+    "vmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmv",
+    "vmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmv",
+    "vmmImmmmmImmmmImmmmmmmmmmImmmmImmmmmImmv",
+    "vmmImmmmmImmmmImmmmmmmmmmImmmmImmmmmImmv",
+    "vmmImmmmmImmmmImmmmmmmmmmImmmmImmmmmImmv",
+    "vmmmmmmmmmmmmmmmmcmSSmcmmmmmmmmmmmmmmmmv",
+    "vmmmmmmmmmmmmmmmmmmSSmmmmmmmmmmmmmmmmmmv",
+    "vmmImmmmmImmmmImmmmSSmmmmImmmmImmmmmImmv",
+    "vmmImmmmmImmmmImmmmmmmmmmImmmmImmmmmImmv",
+    "vmmImmummImmkmImmmmmmmmmmImummImmkmmImmv",
+    "vmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmv",
+    "vvvvvvvvvvvvvvvvvvvMMvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+  ],
+  "changes": [],
+  "npcs": [
+    {"name": "Servant", "pos": [24, 7], "facing": "left", "look": {"skin": [218, 182, 160], "hair": [84, 62, 50], "eyes": [84, 92, 84], "hair_style": "bun", "garment": "dress", "body": [86, 80, 92], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false, "apron": [180, 174, 160]}, "lines": ["The silver on the stairs is polished every day, sir."]},
+    {"name": "Servant", "pos": [9, 9], "facing": "right", "look": {"skin": [202, 160, 134], "hair": [110, 86, 66], "eyes": [70, 62, 52], "hair_style": "neat", "body": [86, 80, 92], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38]}, "lines": ["If you get lost, find a window and look for the spires."]},
+    {"name": "Martha", "pos": [32, 9], "facing": "left", "if": ["he_is_your_king"], "unless": ["my_friend"], "look": {"sprite": "martha", "skin": [218, 182, 160], "hair": [96, 68, 50], "eyes": [84, 92, 84], "hair_style": "bun", "garment": "dress", "body": [96, 84, 76], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false, "apron": [178, 170, 152]}, "lines": ["..."]}
+  ],
+  "signs": [
+    {"pos": [19, 8], "text": "\"To The GREAT Emperor and The GREAT Empress of Avaria. KING Charles V and QUEEN Sofia X.\" There were some big shoes to fill."},
+    {"pos": [19, 9], "text": "\"To The GREAT Emperor and The GREAT Empress of Avaria. KING Charles V and QUEEN Sofia X.\" There were some big shoes to fill."},
+    {"pos": [19, 10], "text": "\"To The GREAT Emperor and The GREAT Empress of Avaria. KING Charles V and QUEEN Sofia X.\" There were some big shoes to fill."},
+    {"pos": [20, 8], "text": "\"To The GREAT Emperor and The GREAT Empress of Avaria. KING Charles V and QUEEN Sofia X.\" There were some big shoes to fill."},
+    {"pos": [20, 9], "text": "\"To The GREAT Emperor and The GREAT Empress of Avaria. KING Charles V and QUEEN Sofia X.\" There were some big shoes to fill."},
+    {"pos": [20, 10], "text": "\"To The GREAT Emperor and The GREAT Empress of Avaria. KING Charles V and QUEEN Sofia X.\" There were some big shoes to fill."},
+    {"pos": [7, 2], "text": "A lake, with hills behind it. I knew it out of a book from school."},
+    {"pos": [8, 2], "text": "A lake, with hills behind it. I knew it out of a book from school."},
+    {"pos": [9, 2], "text": "A lake, with hills behind it. I knew it out of a book from school."},
+    {"pos": [22, 2], "text": "Fields, and a little cottage by the riverside."},
+    {"pos": [23, 2], "text": "Fields, and a little cottage by the riverside."},
+    {"pos": [24, 2], "text": "Fields, and a little cottage by the riverside."},
+    {"pos": [30, 2], "text": "The grandeur of the mountain peaks. It reminded me of home."},
+    {"pos": [31, 2], "text": "The grandeur of the mountain peaks. It reminded me of home."},
+    {"pos": [32, 2], "text": "The grandeur of the mountain peaks. It reminded me of home."}
+  ],
+  "warps": [
+    {"pos": [19, 14], "to": "palacia", "dest": [17, 11], "facing": "down", "if": ["what_have_you_noticed"], "closed": ["I wanted to see more of this place first."]},
+    {"pos": [20, 14], "to": "palacia", "dest": [17, 11], "facing": "down", "if": ["what_have_you_noticed"], "closed": ["I wanted to see more of this place first."]},
+    {"pos": [26, 2], "to": "vance_room", "dest": [9, 10], "facing": "up", "if": ["to_the_island"], "closed": ["The king had others to meet."]},
+    {"pos": [27, 2], "to": "vance_room", "dest": [9, 10], "facing": "up", "if": ["to_the_island"], "closed": ["The king had others to meet."]},
+    {"pos": [19, 2], "to": "hall_of_kings", "dest": [13, 11], "facing": "up", "if": ["found_him"], "closed": ["That door was not mine to open yet."]},
+    {"pos": [20, 2], "to": "hall_of_kings", "dest": [13, 11], "facing": "up", "if": ["found_him"], "closed": ["That door was not mine to open yet."]},
+    {"pos": [12, 2], "to": "dining_room", "dest": [9, 9], "facing": "up", "if": ["the_statues"], "unless": ["dinner_with_vance"], "closed": ["Dinner is at six thirty."]},
+    {"pos": [13, 2], "to": "dining_room", "dest": [9, 9], "facing": "up", "if": ["the_statues"], "unless": ["dinner_with_vance"], "closed": ["Dinner is at six thirty."]},
+    {"pos": [4, 2], "to": "barber", "dest": [6, 7], "facing": "up", "if": ["dinner_with_vance"], "unless": ["what_have_you_noticed"], "closed": ["A servant was sweeping up inside."]},
+    {"pos": [5, 2], "to": "barber", "dest": [6, 7], "facing": "up", "if": ["dinner_with_vance"], "unless": ["what_have_you_noticed"], "closed": ["A servant was sweeping up inside."]},
+    {"pos": [34, 2], "to": "guest_room", "dest": [7, 9], "facing": "up", "if": ["what_have_you_noticed"], "closed": ["Stairs, and more stairs. Twenty-five floors of them."]},
+    {"pos": [35, 2], "to": "guest_room", "dest": [7, 9], "facing": "up", "if": ["what_have_you_noticed"], "closed": ["Stairs, and more stairs. Twenty-five floors of them."]}
+  ]
+}

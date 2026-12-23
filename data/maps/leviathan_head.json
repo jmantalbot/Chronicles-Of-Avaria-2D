@@ -1,0 +1,35 @@
+{
+  "name": "",
+  "music": [
+    {"play": "raid", "unless": ["i_concede"]},
+    {"play": "home"}
+  ],
+  "weather": "rain",
+  "tint": [176, 150, 150],
+  "legend": {"~": "water", "s": "scales", "h": "horn"},
+  "rows": [
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~shhsssss~~~~~~~~~~",
+    "~~~~~~ssshhsssss~~~~~~~~~~",
+    "~~~~~~ssshhsssssss~~~~~~~~",
+    "ssssssssssssssssssss~~~~~~",
+    "ssssssssssssssssssssss~~~~",
+    "ssssssssssssssssssssss~~~~",
+    "ssssssssssssssssssssss~~~~",
+    "ssssssssssssssssssssss~~~~",
+    "ssssssssshhsssssssss~~~~~~",
+    "~~~~~~ssshhsssssss~~~~~~~~",
+    "~~~~~~~~shhsssss~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  ],
+  "npcs": [
+    {"name": "Ziz", "pos": [20, 8], "facing": "left", "if": ["the_king_of_the_sky"], "unless": ["i_concede"], "look": {"sprite": "ziz", "glow": true}, "lines": ["..."]}
+  ],
+  "signs": [],
+  "warps": []
+}

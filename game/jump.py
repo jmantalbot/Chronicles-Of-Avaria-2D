@@ -56,7 +56,8 @@ def go_to(state, on):
     elif "talk" in on:
         state.map_id, state.pos, state.facing = beside(state, on["talk"])
     elif state.map_id != on["enter"]:
-        warp = next(w for m in maps() for w in data.map_data(m).get("warps", []) if w["to"] == on["enter"])
+        warp = next(w for m in [state.map_id, *maps()] for w in data.map_data(m).get("warps", [])
+                    if w["to"] == on["enter"])
         state.map_id, state.pos, state.facing = warp["to"], tuple(warp["dest"]), warp["facing"]
 
 

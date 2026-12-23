@@ -2,7 +2,7 @@
 import math
 import random
 from collections import deque
-from functools import cache
+from functools import cache, partial
 from itertools import cycle, pairwise
 
 import pygame
@@ -21,6 +21,8 @@ T = settings.TILE
 DIRECTIONS = ("up", "down", "left", "right")
 GOAL_TIME = 5.0  # seconds a new goal stays on screen
 FLASH_TIME = 0.9
+SIGHT = 5  # tiles a guard sees ahead
+LOOK_TIME = 1.7  # seconds before a guard turns to look another way
 READ_TIME = 1.6, 0.055   # seconds a heard line stays: for any line, and more for each letter
 FLAKES = ((214, 226, 246), (240, 246, 255), (255, 255, 255))  # far, middle, near
 ASH = ((70, 64, 70), (104, 96, 100), (132, 122, 122))
@@ -56,7 +58,7 @@ class Overworld(Scene):
         state.map_id, state.pos, state.facing = map_id, tuple(pos), facing
         self.map = TileMap(map_id, state.met)
         mount = self.player and self.player.mount
-        self.player = Actor(*pos, state.party[0].look, facing)
+        self.player = Actor(*pos, state.leader_look(), facing)
         self.player.flying = self.map.flying
         self.player.mount = mount if self.script else None  # a story ride carries on into the next map
         self.puffs.clear()
@@ -86,6 +88,13 @@ class Overworld(Scene):
                 npc.data = n
                 npc.pose = n.get("pose", npc.pose)
                 self.npcs.append(npc)
+        self.find_unseen()
+
+    def find_unseen(self):
+        """Whether a word hides the party on this map: {"unseen": {"if": flags}}."""
+        hidden = self.map.unseen is not None and self.app.state.met(self.map.unseen)
+        for a in [self.player, *self.followers]:
+            a.unseen = hidden
 
     def gather_followers(self):
         """The rest of the party falls in behind whoever leads."""
@@ -95,6 +104,7 @@ class Overworld(Scene):
         self.followers = [Actor(p.x, p.y, m.look, p.facing) for m in others]
         for f, m in zip(self.followers, others, strict=True):
             f.member, f.path = m, []  # path: the tiles between them and the leader, his own last
+        self.find_unseen()
         if self.map.horses and self.app.state.met(self.map.horses):
             riders, own = self.map.horses.get("riders"), data.load("horses")
             coats = own["coats"] if self.app.state.met(own) else {}
@@ -164,7 +174,7 @@ class Overworld(Scene):
     def follow(self, dt):
         """Everyone walks in the leader's footsteps, in time with him."""
         if [f.member for f in self.followers] != self.app.state.others():
-            self.player.look = self.app.state.party[0].look
+            self.player.look = self.app.state.leader_look()
             self.gather_followers()
         self.fall_in()
         gap = 2 if self.player.mount else 1
@@ -276,6 +286,8 @@ class Overworld(Scene):
         elif "flash" in step:
             self.flash = FLASH_TIME
             self.pause = step["flash"]
+        elif "prepare" in step:  # no saving here: a save would forget the rest of the scene
+            self.app.push(PauseMenu(self.app, saving=False))
         elif "hear" in step:
             self.heard = step.get("by"), step["hear"]
             self.pause = READ_TIME[0] + READ_TIME[1] * len(step["hear"])
@@ -321,10 +333,14 @@ class Overworld(Scene):
         elif "battle" in step or "losing_battle" in step or "sparring" in step:
             from game.scenes.battle import BattleIntro  # avoid an import cycle
             foes = step.get("battle") or step.get("losing_battle") or step["sparring"]
-            after = self.app.state.rest if "battle" in step else None  # won or lost, the story goes on
+            after = None
+            if "again" in step:  # a boss: beaten, they rest and try once more
+                after = partial(self.try_again, step)
+            elif "battle" in step:  # won or lost, the story goes on
+                after = state.rest
             self.app.push(BattleIntro(self.app, foes, on_defeat=after, step=step))
         elif self.apply(step):
-            self.player.look = state.party[0].look
+            self.player.look = state.leader_look()
             if "set" in step:
                 self.map.change(state.met)
                 self.place_npcs(keep=True)
@@ -333,6 +349,10 @@ class Overworld(Scene):
                 self.goal_time = GOAL_TIME
         else:
             raise ValueError(f"unknown story step: {step}")
+
+    def try_again(self, step):
+        self.app.state.rest()
+        self.script.extendleft([step, {"prepare": True}, {"say": step["again"]}])
 
     def fail_trial(self):
         """The leader moved. Everything goes back to how the trial began."""
@@ -419,6 +439,8 @@ class Overworld(Scene):
                 self.run_step(self.script.popleft())
             return
 
+        if self.keep_watch():
+            return
         p = self.player
         if p.update(dt, self.pace):
             self.on_step()
@@ -460,6 +482,32 @@ class Overworld(Scene):
             self.pending_warp = warp
         else:
             self.app.push(Dialogue(self.app, warp["closed"]))
+
+    def watched(self, guard):
+        """The tiles a guard can see: straight ahead, until something stands in the way."""
+        dx, dy = STEP[guard.facing]
+        tiles = []
+        for n in range(1, SIGHT + 1):
+            x, y = guard.x + n * dx, guard.y + n * dy
+            if self.map.blocked(x, y):
+                break
+            tiles.append((x, y))
+        return tiles
+
+    def guards(self):
+        return [n for n in self.npcs if "watch" in n.data] if not self.player.unseen else []
+
+    def keep_watch(self):
+        """Guards look about them. Whoever is seen starts the map again. Returns True if that has happened."""
+        for guard in self.guards():
+            ways = guard.data["watch"]
+            guard.facing = ways[int(self.time / LOOK_TIME) % len(ways)]
+            if (self.player.x, self.player.y) in self.watched(guard):
+                caught = next(c for c in self.map.caught if self.app.state.met(c))
+                self.load_map(self.map.id, caught["pos"], caught["facing"])
+                self.app.push(Dialogue(self.app, caught["lines"]))
+                return True
+        return False
 
     def after_defeat(self):
         """Wake up somewhere safe, a little poorer. Where depends on the story."""
@@ -506,6 +554,9 @@ class Overworld(Scene):
         cam = self.camera()
         frame = int(self.time * 3) % len(self.map.ground)
         surf.blit(self.map.ground[frame], (-cam[0], -cam[1]))
+        for guard in self.guards():  # the light of his lantern
+            for x, y in self.watched(guard):
+                surf.fill((52, 40, 16), (x * T - cam[0], y * T - cam[1], T, T), special_flags=pygame.BLEND_RGB_ADD)
         # Draw actors top to bottom so lower ones overlap higher ones.
         for actor in sorted(self.followers + self.npcs + [self.player], key=lambda a: a.py):
             actor.draw(surf, cam)

@@ -1,0 +1,31 @@
+{
+  "name": "",
+  "music": "lament",
+  "indoors": true,
+  "light": {"ambient": [96, 96, 136]},
+  "legend": {"v": "void", "w": "stone_wall", ".": "flags", "d": "inner_door", "B": "barrel"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvvvvvv",
+    "vwwwdwwwwdwwwwdwwwwwwv",
+    "vwwwdwwwwdwwwwdwwwwwwv",
+    "v.B..................v",
+    "v.................B..v",
+    "vvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvv"
+  ],
+  "signs": [
+    {"pos": [4, 2], "text": "Not this one. The third door, she had said."},
+    {"pos": [9, 2], "text": "Not this one. The third door, she had said."}
+  ],
+  "warps": [
+    {"pos": [14, 2], "to": "amelia_room", "dest": [5, 6], "facing": "up"}
+  ],
+  "npcs": []
+}

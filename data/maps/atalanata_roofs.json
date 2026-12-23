@@ -1,0 +1,33 @@
+{
+  "name": "",
+  "music": "lament",
+  "weather": null,
+  "tint": [150, 154, 204],
+  "legend": {"_": "alley", "s": "shack_top", "F": "campfire"},
+  "rows": [
+    "____________________________________",
+    "____________________________________",
+    "____________________________________",
+    "________________________F___________",
+    "_________sssssss___________ssssssss_",
+    "_________sssssss__ssssss___ssssssss_",
+    "_sssssss_sssssss__ssssss___ssssssss_",
+    "_sssssss_sssssss__ssssss___ssssssss_",
+    "_sssssss_sssssss__ssssss___ssssssss_",
+    "_sssssss_sssssss__ssssss_F_ssssssss_",
+    "_sssssss________F_ssssss____________",
+    "________F___________________________",
+    "____________________________________",
+    "____________________________________"
+  ],
+  "warps": [
+    {"pos": [34, 4], "to": "atalanata", "dest": [32, 4], "facing": "right"},
+    {"pos": [34, 5], "to": "atalanata", "dest": [32, 4], "facing": "right"},
+    {"pos": [34, 6], "to": "atalanata", "dest": [32, 4], "facing": "right"},
+    {"pos": [34, 7], "to": "atalanata", "dest": [32, 4], "facing": "right"},
+    {"pos": [34, 8], "to": "atalanata", "dest": [32, 4], "facing": "right"},
+    {"pos": [34, 9], "to": "atalanata", "dest": [32, 4], "facing": "right"}
+  ],
+  "npcs": [],
+  "signs": []
+}

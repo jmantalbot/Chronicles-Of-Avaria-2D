@@ -1,0 +1,31 @@
+{
+  "name": "",
+  "music": [
+    {"play": "home"}
+  ],
+  "indoors": true,
+  "light": {"ambient": [130, 130, 172], "when": [{"unless": ["the_wedding"]}, {"if": ["get_some_rest"]}]},
+  "legend": {"v": "void", "W": "marble_wall", "a": "casement", "n": "painting", "m": "marble", "B": "bed", "c": "candelabra", "t": "table", "e": "bench", "r": "rug", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvvvvv",
+    "vWaaWWnnnWWWaaWv",
+    "vWaaWWnnnWWWaaWv",
+    "vmBBmcmmmmmmmmmv",
+    "vmBBmmmmmmmttmmv",
+    "vmmmmmmmmmmeemmv",
+    "vmmmmrrrrrmmmmmv",
+    "vmmmmrrrrrmmmmmv",
+    "vmmmmmmmmmmmmmmv",
+    "vmmmmmmmmmmmmmmv",
+    "vvvvvvvMvvvvvvvv",
+    "vvvvvvvvvvvvvvvv"
+  ],
+  "day": {"if": ["the_wedding"], "unless": ["get_some_rest"]},
+  "npcs": [
+    {"name": "Amptavæen", "pos": [9, 5], "facing": "left", "if": ["the_wedding"], "unless": ["letters_answered"], "look": {"sprite": "phoenix", "glow": true}, "lines": ["(He looked quite upset.)"]}
+  ],
+  "warps": [
+    {"pos": [7, 10], "to": "palace_hall", "dest": [34, 3], "facing": "down"}
+  ],
+  "signs": []
+}

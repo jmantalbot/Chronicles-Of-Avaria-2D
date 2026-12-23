@@ -1,0 +1,37 @@
+{
+  "name": "",
+  "music": "city",
+  "indoors": true,
+  "light": {"ambient": [196, 186, 196]},
+  "legend": {"v": "void", "W": "marble_wall", "n": "painting", "g": "stained_glass", "m": "marble", "c": "candelabra", "T": "throne", "I": "column", "k": "rug", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvv",
+    "vWWnnnWWggWWnnnWWv",
+    "vWWnnnWWggWWnnnWWv",
+    "vmmmmmcmTmmcmmmmmv",
+    "vmImmmmmkkmmmmmImv",
+    "vmImmmmmkkmmmmmImv",
+    "vmImmmmmkkmmmmmImv",
+    "vmmmmmmmkkmmmmmmmv",
+    "vmmmmmmmkkmmmmmmmv",
+    "vmmmmmmmkkmmmmmmmv",
+    "vmmmmmmmkkmmmmmmmv",
+    "vvvvvvvvMMvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Vance", "pos": [9, 4], "facing": "down", "look": {"sprite": "vance", "skin": [202, 160, 134], "hair": [132, 116, 102], "eyes": [70, 62, 52], "hair_style": "neat", "body": [92, 40, 48], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "cloak": [108, 44, 52], "trim": [180, 150, 90], "buckle": [190, 160, 90], "tall": 2, "boot_h": 8}, "lines": ["Seven, tomorrow evening. Meet me here."]},
+    {"name": "Nobleman", "pos": [8, 6], "facing": "up", "unless": ["found_him"], "look": {"skin": [202, 160, 134], "hair": [120, 110, 100], "eyes": [70, 62, 52], "hair_style": "neat", "body": [70, 82, 70], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "cloak": [60, 66, 80]}, "lines": ["..."]},
+    {"name": "Martha", "pos": [9, 10], "facing": "up", "if": ["fetch_martha"], "unless": ["martha_goes"], "look": {"sprite": "martha", "skin": [218, 182, 160], "hair": [96, 68, 50], "eyes": [84, 92, 84], "hair_style": "bun", "garment": "dress", "body": [96, 84, 76], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false, "apron": [178, 170, 152]}, "lines": ["..."]},
+    {"id": "jaro", "name": "Jaro", "pos": [7, 9], "facing": "up", "if": ["the_three"], "unless": ["jaro_taken"], "look": {"sprite": "jaro", "skin": [202, 160, 134], "hair": [88, 56, 40], "eyes": [70, 62, 52], "hair_style": "neat", "body": [104, 108, 120], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "coat": [88, 38, 44], "sword": "steel", "boot_h": 8, "tall": 3, "build": "broad", "beard": "full", "eyes_style": "stern", "mouth": "flat"}, "lines": ["..."]},
+    {"name": "Kane", "pos": [9, 10], "facing": "up", "if": ["the_three"], "unless": ["sent_away"], "look": {"sprite": "kane", "skin": [202, 160, 134], "hair": [60, 52, 50], "eyes": [70, 62, 52], "hair_style": "neat", "body": [84, 76, 64], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "mouth": "flat"}, "lines": ["..."]},
+    {"name": "Newt", "pos": [10, 9], "facing": "up", "if": ["the_three"], "unless": ["sent_away"], "look": {"sprite": "newt", "skin": [202, 160, 134], "hair": [150, 120, 76], "eyes": [70, 62, 52], "hair_style": "neat", "body": [74, 70, 80], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "mouth": "flat", "tall": -1}, "lines": ["..."]},
+    {"id": "guard1", "name": "Palace Guard", "pos": [4, 8], "facing": "right", "look": {"skin": [202, 160, 134], "hair": [70, 58, 52], "eyes": [70, 62, 52], "hair_style": "neat", "body": [104, 108, 120], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "coat": [88, 38, 44], "sword": "steel", "boot_h": 8}, "lines": ["..."]},
+    {"id": "guard2", "name": "Palace Guard", "pos": [13, 8], "facing": "left", "look": {"skin": [202, 160, 134], "hair": [132, 96, 62], "eyes": [70, 62, 52], "hair_style": "neat", "body": [104, 108, 120], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "coat": [88, 38, 44], "sword": "steel", "boot_h": 8}, "lines": ["..."]}
+  ],
+  "warps": [
+    {"pos": [8, 11], "to": "palace_hall", "dest": [26, 3], "facing": "down"},
+    {"pos": [9, 11], "to": "palace_hall", "dest": [26, 3], "facing": "down"}
+  ],
+  "signs": []
+}

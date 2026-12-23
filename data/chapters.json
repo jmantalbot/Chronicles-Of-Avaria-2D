@@ -15,5 +15,12 @@
   {"name": "XVI. The Towering City of Macafir", "story": "chapter_16", "level": 10},
   {"name": "XVII. The Burden of Destiny", "story": "chapter_17", "level": 10},
   {"name": "XVIII. The Cave, Part II", "story": "chapter_18", "level": 10},
-  {"name": "XIX. The Meaning of Life", "story": "chapter_19", "level": 11}
+  {"name": "XIX. The Meaning of Life", "story": "chapter_19", "level": 11},
+  {"name": "XX. The Grand Capital, Liva", "story": "chapter_20", "level": 11},
+  {"name": "XXI. The Wedding", "story": "chapter_21", "level": 11},
+  {"name": "XXII. The Amptian Bay", "story": "chapter_22", "level": 11},
+  {"name": "XXIII. Koraq", "story": "chapter_23", "level": 12},
+  {"name": "XXIV. The Final Day", "story": "chapter_24", "level": 12},
+  {"name": "XXV. Amelia", "story": "chapter_25", "level": 12},
+  {"name": "XXVI. The Pirate King", "story": "chapter_26", "level": 12}
 ]

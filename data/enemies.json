@@ -54,5 +54,27 @@
     "stats": {"max_hp": 42, "max_mp": 0, "atk": 11, "defn": 9, "mag": 0, "mdef": 6, "spd": 10},
     "weak": ["fire"],
     "xp": 25, "italos": 0
+  },
+  "leviathan": {
+    "name": "The Leviathan", "sprite": "leviathan",
+    "stats": {"max_hp": 360, "max_mp": 0, "atk": 23, "defn": 12, "mag": 0, "mdef": 10, "spd": 14},
+    "heavy": {"every": 4, "power": 2.2, "warning": "The Leviathan draws in the sea behind her teeth...", "text": "She brings the whole sea down!"},
+    "xp": 300, "italos": 0
+  },
+  "throat": {
+    "name": "The Tongue", "sprite": "throat",
+    "stats": {"max_hp": 900, "max_mp": 0, "atk": 44, "defn": 10, "mag": 0, "mdef": 14, "spd": 16},
+    "xp": 0, "italos": 0
+  },
+  "pirate_lookout": {
+    "name": "Pirate", "sprite": "pirate",
+    "stats": {"max_hp": 110, "max_mp": 0, "atk": 22, "defn": 8, "mag": 0, "mdef": 4, "spd": 12},
+    "xp": 60, "italos": 0
+  },
+  "pirate_king": {
+    "name": "The Pirate King", "sprite": "pirate_king",
+    "stats": {"max_hp": 420, "max_mp": 0, "atk": 22, "defn": 13, "mag": 0, "mdef": 8, "spd": 16},
+    "heavy": {"every": 3, "power": 2.1, "warning": "The Pirate King lifts the green sword over his head...", "text": "The green sword comes down!"},
+    "xp": 400, "italos": 0
   }
 }

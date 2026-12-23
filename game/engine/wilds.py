@@ -22,10 +22,14 @@ MARBLE = [(58, 60, 72), (92, 96, 108), (128, 132, 142), (162, 166, 172), (194, 1
 
 
 def _under(s, c):
-    """Whatever the map's ground is: ash, a floor or snow."""
+    """Whatever the map's ground is: ash, a deck, rooftops, a floor or snow."""
     names = {n for row in c.grid for n in row}
     if "ash" in names:
         ash(s, c)
+    elif "deck" in names:
+        tiles.MAKERS["deck"](s, c)
+    elif "alley" in names:
+        tiles.MAKERS["alley"](s, c)
     elif names & FLOORS:
         interiors._floor(s, c)
     else:

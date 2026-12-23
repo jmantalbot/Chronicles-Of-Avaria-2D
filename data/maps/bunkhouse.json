@@ -1,0 +1,32 @@
+{
+  "name": "",
+  "music": "lament",
+  "indoors": true,
+  "light": {"ambient": [112, 110, 144]},
+  "legend": {"v": "void", "w": "oak_wall", "n": "casement", ".": "dark_boards", "B": "barrel", "M": "mat", "b": "bed"},
+  "rows": [
+    "vvvvvvvvvvvvvvvv",
+    "vwwnnwwwwwwnnwwv",
+    "vwwnnwwwwwwnnwwv",
+    "vBbb.bb..bb.bb.v",
+    "v.bb.bb..bb.bb.v",
+    "v..............v",
+    "v..............v",
+    "v.bb........bb.v",
+    "v.bb........bb.v",
+    "v..............v",
+    "vvvvvvvMvvvvvvvv",
+    "vvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Vithia", "pos": [9, 8], "facing": "left", "if": ["the_note"], "unless": ["its_time"], "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2}, "lines": ["Do not look for her with your eyes. They'll be watching for it."]},
+    {"name": "Collin", "pos": [11, 5], "facing": "left", "if": ["the_note"], "unless": ["its_time"], "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"}, "lines": ["She looked right through me."]},
+    {"name": "Eric", "pos": [5, 5], "facing": "down", "if": ["the_note"], "unless": ["its_time"], "look": {"sprite": "eric", "skin": [190, 148, 120], "hair": [176, 146, 92], "eyes": [70, 92, 104], "hair_style": "untidy", "body": [70, 78, 92], "legs": [50, 44, 44], "boots": [44, 36, 34], "boot_h": 8, "belt": [62, 46, 36], "strap": [92, 74, 52], "coat": [62, 58, 50], "lining": [120, 108, 90], "scar": true, "brows": true, "sword": "trident"}, "lines": ["I've slept in worse."]},
+    {"name": "Mark", "pos": [11, 8], "facing": "left", "if": ["the_note"], "unless": ["its_time"], "look": {"sprite": "mark", "skin": [176, 130, 102], "hair": [52, 42, 40], "eyes": [70, 58, 44], "hair_style": "untidy", "body": [98, 84, 66], "legs": [70, 62, 54], "boots": [58, 46, 38], "tall": -2, "brows": true, "belt": [60, 46, 36]}, "lines": ["Told you I'd git you in."]},
+    {"name": "Serpirca", "pos": [7, 4], "facing": "down", "if": ["snake_out"], "unless": ["its_time"], "look": {"sprite": "serpent"}, "lines": ["I'm a she, not an it."]}
+  ],
+  "warps": [
+    {"pos": [7, 10], "to": "atalanata", "dest": [6, 21], "facing": "down", "if": ["unpacked"], "unless": ["the_letter_in_my_bag"], "closed": ["Three in the morning. Not before."]}
+  ],
+  "signs": []
+}

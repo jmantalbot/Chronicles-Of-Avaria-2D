@@ -1,0 +1,50 @@
+{
+  "name": "Palacia",
+  "music": "city",
+  "weather": null,
+  "legend": {"C": "cathedral_front", "p": "palace_front", "d": "palace_door", "t": "trail", "=": "canal_bridge", "g": "grass", "h": "hedge", "l": "street_lamp", "1": "canal_clear", "o": "broadleaf", "R": "roses", "k": "statue_queen", "u": "statue", "i": "pier", "~": "water"},
+  "rows": [
+    "CCCCCCCCCppppppppppppppppppppppppppppp",
+    "CCCCCCCCCppppppppppppppppppppppppppppp",
+    "CCCCCCCCCppppppppppppppppppppppppppppp",
+    "CCCCCCCCCppppppppppppppppppppppppppppp",
+    "CCCCCCCCCppppppppppppppppppppppppppppp",
+    "CCCCCCCCCppppppppppppppppppppppppppppp",
+    "CCCCCCCCCppppppppppppppppppppppppppppp",
+    "CCCCCCCCCpppppppdddppppppppppppppppppp",
+    "CCCCCCCCCpppppppdddppppppppppppppppppp",
+    "CCCCCCCCCpppppppdddppppppppppppppppppp",
+    "tttttttttttttttttttttttttttt=ttttttttt",
+    "gggttghhhhhhhglgtttghhhhhhhg1ghhhhhhho",
+    "oogttgRRRRRRRgggtttgRRRRRRRg1gRRRRRRRg",
+    "oogttgRRRkRRRgggtttgRRRuRRRg1gRRRuRRRg",
+    "oogttgRRRRRRRgggtttgRRRRRRRg1gRRRRRRRo",
+    "gggttghhhhhhhglgtttghhhhhhhg1ghhhhhhhg",
+    "gggttgggggggggggtttggggggggg1ggggggggg",
+    "tttttttttttttttttttttttttttt=ttttttttt",
+    "gggggggggggggggggiiggggggggg1ggggggggg",
+    "~~~~~~~~~~~~~~~~~ii~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  ],
+  "npcs": [
+    {"name": "Palace Guard", "pos": [15, 10], "facing": "down", "look": {"skin": [202, 160, 134], "hair": [70, 58, 52], "eyes": [70, 62, 52], "hair_style": "neat", "body": [104, 108, 120], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "coat": [88, 38, 44], "sword": "steel", "boot_h": 8}, "lines": ["My lord."]},
+    {"name": "Palace Guard", "pos": [19, 10], "facing": "down", "look": {"skin": [202, 160, 134], "hair": [132, 96, 62], "eyes": [70, 62, 52], "hair_style": "neat", "body": [104, 108, 120], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "coat": [88, 38, 44], "sword": "steel", "boot_h": 8, "tall": 1}, "lines": ["The King of Liga is within."]},
+    {"name": "Gardener", "pos": [11, 16], "facing": "up", "look": {"skin": [202, 160, 134], "hair": [140, 136, 130], "eyes": [70, 62, 52], "hair_style": "neat", "body": [78, 88, 64], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "apron": [110, 96, 76], "tall": -1}, "lines": ["Ten minutes to walk it, end to end. It takes me all year to weed it."]}
+  ],
+  "signs": [
+    {"pos": [2, 9], "text": "La Placa do Prætia et Pætiara. Three golden spires stand over the church, and saints look down from every ledge."},
+    {"pos": [3, 9], "text": "La Placa do Prætia et Pætiara. Three golden spires stand over the church, and saints look down from every ledge."},
+    {"pos": [4, 9], "text": "La Placa do Prætia et Pætiara. Three golden spires stand over the church, and saints look down from every ledge."},
+    {"pos": [5, 9], "text": "La Placa do Prætia et Pætiara. Three golden spires stand over the church, and saints look down from every ledge."},
+    {"pos": [6, 9], "text": "La Placa do Prætia et Pætiara. Three golden spires stand over the church, and saints look down from every ledge."}
+  ],
+  "warps": [
+    {"pos": [17, 19], "to": "liva", "dest": [22, 7], "facing": "down"},
+    {"pos": [18, 19], "to": "liva", "dest": [22, 7], "facing": "down"},
+    {"pos": [16, 9], "to": "palace_hall", "dest": [19, 13], "facing": "up"},
+    {"pos": [17, 9], "to": "palace_hall", "dest": [19, 13], "facing": "up"},
+    {"pos": [18, 9], "to": "palace_hall", "dest": [19, 13], "facing": "up"},
+    {"pos": [4, 9], "to": "cathedral", "dest": [10, 15], "facing": "up"}
+  ]
+}

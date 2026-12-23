@@ -27,7 +27,8 @@ import pygame
 from game.engine import enemies
 from game.engine.pixel import ellipse_pixels, fill, outline
 W, H = 32, 48
-SWORDS = {"white": (236, 236, 242), "black": (56, 54, 74), "steel": (176, 184, 200)}
+SWORDS = {"white": (236, 236, 242), "black": (56, 54, 74), "steel": (176, 184, 200),
+          "green": (150, 196, 140)}
 RUMMAGE = 3  # frames 3 to 5, facing down: digging through a satchel, then the coat
 
 DEFAULT = {
@@ -1223,6 +1224,14 @@ def person(look, facing="down", frame=0):
         return boulder()
     if look.get("sprite") == "owl":
         return _owl(look, facing, frame)
+    if look.get("sprite") == "serpent":
+        return _serpent(facing, frame)
+    if look.get("sprite") == "leviathan":
+        img = enemies.enemy("leviathan")
+        return pygame.transform.flip(img, True, False) if facing == "left" else img
+    if look.get("sprite") == "ziz":
+        img = enemies.enemy("ziz")
+        return pygame.transform.flip(img, True, False) if facing == "right" else img
     if look.get("sprite") == "aicra":
         img = pygame.transform.scale_by(enemies.enemy("aicra"), 0.5)
         return pygame.transform.flip(img, True, False) if facing == "left" else img
@@ -1235,6 +1244,10 @@ def person(look, facing="down", frame=0):
     else:
         _front(c, L, R, frame, back=(facing == "up"))
         img = c.render()
+    if look.get("serpent"):
+        img = _round_the_shoulders(img, facing)
+    if look.get("in_arms"):
+        img = _in_his_arms(img, facing)
     return _with_trident(img, facing) if look.get("sword") == "trident" else img
 
 
@@ -1247,6 +1260,109 @@ def _with_trident(img, facing):
     else:
         out.blit(img, (0, 0))
         out.blit(trident(), (0, 0))
+    return out
+
+
+SERPENT = [(40, 62, 46), (70, 104, 68), (108, 146, 92), (152, 184, 124), (196, 212, 152)]
+BELLY = [(150, 142, 92), (206, 198, 138)]
+
+
+def _scaly(s, x, y, r):
+    """One turn of a thick green body, pale yellow underneath."""
+    for px, py in ellipse_pixels(x, y, r, r):
+        if 0 <= px < s.get_width() and 0 <= py < s.get_height():
+            i = 4 if py < y - r * 0.5 else 3 if py < y else 2
+            s.set_at((px, py), BELLY[1 if px < x else 0] if py > y + r * 0.45 else SERPENT[i - ((px + py) % 4 == 0)])
+
+
+def _serpent_head(s, x, y, way):
+    for px, py in ellipse_pixels(x, y, 5, 3.6):
+        s.set_at((px, py), SERPENT[4 if py < y - 1 else 3] if py < y + 2 else BELLY[1])
+    if way:
+        fill(s, SERPENT[2], round(x + 4 * way - 1), round(y - 1), 3, 3)
+        fill(s, (232, 196, 92), round(x + way), round(y - 2), 2, 2)
+        fill(s, (150, 50, 56), round(x + 7 * way), round(y + 1), 2, 1)
+    else:
+        for side in (-3, 2):
+            fill(s, (232, 196, 92), round(x + side), round(y - 1), 2, 2)
+    for side in (-2, 1):  # her horns, no longer the size of towers
+        fill(s, (222, 212, 182), round(x + side - 2 * way), round(y - 6), 1, 3)
+
+
+def _serpent(facing, frame):
+    """Serpirca at the smallest she can go: forty feet of snake, in coils."""
+    s = pygame.Surface((48, 40), pygame.SRCALPHA)
+    way = {"left": -1, "right": 1}.get(facing, 0)
+    sway = (0, 2, -2)[frame % 3]
+    for n, (y, half) in enumerate(((33, 19), (27, 16), (21, 12))):
+        for k in range(-half, half + 1, 2):
+            _scaly(s, 24 + k + (sway if n % 2 else -sway) // 2, y + 2 * math.sin(k * 0.35 + n), 5)
+    for k in range(9):
+        _scaly(s, 24 + way * k * 1.1 + sway * k / 9, 19 - k * 1.3, 4)
+    if facing != "up":
+        _serpent_head(s, 24 + way * 10 + sway, 8, way)
+    return outline(s)
+
+
+def _round_the_shoulders(img, facing):
+    """Serpirca carried: over both shoulders and down the back."""
+    s = pygame.Surface(img.get_size(), pygame.SRCALPHA)
+    side = facing in ("left", "right")
+    for k in range(-9 if not side else -5, 10 if not side else 6):
+        _scaly(s, 16 + k, 25 + abs(k) * 0.35, 2.6)
+    for k in range(9):
+        _scaly(s, (24 if facing != "left" else 11) - (k // 4), 28 + k, 2.4)
+    if facing != "up":
+        _serpent_head(s, 8 if facing != "right" else 24, 24, -1 if facing != "right" else 1)
+    out = img.copy()
+    out.blit(outline(s), (0, 0))
+    return out
+
+
+# Amelia, lying across his arms: h hair, H its light, s skin, S its shade, e a closed eye, d dress, D its folds,
+# l its light, a his arm, b her shoes. The second is what shows past his back.
+IN_HIS_ARMS = (
+    "...hhhh.........................",
+    "..hHHHhhh..............ddd......",
+    ".hHHhhsssS...........dddldd.....",
+    ".hHhhsseessddd....dddddlddDd....",
+    ".hhhhsssssdllddddddlllddD.Ddd...",
+    ".hhhhSssSddddddddddddddD...dd...",
+    ".hHhhaaaaaDDddddddDDaaaa...Dd...",
+    ".hHh.aaaaaaDDDDDDDaaaaaa...ss...",
+    ".hhh..s....DDDDDD..........sS...",
+    "..hh..s....................bb...",
+    "..h........................bbb..",
+)
+PAST_HIS_BACK = (
+    "...hhh..........................",
+    "..hHHhh.........................",
+    ".hHHhhs..................ddd....",
+    ".hHhhs...................dldd...",
+    ".hhhh.....................Ddd...",
+    ".hhh.......................dd...",
+    ".hHh.......................Dd...",
+    ".hh........................ss...",
+    "..h........................sS...",
+    "...........................bbb..",
+)
+
+
+def _in_his_arms(img, facing):
+    """Amelia carried: her head on one side of him, her feet on the other."""
+    colors = {"h": (122, 42, 32), "H": (176, 72, 48), "s": (222, 194, 180), "S": (188, 150, 142), "e": (96, 56, 56),
+              "d": (40, 76, 58), "D": (28, 54, 42), "l": (62, 104, 78), "a": (98, 104, 118), "b": (62, 46, 38)}
+    s = pygame.Surface(img.get_size(), pygame.SRCALPHA)
+    for y, row in enumerate(PAST_HIS_BACK if facing == "up" else IN_HIS_ARMS):
+        for x, key in enumerate(row):
+            if key in colors:
+                s.set_at((x, y + 25), colors[key])
+    s = outline(s)
+    if facing == "right":
+        s = pygame.transform.flip(s, True, False)
+    out = pygame.Surface(img.get_size(), pygame.SRCALPHA)
+    for layer in ((s, img) if facing == "up" else (img, s)):
+        out.blit(layer, (0, 0))
     return out
 
 

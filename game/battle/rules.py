@@ -111,5 +111,14 @@ def use_item(user, item_id, target, bag):
 
 
 def enemy_turn(enemy, party):
+    """An attack on someone. A boss gathers itself for a turn before each heavy blow, so there is time to defend."""
     targets = [m for m in party if m.alive]
-    return attack(enemy, random.choice(targets)) if targets else []
+    if not targets:
+        return []
+    enemy.turns += 1
+    heavy, target = enemy.heavy, random.choice(targets)
+    if heavy and enemy.turns % heavy["every"] == heavy["every"] - 1:
+        return [(heavy["warning"], [])]
+    if heavy and enemy.turns % heavy["every"] == 0:
+        return [(heavy["text"], []), *attack(enemy, target, heavy["power"])]
+    return attack(enemy, target)

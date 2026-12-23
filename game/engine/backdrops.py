@@ -763,7 +763,69 @@ def _plain(w, h, sky, land, rain=False):
     return s
 
 
-MAKERS = {"fields": lambda w, h: _plain(w, h, EVENING, MEADOW),
+STORM = [(6, 8, 16), (12, 16, 27), (20, 26, 40), (32, 39, 56), (48, 56, 74), (70, 80, 96)]
+FLESH = [(18, 6, 14), (42, 14, 26), (76, 28, 40), (112, 48, 58), (146, 74, 78), (176, 106, 102)]
+
+
+def _storm_sea(w, h):
+    """The Amptian Bay at night: a sky torn open, and swells like hills."""
+    s = pygame.Surface((w, h))
+    horizon = 112
+    px = pygame.PixelArray(s)
+    for y in range(horizon):
+        for x in range(w):
+            px[x, y] = _band(STORM[:5], (y / horizon) ** 1.2 + 0.06 * math.sin(x * 0.012 + y * 0.05), x, y)
+    _clouds(px, w, 0, 100, 60, "storm", ((14, 16, 27), (34, 40, 56), (58, 66, 84)))
+    r = rnd("bolt")
+    x = 214.0
+    for y in range(0, horizon):  # lightning, a long way off
+        x += r.choice((-2, -1, 0, 1, 2, 2))
+        for dx, tone in ((0, (232, 238, 244)), (1, (150, 166, 196)), (-1, (92, 106, 138))):
+            px[int(x) + dx, y] = tone
+    for y in range(horizon, h):
+        t = (y - horizon) / (h - horizon)
+        size = 14 + 110 * t
+        for x in range(w):
+            swell = math.sin(x / size * 0.7 + 2.4 * math.sin(x * 0.011 + t * 7) + math.log(1 + 14 * t) * 9)
+            chop = 0.18 * math.sin(x * 0.31 + y * 0.7)
+            px[x, y] = _band(STORM, 0.42 + 0.26 * swell + chop * (0.4 + t) - 0.1 * t, x, y)
+            if swell > 0.97 and math.sin(x * 0.05 + y * 0.4) > -0.2 and (x * 7 + y * 3) % 5 < 3:
+                px[x, y] = (138, 152, 166)
+    for _ in range(420):  # rain
+        x, y, n = r.randrange(6, w), r.randrange(h - 14), r.randint(5, 12)
+        for k in range(n):
+            px[max(0, x - k // 3), y + k] = (74, 86, 108)
+    px.close()
+    return s
+
+
+def _maw(w, h):
+    """Inside the Leviathan's mouth: ribs of flesh, teeth like towers, and the storm beyond them."""
+    s = pygame.Surface((w, h))
+    px = pygame.PixelArray(s)
+    cx, cy = 214, 150
+    for y in range(h):
+        for x in range(w):
+            d = math.hypot((x - cx) / 330, (y - cy) / 210)
+            rib = 0.09 * math.sin(d * 46 + 0.8 * math.sin(math.atan2(y - cy, x - cx) * 5))
+            px[x, y] = _band(FLESH, 0.06 + 0.72 * d + rib - 0.3 * max(0, 1 - y / 90), x, y)
+    r = rnd("maw")
+    for _ in range(500):  # everything here is wet
+        x, y = r.randrange(w - 8), r.randrange(70, h)
+        for k in range(r.randint(1, 6)):
+            px[x + k, y] = (206, 146, 138) if r.random() < 0.6 else FLESH[4]
+    px.close()
+    for n, x in enumerate(range(-20, w + 40, 46)):
+        long = 60 + 34 * abs(math.sin(n * 1.7))
+        for top, tip in ((-6, long), (h + 6, h - 24 - long * 0.3)):
+            pygame.draw.polygon(s, (30, 14, 22), [(x - 21, top), (x + 21, top), (x + 4, tip + (3 if top < 0 else -3))])
+            pygame.draw.polygon(s, (188, 178, 150), [(x - 18, top), (x + 18, top), (x + 3, tip)])
+            pygame.draw.polygon(s, (222, 214, 186), [(x - 18, top), (x - 6, top), (x + 3, tip)])
+            pygame.draw.polygon(s, (138, 124, 104), [(x + 8, top), (x + 18, top), (x + 3, tip)])
+    return s
+
+
+MAKERS = {"storm_sea": _storm_sea, "maw": _maw, "fields": lambda w, h: _plain(w, h, EVENING, MEADOW),
           "rain_road": lambda w, h: _plain(w, h, RAIN_SKY, MUD, rain=True),
           "snowfield": _snowfield, "title": _title, "beach": _beach,
           "beach_fires": lambda w, h: _beach(w, h, fires=2), "forge": _forge}

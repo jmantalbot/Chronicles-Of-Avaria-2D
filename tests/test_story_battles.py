@@ -48,6 +48,7 @@ def test_collin_beats_the_first_raider_and_faces_two_more(app):
 
 
 def test_sparring_teaches_one_command_at_a_time(app):
+    random.seed(0)
     app.state = GameState.new_game()
     app.state.set_party(["jason"])
     app.state.items = {"dried_fish": 1, "medicine": 1}

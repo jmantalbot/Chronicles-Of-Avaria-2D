@@ -11,7 +11,7 @@ from game.world.tilemap import TileMap
 @pytest.fixture
 def paths(app):
     """Where to stand to choose each of the Eight Paths."""
-    return {text.split(".")[0]: (x, 3) for (x, _), text in TileMap("eight_paths").signs.items()}
+    return {s["text"].split(".")[0]: (s["pos"][0], 3) for s in data.map_data("eight_paths")["signs"]}
 
 
 def played(app, monkeypatch, scene):

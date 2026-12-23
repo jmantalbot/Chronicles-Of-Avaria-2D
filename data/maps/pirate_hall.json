@@ -1,0 +1,39 @@
+{
+  "name": "",
+  "music": "inn",
+  "indoors": true,
+  "light": {"ambient": [140, 126, 140]},
+  "legend": {"v": "void", "w": "oak_wall", "n": "casement", "H": "hearth", ".": "dark_boards", "A": "bar", "e": "bench", "t": "table", "B": "barrel", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvvvv",
+    "vwwnnwwwwHHwwwwnnwwv",
+    "vwwnnwwwwHHwwwwnnwwv",
+    "vB...............B.v",
+    "v.AAAA.............v",
+    "v..eeeee...eeeee...v",
+    "v..ttttt...ttttt...v",
+    "v..................v",
+    "v..eeeee...eeeee...v",
+    "v..ttttt...ttttt...v",
+    "v..eeeee...eeeee...v",
+    "v..................v",
+    "vvvvvvvvvMvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Sierra", "pos": [4, 3], "facing": "down", "look": {"sprite": "sierra", "skin": [212, 174, 148], "hair": [198, 168, 86], "eyes": [62, 94, 140], "hair_style": "bun", "garment": "dress", "body": [84, 56, 70], "apron": [160, 150, 130], "boots": [64, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["..."]},
+    {"id": "p45", "name": "Pirate", "pos": [4, 5], "facing": "down", "look": {"skin": [202, 160, 134], "hair": [46, 42, 46], "eyes": [70, 62, 52], "hair_style": "neat", "body": [62, 54, 60], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["..."]},
+    {"id": "p65", "name": "Pirate", "pos": [6, 5], "facing": "down", "look": {"skin": [202, 160, 134], "hair": [120, 80, 52], "eyes": [70, 62, 52], "hair_style": "neat", "body": [84, 44, 42], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["..."]},
+    {"id": "p125", "name": "Pirate", "pos": [12, 5], "facing": "down", "look": {"skin": [202, 160, 134], "hair": [86, 80, 78], "eyes": [70, 62, 52], "hair_style": "neat", "body": [54, 62, 72], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "long", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["..."]},
+    {"id": "p145", "name": "Pirate", "pos": [14, 5], "facing": "down", "look": {"skin": [202, 160, 134], "hair": [150, 112, 66], "eyes": [70, 62, 52], "hair_style": "neat", "body": [92, 80, 60], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["..."]},
+    {"id": "p118", "name": "Pirate", "pos": [11, 8], "facing": "down", "look": {"skin": [202, 160, 134], "hair": [120, 80, 52], "eyes": [70, 62, 52], "hair_style": "neat", "body": [84, 44, 42], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["..."]},
+    {"id": "p158", "name": "Pirate", "pos": [15, 8], "facing": "down", "look": {"skin": [202, 160, 134], "hair": [46, 42, 46], "eyes": [70, 62, 52], "hair_style": "neat", "body": [62, 54, 60], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["..."]},
+    {"id": "p1210", "name": "Pirate", "pos": [12, 10], "facing": "up", "look": {"skin": [202, 160, 134], "hair": [86, 80, 78], "eyes": [70, 62, 52], "hair_style": "neat", "body": [54, 62, 72], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "long", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["..."]},
+    {"id": "p1410", "name": "Pirate", "pos": [14, 10], "facing": "up", "look": {"skin": [202, 160, 134], "hair": [120, 80, 52], "eyes": [70, 62, 52], "hair_style": "neat", "body": [84, 44, 42], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["..."]},
+    {"id": "p38", "name": "Pirate", "pos": [3, 8], "facing": "down", "look": {"skin": [202, 160, 134], "hair": [150, 112, 66], "eyes": [70, 62, 52], "hair_style": "neat", "body": [92, 80, 60], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["..."]}
+  ],
+  "warps": [
+    {"pos": [9, 12], "to": "atalanata", "dest": [19, 21], "facing": "down", "if": ["the_note"], "closed": ["Leaving now would only look suspicious."]}
+  ],
+  "signs": []
+}

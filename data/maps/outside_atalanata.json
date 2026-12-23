@@ -1,0 +1,50 @@
+{
+  "name": "",
+  "music": "lament",
+  "weather": null,
+  "battle_bg": "beach_fires",
+  "night": {"tint": [156, 160, 204]},
+  "changes": [
+    {"if": ["the_grave"], "tiles": [[17, 6, "grave"]]},
+    {"if": ["the_rain"], "weather": "rain"}
+  ],
+  "legend": {"o": "broadleaf", "g": "grass", "S": "stone", "t": "trail", ".": "sand", "E": "brink", "~": "water"},
+  "rows": [
+    "oooooooooooooooooooooooooooooooooooo",
+    "oooogoggoooooogogggoggggoogooogooogo",
+    "oggggggggggggggggggggggggggggggggggo",
+    "ogggggggggoggggooggggggggggggggggggo",
+    "ogggggggggggggggggggSggggggggggggggo",
+    "oggggggggggggggggggggggggggggggggggo",
+    "ogggggSggggggggggggggggggggggggggggo",
+    "oggggggggggggggggggggggggggggggggggt",
+    "tttttttttttttttttttttttttttttttttttt",
+    "...................................t",
+    "....................................",
+    "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  ],
+  "npcs": [
+    {"name": "Collin", "pos": [12, 6], "facing": "right", "unless": ["i_do_not_care"], "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"}, "lines": ["We've got them. We've got them both."]},
+    {"name": "Eric", "pos": [10, 7], "facing": "right", "unless": ["i_do_not_care"], "look": {"sprite": "eric", "skin": [190, 148, 120], "hair": [176, 146, 92], "eyes": [70, 92, 104], "hair_style": "untidy", "body": [70, 78, 92], "legs": [50, 44, 44], "boots": [44, 36, 34], "boot_h": 8, "belt": [62, 46, 36], "strap": [92, 74, 52], "coat": [62, 58, 50], "lining": [120, 108, 90], "scar": true, "brows": true, "sword": "trident"}, "lines": ["You did it."]},
+    {"name": "Mark", "pos": [9, 5], "facing": "right", "unless": ["i_do_not_care"], "look": {"sprite": "mark", "skin": [176, 130, 102], "hair": [52, 42, 40], "eyes": [70, 58, 44], "hair_style": "untidy", "body": [98, 84, 66], "legs": [70, 62, 54], "boots": [58, 46, 38], "tall": -2, "brows": true, "belt": [60, 46, 36]}, "lines": ["So that's her."]},
+    {"name": "Sierra", "pos": [13, 8], "facing": "right", "unless": ["i_do_not_care"], "look": {"sprite": "sierra", "skin": [212, 174, 148], "hair": [198, 168, 86], "eyes": [62, 94, 140], "hair_style": "bun", "garment": "dress", "body": [84, 56, 70], "apron": [160, 150, 130], "boots": [64, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["I love you too, Jason."]},
+    {"name": "Vithia", "pos": [15, 5], "facing": "down", "unless": ["vithia_is_gone"], "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2}, "lines": ["Speak with her."]},
+    {"name": "Amelia", "pos": [19, 7], "facing": "left", "if": ["set_down"], "unless": ["i_do_not_care"], "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["..."]},
+    {"id": "archer", "name": "Pirate", "pos": [33, 8], "facing": "left", "if": ["the_archer"], "unless": ["he_is_dead"], "look": {"skin": [202, 160, 134], "hair": [86, 80, 78], "eyes": [70, 62, 52], "hair_style": "neat", "body": [54, 62, 72], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "long", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["..."]},
+    {"name": "Amptavæen", "pos": [21, 7], "facing": "left", "if": ["i_am_the_pirate_king"], "look": {"sprite": "phoenix", "glow": true}, "lines": ["(He ruffles his feathers, and small sparks fall.)"]},
+    {"name": "Serpirca", "pos": [22, 8], "facing": "left", "if": ["i_am_the_pirate_king"], "look": {"sprite": "serpent"}, "lines": ["I'm a she, not an it."]}
+  ],
+  "signs": [
+    {"if": ["the_grave"], "pos": [17, 6], "text": "Aci est Avitda do Prætia et Pætiara o Vithia Crusada. Papa et Amite do Prætia. Amito ama Usto. Deus con Amito. En Paradisa entra una nueva pneuma."}
+  ],
+  "warps": [
+    {"pos": [35, 7], "to": "atalanata", "dest": [1, 14], "facing": "right", "if": ["the_fire_of_revenge"], "unless": ["i_am_the_pirate_king"], "closed": ["Not back there."]},
+    {"pos": [35, 8], "to": "atalanata", "dest": [1, 14], "facing": "right", "if": ["the_fire_of_revenge"], "unless": ["i_am_the_pirate_king"], "closed": ["Not back there."]},
+    {"pos": [35, 9], "to": "atalanata", "dest": [1, 14], "facing": "right", "if": ["the_fire_of_revenge"], "unless": ["i_am_the_pirate_king"], "closed": ["Not back there."]}
+  ]
+}

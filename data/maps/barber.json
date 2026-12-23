@@ -1,0 +1,26 @@
+{
+  "name": "",
+  "music": "city",
+  "indoors": true,
+  "light": {"ambient": [190, 184, 190]},
+  "legend": {"v": "void", "W": "marble_wall", "a": "casement_day", "s": "shelf", "m": "marble", "t": "table", "e": "bench", "b": "barrel", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvv",
+    "vWaaWssWWaaWv",
+    "vWaaWssWWaaWv",
+    "vmmmmmmmmmtmv",
+    "vmmmmmemmmmmv",
+    "vmmmmmmmmmmmv",
+    "vmbmmmmmmmmmv",
+    "vmmmmmmmmmmmv",
+    "vvvvvvMvvvvvv",
+    "vvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Martha", "pos": [6, 3], "facing": "down", "look": {"sprite": "martha", "skin": [218, 182, 160], "hair": [96, 68, 50], "eyes": [84, 92, 84], "hair_style": "bun", "garment": "dress", "body": [96, 84, 76], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false, "apron": [178, 170, 152]}, "lines": ["Hold still, please."]}
+  ],
+  "warps": [
+    {"pos": [6, 8], "to": "palace_hall", "dest": [4, 3], "facing": "down", "if": ["ten_thousand"], "closed": ["I still needed a haircut."]}
+  ],
+  "signs": []
+}

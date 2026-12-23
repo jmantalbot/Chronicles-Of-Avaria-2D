@@ -60,6 +60,7 @@ BUILDING = {"wall", "chapel", "door", "chapel_door", "roof"}
 WALLS = ("wall", "chapel", "door", "chapel_door")
 ROADLIKE = ("path", "door", "chapel_door", "pier")
 ANIMATED = {"water", "pirate_fire"}
+AFLOAT = {"water", "pier"}  # tiles that the sea carries on under
 FIRES = {"pirate_fire", "campfire"}  # they throw light outdoors
 WHOLE_MAP = set()  # tiles whose picture depends on the whole map (see interiors.py)
 
@@ -495,7 +496,7 @@ def _depth(c):
         n = c.n(0, -k)
         if n is None:
             return 9
-        if n not in ("water", "pier"):
+        if n not in AFLOAT:
             return k - 1
     return 9
 
@@ -541,7 +542,7 @@ def water(s, c):
                 _put(s, px, py - 1, SEA[6] if dist < 70 else SEA[5])
 
     up = c.n(0, -1)
-    land = up is not None and up not in ("water", "pier")
+    land = up is not None and up not in AFLOAT
     if land:
         # Under the ice shelf: its shadow, then foam breathing in and out.
         surge = (0, 1, 2, 1)[f]
