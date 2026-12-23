@@ -13,7 +13,7 @@
 import pygame
 
 from game import settings
-from game.engine import beasts, backdrops, battlers, enemies, paintings, sprites, tiles
+from game.engine import beasts, backdrops, battlers, enemies, sprites, tiles
 
 DIRS = ("down", "left", "right", "up")
 _cache = {}
@@ -93,12 +93,11 @@ def backdrop(name, w, h):
     return _cache[key]
 
 
-def picture(name, t):
-    """A full-screen story picture as it is t seconds in: its snow, fire and sea keep moving."""
+def picture(name):
     key = ("picture", name)
     if key not in _cache:
-        _cache[key] = _load("pictures", f"{name}.png")
-    return _cache[key] or paintings.painting(name, t)
+        _cache[key] = _load("pictures", f"{name}.png").convert()
+    return _cache[key]
 
 
 def tile(name):

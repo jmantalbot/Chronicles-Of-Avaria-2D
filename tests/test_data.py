@@ -2,7 +2,6 @@
 import pytest
 
 from game import data, settings
-from game.engine.paintings import PAINTINGS
 from game.scenes.battle import ENEMY_SLOTS
 from game.world.tilemap import TILE_RULES
 
@@ -88,8 +87,8 @@ def test_story_scenes_point_at_real_things():
         for step in scene["do"]:
             assert len(STEPS & set(step)) == 1, step
             if step.get("picture"):
-                png = settings.ASSETS / "pictures" / f"{step['picture']}.png"
-                assert step["picture"] in PAINTINGS or png.exists()
+                assert step["picture"] in data.load("pictures")
+                assert (settings.ASSETS / "pictures" / f"{step['picture']}.png").exists()
             if step.get("music"):
                 assert step["music"] in data.load("music")
             if "warp" in step:

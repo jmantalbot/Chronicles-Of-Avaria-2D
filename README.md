@@ -110,7 +110,7 @@ Save a PNG with the right name and it's picked up automatically:
 - **Enemies**: `assets/sprites/pirate.png`, `brute.png`, `aicra.png`, any size
   (scaled to 64 px tall, facing right).
 - **Story pictures**, 680x380: `assets/pictures/<name>.png`, shown full-screen at the
-  most important moments. Names: `inn_late`, `inn_ink`, `inn_plea`, `inn_promise`,
+  most important moments, and listed in `data/pictures.json`. Names: `inn_late`, `inn_ink`, `inn_plea`, `inn_promise`,
   `inn_sword`, `cave_sit`, `cave_lean`, `cave_love`, `cave_silence`, `cave_alone`.
   The screen shows 640x360 of it and the rest is room to drift. The bottom quarter is
   behind the dialogue box, so keep faces above it.

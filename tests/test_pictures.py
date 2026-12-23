@@ -4,21 +4,25 @@ import pytest
 
 from game import data, jump, settings
 from game.engine import art
-from game.engine.paintings import PAINTINGS
 from game.scenes.dialogue import Dialogue
+from game.scenes.picture import LIGHTS, Picture
 from tests.playing import settle
 
 
-def pixels(img):
-    return pygame.image.tobytes(img, "RGB")
+def shown(picture, age):
+    page = pygame.Surface((settings.VIEW_W, settings.VIEW_H))
+    picture.age = age
+    picture.draw(page, 1)
+    return pygame.image.tobytes(page, "RGB")
 
 
-@pytest.mark.parametrize("name", PAINTINGS)
-def test_every_painting_fills_the_screen_and_moves(app, name):
-    before = pixels(art.picture(name, 0))
-    img = art.picture(name, 1.3)
+@pytest.mark.parametrize("name", data.load("pictures"))
+def test_every_picture_fills_the_screen_and_its_light_moves(app, name):
+    img, light = art.picture(name), data.load("pictures")[name]
     assert img.get_width() >= settings.VIEW_W and img.get_height() >= settings.VIEW_H
-    assert pixels(img) != before
+    assert light is None or light in LIGHTS
+    picture = Picture(name)
+    assert (shown(picture, 0) == shown(picture, 1.3)) == (light is None)
 
 
 @pytest.mark.parametrize("scene_id", ["inn_amelia", "sea_cave"])
@@ -43,13 +47,3 @@ def test_a_scene_shows_its_pictures_and_keeps_them_moving_behind_the_words(app, 
     settle(app, ow)
     assert ow.pictures.now is None
 
-
-def test_a_png_replaces_a_painting(app, tmp_path, monkeypatch):
-    (tmp_path / "pictures").mkdir()
-    img = pygame.Surface((680, 380))
-    img.fill((10, 200, 30))
-    pygame.image.save(img, str(tmp_path / "pictures" / "inn_ink.png"))
-    monkeypatch.setattr(settings, "ASSETS", tmp_path)
-    art.clear()
-    assert art.picture("inn_ink", 0).get_at((300, 100))[:3] == (10, 200, 30)
-    art.clear()
