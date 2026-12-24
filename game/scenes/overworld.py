@@ -14,6 +14,7 @@ from game.engine.backdrops import BAYER
 from game.scenes.card import Card
 from game.scenes.dialogue import Dialogue
 from game.scenes.pause import PauseMenu
+from game.scenes.picture import MELT, Pictures
 from game.world.actor import STEP, Actor
 from game.world.tilemap import TileMap
 
@@ -57,6 +58,7 @@ class Overworld(Scene):
         state = self.app.state
         state.map_id, state.pos, state.facing = map_id, tuple(pos), facing
         self.map = TileMap(map_id, state.met)
+        self.pictures = Pictures()
         mount = self.player and self.player.mount
         self.player = Actor(*pos, state.leader_look(), facing)
         self.player.flying = self.map.flying
@@ -283,6 +285,9 @@ class Overworld(Scene):
             self.glides.append({"actors": [self.actor(n) for n in step["glide"]], "by": step["by"],
                                 "for": step["for"], "left": step["for"], "wait": step.get("wait", True),
                                 **({"leap": step["leap"]} if "leap" in step else {})})
+        elif "picture" in step:
+            self.pictures.show(step["picture"], step.get("drift", (0, 0)))
+            self.pause = MELT
         elif "flash" in step:
             self.flash = FLASH_TIME
             self.pause = step["flash"]
@@ -397,8 +402,12 @@ class Overworld(Scene):
         actor.px, actor.py = actor.x * T, actor.y * T
 
     # ------------------------------------------------------------ update
+    def idle(self, dt):
+        self.pictures.update(dt)
+
     def update(self, dt):
         self.time += dt
+        self.pictures.update(dt)
         music.play(self.tune or self.map_tune())
         self.banner = max(0.0, self.banner - dt)
         self.goal_time = max(0.0, self.goal_time - dt)
@@ -597,6 +606,8 @@ class Overworld(Scene):
             glare.set_alpha(int(255 * self.flash / FLASH_TIME))
             surf.blit(glare, (0, 0))
 
+        self.pictures.draw(surf)
+
         if self.heard:
             who, words = self.heard
             lines = ui.wrap(words, settings.VIEW_W - 120)
@@ -610,12 +621,12 @@ class Overworld(Scene):
             for i, line in enumerate(lines):
                 ui.text(surf, line, (60, y + i * (ui.LINE_H + 2)))
 
-        if self.banner > 0 and self.map.name:
+        if self.banner > 0 and self.map.name and not self.pictures.now:
             w = ui.text_width(self.map.name) + 32
             r = ui.box(surf, (8, 8, w, 34))
             ui.text(surf, self.map.name, (r.x + 16, r.y + 9))
 
-        if self.goal_time > 0 and self.app.state.goal:
+        if self.goal_time > 0 and self.app.state.goal and not self.pictures.now:
             w = ui.text_width(self.app.state.goal) + 32
             r = ui.box(surf, (settings.VIEW_W - w - 8, 8, w, 34))
             ui.text(surf, self.app.state.goal, (r.x + 16, r.y + 9), settings.COLOR_HILITE)

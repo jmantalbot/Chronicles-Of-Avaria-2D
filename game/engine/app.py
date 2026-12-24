@@ -24,6 +24,9 @@ class Scene:
     def update(self, dt):
         pass
 
+    def idle(self, dt):
+        """Called instead of update when seen beneath another scene: for what moves without playing on."""
+
     def draw(self, surf):
         pass
 
@@ -88,6 +91,8 @@ class App:
         first = len(self.scenes) - 1
         while first > 0 and self.scenes[first].transparent:
             first -= 1
+        for scene in self.scenes[first:-1]:
+            scene.idle(dt)
         for scene in self.scenes[first:]:
             scene.draw(self.screen)
         pygame.display.flip()

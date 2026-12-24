@@ -58,7 +58,7 @@ def test_party_spells_and_start_exist():
 STEPS = {"say", "card", "warp", "set", "party", "goal", "italos", "give", "heal", "losing_battle", "sparring",
          "walk", "turn", "pause", "act", "carry", "weapon",
          "glide", "place", "toss", "mount", "music", "companions", "flash", "battle", "learn", "armour", "shake",
-         "trial", "hear", "plain"}
+         "trial", "hear", "plain", "picture"}
 
 
 def _choices(value):
@@ -86,6 +86,9 @@ def test_story_scenes_point_at_real_things():
             assert _walkable(on["step"], pos) if "step" in on else not _walkable(on["look"], pos), scene["id"]
         for step in scene["do"]:
             assert len(STEPS & set(step)) == 1, step
+            if step.get("picture"):
+                assert step["picture"] in data.load("pictures")
+                assert (settings.ASSETS / "pictures" / f"{step['picture']}.png").exists()
             if step.get("music"):
                 assert step["music"] in data.load("music")
             if "warp" in step:
