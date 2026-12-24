@@ -1,0 +1,40 @@
+{
+  "name": "The Fields of Liva",
+  "music": "road",
+  "weather": "rain",
+  "battle_bg": "fields",
+  "tint": [206, 212, 224],
+  "legend": {"w": "city_wall", "y": "city_gate", "x": "falls", "g": "grass", "t": "trail", "R": "roses", "o": "broadleaf", "S": "stone", "1": "canal_clear"},
+  "rows": [
+    "wwwwwwwwwwwwwwwwwwwwwwwyywwwwwwwwxxxxx",
+    "wwwwwwwwwwwwwwwwwwwwwwwyywwwwwwwwxxxxx",
+    "wwwwwwwwwwwwwwwwwwwwwwwyywwwwwwwwxxxxx",
+    "gggggggggggggggggggggggttggggggggxxxxx",
+    "RRRRRRRRgRRRRRRRRRRRRRRttRRRRRRRgxxxxx",
+    "tttttttttttttttttttttttttRRRgRRRgxxxxx",
+    "oRRRRRRRRgRRRRRRRggRRgRttRRRRRRRgxxxxx",
+    "oRRRgRRRRRgRRRRRRgRRRRRttgRRRRRRgxxxxx",
+    "oRRRgRRRRRRRRRgRRRgRRRRttgRRSRgRgxxxxx",
+    "oRRRRgRRRoogRRgRRRRggRgttRRgRRRRgxxxxx",
+    "oRRRRRRRRoRRRRRRgRggRRRttRgRggRRgxxxxx",
+    "oRRRRRRgRRRRRRRRRRggRgRttgRRRRRggxxxxx",
+    "oRRRRRgRRRRRRRgRRSRRRgRgRRRRRRRRgxxxxx",
+    "oggRooRRRRggRRRgRgRgRRRggRRRRRgRgxxxxx",
+    "oRRRRRRRRRRRgRgRRRggRgRRRgRgRRRggxxxxx",
+    "oRRRRRRRRRRggRRRRgRRgggRRRRRRRRgg11111",
+    "oRRRgRRRRRRRRRRgRRgRgRRRRRRRRRRRg11111",
+    "ogRRgRgRRRRRRRRRRgRRRRRgRRRRRRRRg11111",
+    "oRRggRRRRRRRRgRRRRRRRRRRRRRRRgRRg11111",
+    "oooooooooooooooooooooooooooooooooooooo"
+  ],
+  "npcs": [
+    {"name": "Jaro", "pos": [22, 3], "facing": "down", "unless": ["to_the_island"], "look": {"sprite": "jaro", "skin": [202, 160, 134], "hair": [88, 56, 40], "eyes": [70, 62, 52], "hair_style": "neat", "body": [104, 108, 120], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "coat": [88, 38, 44], "sword": "steel", "boot_h": 8, "tall": 3, "build": "broad", "beard": "full", "eyes_style": "stern", "mouth": "flat"}, "lines": ["We've survived well enough."]},
+    {"name": "Guard", "pos": [25, 3], "facing": "down", "unless": ["to_the_island"], "look": {"skin": [202, 160, 134], "hair": [150, 120, 80], "eyes": [70, 62, 52], "hair_style": "neat", "body": [104, 108, 120], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "coat": [88, 38, 44], "sword": "steel", "boot_h": 8, "tall": -1}, "lines": ["I believe."]}
+  ],
+  "warps": [
+    {"pos": [0, 5], "to": "liva_road", "dest": [58, 5], "facing": "left"},
+    {"pos": [23, 2], "to": "liva", "dest": [22, 21], "facing": "up", "if": ["at_the_gate"], "closed": ["The gate was shut, and two guards stood before it."]},
+    {"pos": [24, 2], "to": "liva", "dest": [22, 21], "facing": "up", "if": ["at_the_gate"], "closed": ["The gate was shut, and two guards stood before it."]}
+  ],
+  "signs": []
+}

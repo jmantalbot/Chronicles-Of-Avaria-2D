@@ -8,5 +8,8 @@
   "golden_trident": {"name": "Golden Trident", "for": "eric", "icon": "trident", "desc": "Golden, and well balanced.",
                      "effect": "Atk +3.", "stats": {"atk": 3}, "look": {"sword": "trident"}},
   "medium_bow": {"name": "Medium Bow", "for": "collin", "icon": "bow", "desc": "A medium weight bow, and a shorter sword.",
-                 "effect": "Atk +3.", "stats": {"atk": 3}, "look": {}}
+                 "effect": "Atk +3.", "stats": {"atk": 3}, "look": {}},
+  "green_sword": {"name": "Green Sword", "for": "jason", "icon": "green", "desc": "The sword of the Pirate King, light green.",
+                  "effect": "Atk +2, Def +2.", "stats": {"atk": 2, "defn": 2},
+                  "look": {"sword": "green", "scabbard": [58, 74, 60]}}
 }

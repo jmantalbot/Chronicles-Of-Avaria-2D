@@ -8,7 +8,8 @@ import random
 import pygame
 
 from game import data, settings
-from game.engine import city, heights, interiors, plains, tiles, wilds  # noqa: F401  (importing these adds their tiles)
+# importing these adds their tiles
+from game.engine import capital, city, deep, heights, interiors, plains, tiles, wilds  # noqa: F401
 
 T = settings.TILE
 
@@ -137,6 +138,51 @@ TILE_RULES = {
     "owl_window": {"solid": True},
     "oak_doors": {"solid": True},
     "throne": {"solid": True},
+    # Liva, Koraq and Atalanata
+    "marble": {},
+    "sand": {},
+    "roses": {},
+    "canal_bridge": {},
+    "shack_top": {},
+    "scales": {},
+    "hedge": {"solid": True},
+    "crowd": {"solid": True},
+    "alley": {"solid": True},
+    "canal_clear": {"solid": True},
+    "canal_grey": {"solid": True},
+    "canal_black": {"solid": True},
+    "canal_red": {"solid": True},
+    "falls": {"solid": True},
+    "marble_wall": {"solid": True},
+    "city_wall": {"solid": True},
+    "city_gate": {"solid": True},
+    "palace_front": {"solid": True},
+    "palace_door": {"solid": True},
+    "cathedral_front": {"solid": True},
+    "painting": {"solid": True},
+    "inner_door": {"solid": True},
+    "statue": {"solid": True},
+    "statue_queen": {"solid": True},
+    "column": {"solid": True},
+    "balustrade": {"solid": True},
+    "bell_tower": {"solid": True},
+    "pirate_flag": {"solid": True},
+    "grave": {"solid": True},
+    "fin": {"solid": True},
+    "horn": {"solid": True},
+    "far_sea": {"solid": True},
+    "wreck": {"solid": True},
+    "ship": {"solid": True},
+    "pirate_ship": {"solid": True},
+    "liva_front": {"solid": True},
+    "liva_door": {"solid": True},
+    "liva_roof": {"solid": True},
+    "koraq_front": {"solid": True},
+    "koraq_door": {"solid": True},
+    "koraq_roof": {"solid": True},
+    "shack_front": {"solid": True},
+    "shack_door": {"solid": True},
+    "shack_roof": {"solid": True},
 }
 
 
@@ -152,7 +198,6 @@ class TileMap:
         self.h = len(self.grid)
         self.w = len(self.grid[0])
         self.npcs = d.get("npcs", [])
-        self.signs = {tuple(s["pos"]): s["text"] for s in d.get("signs", [])}
         self.warps = {tuple(w["pos"]): w for w in d.get("warps", [])}
         self.encounters = d.get("encounters")
         self.white_sword = d.get("white_sword")  # {"pos": ..., "unless": ...}: where it hangs
@@ -161,6 +206,8 @@ class TileMap:
         self.weather = d.get("weather", None if d.get("indoors") else "snow")  # snow, storm, ash or null
         self.music = d["music"]  # a tune, or a list of {"play": tune, "if": flags}: the first that fits
         self.flying = d.get("flying", False)  # the leader is in the air here, over whatever lies below
+        self.unseen = d.get("unseen")  # {"if": flags}: nobody here can see the party
+        self.caught = d.get("caught")  # [{"if": flags, "pos", "facing", "lines"}]: where anyone its guards see goes
         self.horses = d.get("horses")  # {"if": flags, "riders": ids}: the party rides here, or only those named
         # "light": {"ambient": colour, "when": [flags, ...]}: how dark it is away from fires and windows.
         self.light = d.get("light")
@@ -169,6 +216,7 @@ class TileMap:
 
     def change(self, met):
         """Make the changes the story has got to, and draw the map if it looks different."""
+        self.signs = {tuple(s["pos"]): s["text"] for s in data.map_data(self.id).get("signs", []) if met(s)}
         due = [c for c in self.changes if met(c)]
         if due == self.made:
             return
@@ -178,6 +226,7 @@ class TileMap:
                 self.grid[y][x] = tile
             if "swap" in c:  # {"volcano": "eruption"}: every one of them
                 self.grid = [[c["swap"].get(tile, tile) for tile in row] for row in self.grid]
+            self.weather = c.get("weather", self.weather)
         self.fires = [(x, y) for y in range(self.h) for x in range(self.w) if self.grid[y][x] in tiles.FIRES]
         self.ground, self.front = self._render()
         self.light_frames = interiors.light(self.grid, self.light["ambient"]) if self.light else []

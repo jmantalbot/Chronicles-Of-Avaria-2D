@@ -1,0 +1,37 @@
+{
+  "name": "",
+  "music": "ride",
+  "weather": "rain",
+  "tint": [150, 158, 190],
+  "legend": {"~": "water", "w": "wreck", "s": "scales", "f": "fin"},
+  "rows": [
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~w~~~~~~~w~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~w~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~sssssssssssssffsssssssssffssssssssssfsssssssssssssffsssssssssssss",
+    "~~~sssssfsssssssssffsssssssssffssssffssssfssssfffssssssffsssssssssssss",
+    "ssssssssfsssssssssffsssfsssssffssssffsssssssssfffssssssffsfsssssssssss",
+    "sssssssssssssffssssssssfssssssssffsffsssffssssfffsssffssssfsssssssssss",
+    "~~~ssssssssssffsssssssssfsssssssffssssssffssssfffsssffssssssssssssssss",
+    "~~~~~ssssssssffsssssssssfsssssssffssssssffssssssssssffssssssssssssssss",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~w~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~w~~~~~~~~~w~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  ],
+  "changes": [
+    {"if": ["airborne"], "unless": ["back_in_the_sea"], "swap": {"water": "far_sea"}},
+    {"if": ["back_in_the_sea"], "swap": {"far_sea": "water"}}
+  ],
+  "npcs": [],
+  "warps": [
+    {"pos": [69, 4], "to": "leviathan_head", "dest": [2, 8], "facing": "right"},
+    {"pos": [69, 5], "to": "leviathan_head", "dest": [2, 8], "facing": "right"},
+    {"pos": [69, 6], "to": "leviathan_head", "dest": [2, 8], "facing": "right"},
+    {"pos": [69, 7], "to": "leviathan_head", "dest": [2, 8], "facing": "right"},
+    {"pos": [69, 8], "to": "leviathan_head", "dest": [2, 8], "facing": "right"},
+    {"pos": [69, 9], "to": "leviathan_head", "dest": [2, 8], "facing": "right"}
+  ],
+  "signs": []
+}

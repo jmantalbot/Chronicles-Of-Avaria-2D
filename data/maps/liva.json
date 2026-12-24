@@ -1,0 +1,45 @@
+{
+  "name": "Liva",
+  "music": "city",
+  "weather": "rain",
+  "legend": {"~": "water", "Z": "ship", "i": "pier", "c": "cobble", "=": "canal_bridge", "q": "stall_green", "1": "canal_clear", "l": "street_lamp", "2": "canal_grey", "3": "canal_black", "s": "stall_red", "4": "canal_red", "r": "liva_roof", "f": "liva_front", "D": "liva_door", "F": "fountain"},
+  "rows": [
+    "~~~~ZZZZZZZZ~~~~~~~~~~~~~~~~~ZZZZZZZZ~~~~~~~~~",
+    "~~~~ZZZZZZZZ~~~~~~~~~~~~~~~~~ZZZZZZZZ~~~~~~~~~",
+    "~~~~ZZZZZZZZ~~~~~~~~~~~~~~~~~ZZZZZZZZ~~~~~~~~~",
+    "~~~~ZZZZZZZZ~~~~~~~~~~ii~~~~~ZZZZZZZZ~~~~~~~~~",
+    "~~~~ZZZZZZZZ~~~~~~~~~~ii~~~~~ZZZZZZZZ~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~ii~~~~~~~~~~~~~~~~~~~~~~",
+    "cccccccccccccccccccccciicccccccccccccccccccccc",
+    "cccccccc==ccccccc==cccccccc==ccccccc==cccccccc",
+    "cqqqcccc11ccccccl22cccccccl33ccssccc44cccccccc",
+    "rrrrrrrr11rrrrrrr22rrrccrrr33rrrrrrr44rrrrrrrr",
+    "rrrrrrrr11rrrrrrr22rrrccrrr33rrrrrrr44rrrrrrrr",
+    "ffffffff11fffffff22fffccfff33fffffff44ffffffff",
+    "ffDfffff11fffDfff22fffccDff33fffDfff44ffDfffff",
+    "cccccccc11ccccccc22cccccccc33ccccccc44cccccccc",
+    "cccccclc==ccccccc==cccccccc==ccccccc==cccccccc",
+    "cccccccc11ccccccc22ccFFcccc33ccccccc44lccccccc",
+    "cssssccc11ccqqqcc22ccFFcccc33ccccsss44cccccccc",
+    "rrrrrrrr11rrrrrrr22rrrccrrr33rrrrrrr44rrrrrrrr",
+    "rrrrrrrr11rrrrrrr22rrrccrrr33rrrrrrr44rrrrrrrr",
+    "ffDfffff11fffDfff22fffccDff33fffDfff44ffDfffff",
+    "cccccccc==ccccccc==cccccccc==ccccccc==cccccccc",
+    "cccccccc==ccccccc==cccccccc==ccccccc==cccccccc",
+    "cccccccc11ccccccc22cccccccc33ccccccc44cccccccc"
+  ],
+  "npcs": [
+    {"name": "Fishmonger", "pos": [3, 15], "facing": "down", "look": {"skin": [202, 160, 134], "hair": [120, 84, 58], "eyes": [70, 62, 52], "hair_style": "neat", "body": [84, 92, 100], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "apron": [150, 146, 130]}, "lines": ["Fresh this morning! Eel, bream, and something with whiskers."]},
+    {"name": "Fishwife", "pos": [34, 15], "facing": "down", "look": {"skin": [218, 182, 160], "hair": [150, 112, 72], "eyes": [84, 92, 84], "hair_style": "bun", "garment": "dress", "body": [92, 64, 60], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false, "apron": [170, 160, 140]}, "lines": ["Mind the step on the bridges. They're always wet."]},
+    {"name": "Boatman", "pos": [25, 7], "facing": "left", "look": {"skin": [202, 160, 134], "hair": [96, 88, 84], "eyes": [70, 62, 52], "hair_style": "neat", "body": [64, 70, 82], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "hat": "cap", "tall": -1}, "lines": ["Four rivers meet at Liva. The gray one's the Tiragis, and the black one's the Ethiopia."]},
+    {"name": "Townswoman", "pos": [39, 20], "facing": "left", "look": {"skin": [218, 182, 160], "hair": [72, 54, 46], "eyes": [84, 92, 84], "hair_style": "bun", "garment": "dress", "body": [70, 86, 78], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["You'll never see roses like ours anywhere else. It's the mist."]},
+    {"name": "Townsman", "pos": [10, 20], "facing": "right", "look": {"skin": [202, 160, 134], "hair": [148, 128, 96], "eyes": [70, 62, 52], "hair_style": "neat", "body": [96, 72, 58], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38]}, "lines": ["The Euphrates runs clear and the Siena runs red. Nobody here thinks that's odd."]}
+  ],
+  "warps": [
+    {"pos": [22, 22], "to": "rose_fields", "dest": [23, 4], "facing": "down"},
+    {"pos": [23, 22], "to": "rose_fields", "dest": [23, 4], "facing": "down"},
+    {"pos": [22, 4], "to": "palacia", "dest": [17, 18], "facing": "up"},
+    {"pos": [23, 4], "to": "palacia", "dest": [17, 18], "facing": "up"}
+  ],
+  "signs": []
+}

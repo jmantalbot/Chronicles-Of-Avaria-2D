@@ -5,6 +5,8 @@ from game.scenes.overworld import Overworld
 from game.world.actor import STEP
 from game.world.tilemap import TileMap
 
+MYTHOS = ("Leviathan", "Serpirca", "Amptavæen")
+
 
 def settle(app, ow):
     """Press confirm until the overworld is waiting for the player. Returns the battles fought."""
@@ -15,6 +17,9 @@ def settle(app, ow):
         top = app.scenes[-1]
         if isinstance(top, Battle) and (not fought or fought[-1][0] is not top):
             fought.append((top, [m.id for m in top.party], [e.id for e in top.enemies]))
+            if "again" in top.step:  # only attacking, as this does, would never beat a boss
+                for foe in top.enemies:
+                    foe.hp = 1
         app.input._pressed.add("confirm")
         app.step(0.1)
     raise AssertionError("the story got stuck")
@@ -31,11 +36,14 @@ def talk(ow, name):
 
 
 def hear(monkeypatch):
-    """Whoever speaks in a story scene must be there to be seen. (A letter is only read.)"""
+    """Whoever speaks in a story scene must be there to be seen.
+
+    A letter is only read, and a mythos speaks in the mind.
+    """
     run_step = Overworld.run_step
 
     def check(ow, step):
-        if "by" in step and "say" in step and not step["by"].endswith(("letter", "diary")):
+        if "by" in step and "say" in step and not step["by"].endswith(("letter", "diary", "voice", *MYTHOS)):
             ow.actor(step["by"])  # raises if they aren't on the map
         run_step(ow, step)
     monkeypatch.setattr(Overworld, "run_step", check)
@@ -43,6 +51,7 @@ def hear(monkeypatch):
 
 def step_to(ow, x, y):
     ow.player.x, ow.player.y = x, y
+    ow.player.px, ow.player.py = x * 32, y * 32
     ow.on_step()
 
 

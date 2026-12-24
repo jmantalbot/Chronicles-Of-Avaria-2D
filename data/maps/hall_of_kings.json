@@ -1,0 +1,45 @@
+{
+  "name": "The Hall of Kings",
+  "music": "church",
+  "indoors": true,
+  "light": {"ambient": [176, 176, 200]},
+  "legend": {"v": "void", "W": "marble_wall", "g": "stained_glass", "m": "marble", "u": "statue", "k": "statue_queen", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vWWWWWWWWWWWggWWWWWWWWWWWWWv",
+    "vWWWWWWWWWWWggWWWWWWWWWWWWWv",
+    "vmummkmmummkmmummkmmummkmmmv",
+    "vmmmmmmmmmmmmmmmmmmmmmmmmmmv",
+    "vmmmmmmmmmmmmmmmmmmmmmmmmmmv",
+    "vmmmmmmmmmmmmmmmmmmmmmmmmmmv",
+    "vmmmmmmmmmmmmmmmmmmmmmmmmmmv",
+    "vmkmmummkmmummmmmummkmmummmv",
+    "vmmmmmmmmmmmmmmmmmmmmmmmmmmv",
+    "vmmmmmmmmmmmmmmmmmmmmmmmmmmv",
+    "vmmmmmmmmmmmmmmmmmmmmmmmmmmv",
+    "vvvvvvvvvvvvvMMvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+  ],
+  "signs": [
+    {"pos": [2, 3], "text": "Spencer I, Emperor of Avaria."},
+    {"pos": [5, 3], "text": "Aurelia I, his Empress."},
+    {"pos": [8, 3], "text": "Jason I."},
+    {"pos": [11, 3], "text": "Sofia II."},
+    {"pos": [14, 3], "text": "John I."},
+    {"pos": [17, 3], "text": "Jane I."},
+    {"pos": [20, 3], "text": "An Emperor, with his hand upon his sword."},
+    {"pos": [23, 3], "text": "An Empress, with her eyes lifted up."},
+    {"pos": [2, 8], "text": "Another. And another beyond that. On and on."},
+    {"pos": [5, 8], "text": "Another. And another beyond that. On and on."},
+    {"pos": [8, 8], "text": "Another. And another beyond that. On and on."},
+    {"pos": [11, 8], "text": "Another. And another beyond that. On and on."},
+    {"pos": [17, 8], "text": "Another. And another beyond that. On and on."},
+    {"pos": [20, 8], "text": "Another. And another beyond that. On and on."},
+    {"pos": [23, 8], "text": "Another. And another beyond that. On and on."}
+  ],
+  "warps": [
+    {"pos": [13, 12], "to": "palace_hall", "dest": [19, 3], "facing": "down"},
+    {"pos": [14, 12], "to": "palace_hall", "dest": [19, 3], "facing": "down"}
+  ],
+  "npcs": []
+}

@@ -33,6 +33,7 @@ class Actor:
         self.mount = None    # the animal being ridden, itself an Actor
         self.lift = 0        # pixels off the ground, in a leap
         self.flying = False  # in the air, by a word
+        self.unseen = False  # hidden by a word: only the player can make them out
         self.carrying = None  # a sword ("white" or "black"), flat across both hands
 
     def try_step(self, direction, tilemap, others):
@@ -114,6 +115,9 @@ class Actor:
             img = img.subsurface((0, 0, img.get_width(), img.get_height() - 17))
         elif self.flying and self.moving and self.facing in ("left", "right"):  # head first
             img = pygame.transform.rotate(img, 60 if self.facing == "left" else -60)
+        if self.unseen:
+            img = img.copy()
+            img.set_alpha(96)
         if "size" in self.look:  # an angel is larger than a man
             img = pygame.transform.scale_by(img, self.look["size"])
         x = round(self.px - cam[0]) + (T - img.get_width()) // 2 + self.shift

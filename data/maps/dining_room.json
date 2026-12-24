@@ -1,0 +1,35 @@
+{
+  "name": "",
+  "music": "city",
+  "indoors": true,
+  "light": {"ambient": [182, 168, 176]},
+  "legend": {"v": "void", "W": "marble_wall", "n": "painting", "a": "casement_day", "m": "marble", "c": "candelabra", "t": "table", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvvvv",
+    "vWWnnnWWaaaaWWnnnWWv",
+    "vWWnnnWWaaaaWWnnnWWv",
+    "vmcmmmmmmmmmmmmmmcmv",
+    "vmmmmmmmmmmmmmmmmmmv",
+    "vmmmmmttttttttmmmmmv",
+    "vmmmmmttttttttmmmmmv",
+    "vmmmmmmmmmmmmmmmmmmv",
+    "vmcmmmmmmmmmmmmmmcmv",
+    "vmmmmmmmmmmmmmmmmmmv",
+    "vvvvvvvvvMMvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Vance", "pos": [7, 4], "facing": "down", "look": {"sprite": "vance", "skin": [202, 160, 134], "hair": [132, 116, 102], "eyes": [70, 62, 52], "hair_style": "neat", "body": [92, 40, 48], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "cloak": [108, 44, 52], "trim": [180, 150, 90], "buckle": [190, 160, 90], "tall": 2, "boot_h": 8}, "lines": ["It's good to see you all again."]},
+    {"name": "Stephanie", "pos": [9, 4], "facing": "down", "look": {"sprite": "stephanie", "skin": [218, 182, 160], "hair": [112, 72, 48], "eyes": [84, 92, 84], "hair_style": "long", "garment": "dress", "body": [58, 78, 104], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false, "ribbon": [190, 160, 90]}, "lines": ["It's good to meet you."]},
+    {"name": "Vithia", "pos": [7, 7], "facing": "up", "unless": ["seated"], "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2}, "lines": ["You're almost late."]},
+    {"name": "Collin", "pos": [9, 7], "facing": "up", "unless": ["seated"], "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"}, "lines": ["Most of our food comes from fish."]},
+    {"name": "Eric", "pos": [11, 7], "facing": "up", "unless": ["seated"], "look": {"sprite": "eric", "skin": [190, 148, 120], "hair": [176, 146, 92], "eyes": [70, 92, 104], "hair_style": "untidy", "body": [70, 78, 92], "legs": [50, 44, 44], "boots": [44, 36, 34], "boot_h": 8, "belt": [62, 46, 36], "strap": [92, 74, 52], "coat": [62, 58, 50], "lining": [120, 108, 90], "scar": true, "brows": true, "sword": "trident"}, "lines": ["What is this?"]},
+    {"name": "Katelyn", "pos": [13, 7], "facing": "up", "unless": ["seated"], "look": {"sprite": "katelyn", "skin": [224, 196, 180], "hair": [190, 166, 108], "eyes": [84, 104, 132], "hair_style": "long", "garment": "dress", "body": [72, 62, 88], "cloak": [96, 92, 96], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["(She smiled and waved.)"]},
+    {"name": "Servant", "pos": [15, 4], "facing": "down", "look": {"skin": [218, 182, 160], "hair": [84, 62, 50], "eyes": [84, 92, 84], "hair_style": "bun", "garment": "dress", "body": [86, 80, 92], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false, "apron": [180, 174, 160]}, "lines": ["..."]}
+  ],
+  "warps": [
+    {"pos": [9, 10], "to": "palace_hall", "dest": [12, 3], "facing": "down"},
+    {"pos": [10, 10], "to": "palace_hall", "dest": [12, 3], "facing": "down"}
+  ],
+  "signs": []
+}

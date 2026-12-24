@@ -1,0 +1,42 @@
+{
+  "name": "",
+  "music": "cave",
+  "indoors": true,
+  "light": {"ambient": [126, 126, 160]},
+  "unseen": {"if": ["no_optica"], "unless": ["master_thief"]},
+  "caught": [
+    {"pos": [2, 15], "facing": "up", "lines": ["\"You there!\"", "I ran before he could get a proper look at me, and did not stop until I was back at the stairs."]}
+  ],
+  "legend": {"v": "void", "w": "stone_wall", ".": "flags", "b": "bars", "I": "column", "M": "mat", "c": "candelabra", "B": "barrel"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vwwbwwwbwwwbwwwbwwwbwwwbwwwbwv",
+    "vwwbwwwbwwwbwwwbwwwbwwwbwwwbwv",
+    "vB..........................cv",
+    "v....................I.......v",
+    "v....I.......................v",
+    "vvvvvvvvv..vv..vvvvvvvvvv..vvv",
+    "vvvvvvvvv..vv..vvvvvvvvvv..vvv",
+    "vwwwwwwww..vv..vvvvvvvvvv..vvv",
+    "vwwwwwwww..vv..vvvvvvvvvv..vvv",
+    "v..c.......vv..wwwwwwwwww..vvv",
+    "v..........vv..wwwwwwwwww..vvv",
+    "v....vvvvvvvv..............vvv",
+    "v....vvvvvvvv.......I......vvv",
+    "v....vvvvvvvv....I.....I...vvv",
+    "v....vvvvvvvv.B............vvv",
+    "vM...vvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"id": "watch1", "name": "Guard", "pos": [14, 8], "facing": "down", "watch": ["down", "up", "right"], "look": {"skin": [202, 160, 134], "hair": [64, 56, 52], "eyes": [70, 62, 52], "hair_style": "neat", "body": [104, 108, 120], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "coat": [88, 38, 44], "sword": "steel", "boot_h": 8}, "lines": ["..."]},
+    {"id": "watch2", "name": "Guard", "pos": [5, 3], "facing": "right", "watch": ["right", "left"], "unless": ["no_optica"], "look": {"skin": [202, 160, 134], "hair": [120, 92, 66], "eyes": [70, 62, 52], "hair_style": "neat", "body": [104, 108, 120], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "coat": [88, 38, 44], "sword": "steel", "boot_h": 8}, "lines": ["..."]},
+    {"id": "walker", "name": "Guard", "pos": [20, 5], "facing": "left", "if": ["no_optica"], "unless": ["mark_free"], "look": {"skin": [202, 160, 134], "hair": [64, 56, 52], "eyes": [70, 62, 52], "hair_style": "neat", "body": [104, 108, 120], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "coat": [88, 38, 44], "sword": "steel", "boot_h": 8}, "lines": ["..."]},
+    {"name": "Mark", "pos": [23, 2], "facing": "down", "unless": ["mark_free"], "look": {"sprite": "mark", "skin": [176, 130, 102], "hair": [52, 42, 40], "eyes": [70, 58, 44], "hair_style": "untidy", "body": [98, 84, 66], "legs": [70, 62, 54], "boots": [58, 46, 38], "tall": -2, "brows": true, "belt": [60, 46, 36]}, "lines": ["You real. But no one else sees you?"]},
+    {"id": "neighbor", "name": "Prisoner", "pos": [19, 2], "facing": "down", "look": {"skin": [202, 160, 134], "hair": [96, 92, 90], "eyes": [70, 62, 52], "hair_style": "neat", "body": [92, 86, 78], "legs": [52, 48, 54], "boots": [92, 86, 78], "brows": true, "belt": [70, 52, 38], "beard": "long"}, "lines": ["You got the crazies."]}
+  ],
+  "warps": [
+    {"pos": [1, 16], "to": "koraq", "dest": [12, 1], "facing": "down", "if": ["mark_free"], "closed": ["Something had pulled me here, and it had not let go."]}
+  ],
+  "signs": []
+}

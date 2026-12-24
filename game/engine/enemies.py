@@ -10,6 +10,7 @@ checkerboard only where two shades meet, parts get a dark line where a nearer
 part overlaps them, and the whole sprite gets a 1-pixel dark outline.
 """
 from contextlib import contextmanager
+from itertools import pairwise
 import math
 
 import pygame
@@ -222,6 +223,8 @@ class Canvas:
             if p["folds"]:
                 wob = math.sin(y * 0.35 + x * 0.1) * 1.3
                 hv += p["folds"] * math.sin((x * fx + y * fy + wob) * 2 * math.pi / p["fold_len"])
+            if "bump" in p:  # scales, or the plates of a belly
+                hv += p["bump"](x, y)
             H[(x, y)] = hv
         if p["kind"] == "fur":  # tufts: little downward-pointing bumps scattered over the pelt
             for x, y in pix:
@@ -1110,9 +1113,385 @@ def _bear(pose):
     return _finish(c)
 
 
-MAKERS = {"pirate": _pirate, "brute": _brute, "aicra": _aicra, "captain": _captain, "daniel": _daniel,
-          "vithia": _vithia,
-          "wolf": _wolf, "bear": _bear}
+# ------------------------------------------------------- the Leviathan
+HIDE = [(12, 20, 24), (20, 36, 36), (32, 54, 48), (48, 76, 60), (70, 100, 74), (98, 128, 90), (134, 158, 112),
+        (176, 192, 144)]
+BELLY = [(40, 38, 38), (74, 68, 54), (110, 102, 74), (148, 138, 96), (182, 172, 124), (212, 204, 160)]
+WEB = [(14, 22, 32), (24, 40, 50), (38, 60, 64), (56, 84, 78), (82, 110, 94)]
+TONGUE = [(58, 20, 32), (102, 40, 54), (148, 68, 80), (190, 104, 112), (222, 146, 146)]
+FOAM = [(198, 212, 220), (132, 160, 178), (84, 112, 134), (56, 82, 104)]
+ICHOR = [(120, 84, 30), (200, 156, 60), (248, 220, 130)]
+
+
+def _scaled(c, pid, spine, long=7.0, wide=8.0, deep=1.7):
+    """Overlapping scales all down a part, their tips pointing away from the end of `spine`."""
+    pts = [(*c.to(x, y), r) for x, y, r in spine][::-1]
+    walked = [0.0]
+    for (ax, ay, _), (bx, by, _) in zip(pts, pts[1:], strict=False):
+        walked.append(walked[-1] + math.hypot(bx - ax, by - ay))
+
+    def bump(x, y):
+        i = min(range(len(pts)), key=lambda k: (pts[k][0] - x) ** 2 + (pts[k][1] - y) ** 2)
+        (ax, ay, _), (bx, by, _) = pts[max(0, i - 1)], pts[min(len(pts) - 1, i + 1)]
+        n = math.hypot(bx - ax, by - ay) or 1
+        ux, uy = (bx - ax) / n, (by - ay) / n
+        dx, dy = x - pts[i][0], y - pts[i][1]
+        along, across = (walked[i] + dx * ux + dy * uy) / long, (dy * ux - dx * uy) / wide
+        for row in (math.floor(along) - 1, math.floor(along)):   # the row above lies over this one
+            side = (across + (row % 2) / 2) % 1 - 0.5
+            down = along - row
+            if down < 1.5 - 3.4 * side * side:
+                return deep * (0.35 + 0.65 * down) * (1 - 1.6 * side * side)
+        return 0.0
+    c.parts[pid]["bump"] = bump
+
+
+def _plated(c, pid, spine):
+    """The broad plates of a belly, one below the other."""
+    pts = [c.to(x, y) for x, y, _ in spine][::-1]
+    walked = [0.0]
+    for (ax, ay), (bx, by) in zip(pts, pts[1:], strict=False):
+        walked.append(walked[-1] + math.hypot(bx - ax, by - ay))
+
+    def bump(x, y):
+        i = min(range(len(pts)), key=lambda k: (pts[k][0] - x) ** 2 + (pts[k][1] - y) ** 2)
+        (ax, ay), (bx, by) = pts[max(0, i - 1)], pts[min(len(pts) - 1, i + 1)]
+        n = math.hypot(bx - ax, by - ay) or 1
+        return 1.5 * ((walked[i] + ((x - pts[i][0]) * (bx - ax) + (y - pts[i][1]) * (by - ay)) / n) / 6 % 1)
+    c.parts[pid]["bump"] = bump
+
+
+def _sail(c, web, rays, roots, tips):
+    """A fin: skin stretched between bony rays, sagging between their tips and torn here and there."""
+    for i in range(len(tips) - 1):
+        (ax, ay), (bx, by) = tips[i], tips[i + 1]
+        (px, py), (qx, qy) = roots[i], roots[i + 1]
+        sag = 0.62 if i % 3 == 1 else 0.36
+        mx, my = (ax + bx) / 2, (ay + by) / 2
+        c.poly(web, [(px, py), (ax, ay), (mx + ((px + qx) / 2 - mx) * sag, my + ((py + qy) / 2 - my) * sag),
+                     (bx, by), (qx, qy)])
+    for (px, py), (ax, ay) in zip(roots, tips, strict=True):
+        c.stroke(rays, [(px, py, 2.2), ((px + ax) / 2, (py + ay) / 2, 1.6), (ax, ay, 1.1)])
+        c.poly(rays, [(ax - 1, ay - 1), (ax + 1, ay + 1), (ax + (ax - px) * 0.2, ay + (ay - py) * 0.2)])
+
+
+def _leviathan(pose):
+    """The Queen of the Seas, as much of her as will fit: her head and neck, out of the water."""
+    c = Canvas(150, 96, "leviathan", pose)
+    rng = rnd("leviathan", "hide")
+    gape = {"strike": 9, "windup": 5}.get(pose, 2)
+
+    def sides(spine, belly):
+        """The two edges of a body along its spine, and a line `belly` of the way across to the underside."""
+        back, under, seam = [], [], []
+        for i, (x, y, r) in enumerate(spine):
+            (ax, ay, _), (bx, by, _) = spine[max(0, i - 1)], spine[min(len(spine) - 1, i + 1)]
+            n = math.hypot(bx - ax, by - ay) or 1
+            nx, ny = -(by - ay) / n, (bx - ax) / n
+            back.append((x - nx * r, y - ny * r))
+            under.append((x + nx * r, y + ny * r))
+            seam.append((x + nx * r * belly, y + ny * r * belly))
+        return back, under, seam
+
+    # A loop of her further off, where the sea has not yet closed over it.
+    loop = _curve([(70, 114, 13), (80, 94, 14), (98, 84, 14), (116, 92, 12), (126, 114, 10)], 8)
+    back, _, _ = sides(loop, 0)
+    web, rays = c.part(WEB, 3, bias=-0.3), c.part(HIDE, 1.5, bias=-0.35)
+    _sail(c, web, rays, back[8:26:4], [(x - 7 + i, y - 13 + abs(i - 2) * 2) for i, (x, y) in enumerate(back[8:26:4])])
+    far = c.part(HIDE, 11, bias=-0.26)
+    c.stroke(far, loop)
+    _scaled(c, far, loop, 5.5, 6.5, 1.3)
+
+    # Her neck, and the torn sail down the back of it.
+    spine = _curve([(36, 116, 31), (20, 88, 29), (10, 58, 25), (16, 30, 21), (36, 10, 18), (60, 2, 16)], 8)
+    back, under, seam = sides(spine, 0.3)
+    web, rays = c.part(WEB, 4, bias=-0.04), c.part(HIDE, 1.8, bias=0.05)
+    roots, tips = [], []
+    for i in range(6, 37, 5):
+        (x, y), (sx, sy, r) = back[i], spine[i]
+        reach = 14 + 15 * math.sin(math.pi * (i - 2) / 38)
+        roots.append((x + (sx - x) * 0.2, y + (sy - y) * 0.2))
+        tips.append((max(-30, x + (x - sx) / r * reach - 3), y + (y - sy) / r * reach + 7))
+    _sail(c, web, rays, roots, tips)
+    neck = c.part(HIDE, 17)
+    c.stroke(neck, spine)
+    _scaled(c, neck, spine)
+    belly = c.part(BELLY, 9, bias=-0.03)
+    c.poly(belly, seam + under[::-1])
+    _plated(c, belly, spine)
+    c.shade(back + [(b[0] + (u[0] - b[0]) * 0.2, b[1] + (u[1] - b[1]) * 0.2)
+                    for b, u in zip(back, under, strict=True)][::-1], -1)          # darker down her back
+    c.shade([(30, 24), (52, 12), (84, 22), (64, 40), (42, 56), (34, 48)], -1)      # and under her jaw
+    c.shade([(36, 22), (54, 14), (78, 22), (58, 34), (42, 42)], -1)
+    for _ in range(26):  # a scale here and there catches the light
+        i = rng.randrange(4, len(spine) - 8)
+        (x, y), (sx, sy) = back[i], seam[i]
+        t = 0.25 + 0.6 * rng.random()
+        x, y = x + (sx - x) * t, y + (sy - y) * t
+        c.shade([(x, y), (x + 4, y + 1), (x + 2, y + 5)], rng.choice((-1, 1)))
+
+    # Her head, drawn about the place where it meets the neck.
+    ox, oy = 60, 0
+
+    def at(*pts):
+        return [(ox + x, oy + y) for x, y in pts]
+
+    horn_f = c.part(BONE, 4, bias=-0.22)
+    c.stroke(horn_f, _curve([(ox + 12, oy - 14, 5), (ox, oy - 28, 4.4), (ox - 16, oy - 35, 3), (ox - 32, oy - 33, 1)]))
+    web, rays = c.part(WEB, 3, bias=0.02), c.part(HIDE, 1.6, bias=0.1)            # the frill behind her cheek
+    _sail(c, web, rays, at((-4, -4), (-6, 2), (-6, 8), (-3, 14), (2, 18)),
+          at((-26, -10), (-32, 3), (-29, 17), (-20, 28), (-7, 34)))
+    jaw = c.part(HIDE, 6, bias=-0.08)
+    c.poly(jaw, at((-4, 12), (12, 12), (26, 17 + gape), (42, 20 + gape), (58, 17 + gape), (66, 12 + gape),
+                   (70, 16 + gape), (66, 24 + gape), (54, 30 + gape), (34, 31 + gape), (14, 27 + gape / 2), (0, 22)))
+    for x, y, long in ((22, 28, 8), (34, 31, 10), (46, 31, 8), (57, 28, 6)):       # barbs along it
+        c.poly(jaw, at((x - 3, y + gape - 2), (x + 3, y + gape - 2), (x - 5, y + gape + long)))
+    _scaled(c, jaw, [(ox - 8, oy + 16, 5), (ox + 28, oy + 24 + gape, 5), (ox + 74, oy + 20 + gape, 5)], 4.5, 5, 1.0)
+    lip = c.part(BELLY, 3, bias=-0.1)
+    c.poly(lip, at((2, 21), (16, 25 + gape / 2), (36, 28 + gape), (54, 27 + gape), (62, 24 + gape), (54, 30 + gape),
+                   (34, 32 + gape), (14, 28 + gape / 2)))
+    maw = c.part(MAW, 5, bias=-0.1)
+    c.poly(maw, at((8, 13), (24, 4), (64, 2), (67, 13 + gape), (58, 18 + gape), (42, 21 + gape), (26, 18 + gape)))
+    tongue = c.part(TONGUE, 3, bias=-0.05)
+    ty = oy + 13 + gape
+    c.stroke(tongue, _curve([(ox + 22, ty, 4), (ox + 42, ty + 1, 3.4), (ox + 60, ty - 4, 2.2), (ox + 74, ty - 1, 1.3)]))
+    c.stroke(tongue, [(ox + 74, ty - 1, 1.3), (ox + 82, ty - 6, 0.8)])
+    c.stroke(tongue, [(ox + 74, ty - 1, 1.3), (ox + 83, ty + 3, 0.8)])
+
+    def fang(x, y, long, wide=2.6):
+        tooth = c.part(BONE, 1.8, bias=0.22, line=False)
+        c.poly(tooth, at((x - wide, y), (x + wide, y), (x - wide * 0.6, y + long)))
+
+    for x, long in ((32, 6), (40, 8), (47, 6), (54, 9)):
+        fang(x, 19 + gape - (x - 44) * 0.04, -long, 2.2)
+    fang(63, 14 + gape, -11, 2.4)
+    for x, long in ((27, 6), (33, 8), (39, 6), (45, 8), (51, 7)):
+        fang(x, 4, long, 2.2)
+    fang(60, 3, 17, 3.2)                                                          # the one that carries the poison
+    skull = c.part(HIDE, 9, bias=0.03)
+    c.poly(skull, at((-16, 10), (-14, -8), (-4, -17), (10, -21), (22, -18), (30, -11), (42, -8), (54, -9), (62, -13),
+                     (69, -10), (73, -3), (71, 4), (63, 7), (52, 4), (38, 5), (26, 7), (16, 13), (6, 20), (-6, 20)))
+    _scaled(c, skull, [(ox - 20, oy + 2, 5), (ox + 20, oy - 6, 5), (ox + 76, oy - 2, 5)], 5, 5.5, 1.1)
+    c.shade(at((-14, 8), (20, 8), (40, 1), (70, 0), (70, 8), (40, 8), (20, 14), (4, 22), (-10, 22)), -1)
+    c.shade(at((4, -4), (16, -10), (30, -8), (40, -2), (28, 1), (12, 2)), -2)       # the hollow of her eye
+    c.shade(at((-4, 18), (6, 20), (16, 13), (12, 8), (0, 12)), -1)                 # the hinge of her jaw
+    brow = c.part(HIDE, 4, bias=0.14)
+    c.poly(brow, at((-6, -14), (6, -19), (20, -17), (33, -9), (35, -4), (24, -9), (12, -12), (0, -9)))
+    for x, y, long in ((2, -18, 8), (12, -20, 7), (22, -17, 5)):                   # spines over it
+        c.poly(brow, at((x - 3, y + 3), (x + 4, y + 3), (x - 5, y - long)))
+    nose = c.part(HIDE, 3, bias=0.1)
+    c.poly(nose, at((54, -8), (61, -14), (69, -11), (72, -5), (66, -6), (60, -5)))
+    horn = c.part(BONE, 5.5)
+    curl = _curve([(ox - 2, oy - 11, 8), (ox - 12, oy - 27, 7), (ox - 30, oy - 36, 5), (ox - 50, oy - 35, 3),
+                   (ox - 64, oy - 26, 0.8)], 8)
+    c.stroke(horn, curl)
+    for i in range(2, 30, 3):                                                     # rings grown into the horn
+        (x, y, r), (x1, y1, _) = curl[i], curl[i + 1]
+        n = math.hypot(x1 - x, y1 - y) or 1
+        ux, uy = (x1 - x) / n, (y1 - y) / n
+        c.shade([(x - uy * r, y + ux * r), (x + uy * r, y - ux * r), (x + uy * r + ux * 1.6, y - ux * r + uy * 1.6),
+                 (x - uy * r + ux * 1.6, y + ux * r + uy * 1.6)], -1)
+    for i in range(10, 22, 2):                                                    # Dona A Praetia
+        x, y, _ = curl[i]
+        c.line((round(x), round(y) - 2), (round(x) + 1, round(y) + 1), ICHOR[1])
+
+    def dot(x, y, color):
+        c.px(ox + x, oy + y, color)
+
+    for x, y in ((18, -6), (19, -7), (20, -7), (21, -7), (22, -7), (23, -6), (24, -5), (25, -4), (24, -3), (18, -5),
+                 (19, -4), (20, -3), (21, -3), (22, -3), (23, -3)):
+        dot(x, y, (12, 14, 18))
+    for x, y, color in ((19, -6, 0), (20, -6, 1), (21, -6, 2), (23, -5, 1), (19, -5, 1), (20, -5, 2), (20, -4, 0),
+                        (21, -4, 1), (24, -4, 0), (23, -4, 0)):
+        dot(x, y, ICHOR[color])
+    for y in (-6, -5, -4):
+        dot(22, y, (12, 8, 12))                                                   # a slit pupil
+    for x, y in ((64, -9), (65, -9), (66, -8), (65, -8), (67, -8)):
+        dot(x, y, (12, 14, 18))
+    for (x0, y0), (x1, y1) in (((40, -6), (47, 1)), ((43, -7), (50, 0)), ((-6, 0), (0, 9))):   # old scars
+        c.line((ox + x0, oy + y0), (ox + x1, oy + y1), HIDE[-2])
+    for x, y in ((57, 21), (57, 23), (58, 25)):
+        dot(x, y, (150, 190, 90))
+    # The sea runs off her...
+    for x, y, long in ((14, 38, 4), (30, 42, 5), (43, 41, 3), (55, 36, 4), (24, 47, 2), (47, 48, 2)):
+        for k in range(long):
+            c.mist(ox + x, oy + y + gape + k, (150, 178, 192) if k else (206, 222, 226))
+    for x in range(-14, 134):  # ...and breaks around her
+        for k in range(round(3 + 2.5 * math.sin(x * 0.5) + 2 * rng.random())):
+            if c.at(*(round(v) for v in c.to(x, 94 - k))) >= 0:
+                c.px(x, 94 - k, rng.choice(FOAM[k // 3:k // 3 + 3]))
+    return _finish(c)
+
+
+def _throat(pose):
+    """The same battle from inside: her forked tongue, as thick as a street is wide."""
+    c = Canvas(140, 96, "throat", pose)
+    rng = rnd("throat", "wet")
+    with c.swing((30, 84), 0.3):
+        spine = _curve([(0, 112, 30), (22, 92, 25), (30, 64, 21), (46, 40, 18), (72, 32, 15), (94, 42, 11),
+                        (108, 44, 8)], 8)
+        # The two points: the further first.
+        far = c.part(TONGUE, 4, bias=-0.24)
+        c.stroke(far, _curve([(102, 42, 7), (118, 28, 4.6), (126, 14, 3), (138, 8, 0.8)]))
+        body = c.part(TONGUE, 15)
+        c.stroke(body, spine)
+        _scaled(c, body, spine, 4.5, 4.5, 1.1)                                    # rough, like a cat's
+        near = c.part(TONGUE, 4, bias=0.05, line=False)
+        c.stroke(near, _curve([(102, 44, 7.4), (118, 50, 5), (130, 46, 3), (142, 50, 0.8)]))
+        under, furrow = [], []
+        for (x, y, r), (x1, y1, _) in pairwise(spine):
+            n = math.hypot(x1 - x, y1 - y) or 1
+            nx, ny = -(y1 - y) / n, (x1 - x) / n
+            under.append(((x + nx * r * 0.45, y + ny * r * 0.45), (x + nx * r * 1.1, y + ny * r * 1.1)))
+            furrow.append((x - nx * r * 0.22, y - ny * r * 0.22))
+        c.shade([u for u, _ in under] + [v for _, v in under][::-1], -1)
+        for (x, y), (x1, y1) in pairwise(furrow[4:-3]):                           # the furrow down the middle
+            c.shade([(x, y), (x1, y1), (x1 + 2, y1 + 2.4), (x + 2, y + 2.4)], -2)
+            c.shade([(x - 1, y - 2), (x1 - 1, y1 - 2), (x1, y1), (x, y)], 1)
+        for i in range(8, 44, 5):                                                 # wet where the light falls
+            x, y, r = spine[i]
+            c.line((x - r * 0.5, y - r * 0.55), (x - r * 0.5 + 3, y - r * 0.55 - 2), (244, 206, 200))
+        for x, y, n in ((24, 62, 13), (48, 34, 12), (76, 28, 9)):                 # where the sword has been
+            c.poly(c.part(MAW, 3, bias=-0.3), [(x - 5, y), (x + 1, y - 2), (x + 8, y + n - 2), (x + 3, y + n)])
+            for k in range(n + 6):                                                # her blood is gold
+                gold = ICHOR[2 if k % 5 == 1 else 1 if k < n else 0]
+                c.line((x + k * 0.4, y + k), (x + 1 + k * 0.4, y + k), gold)
+    for x, y in ((62, 58), (88, 60), (112, 62), (40, 74)):                        # it drips
+        for k in range(rng.randrange(4, 9)):
+            c.mist(x, y + k, (214, 150, 150) if k % 3 else (244, 206, 200))
+    return _finish(c)
+
+
+# ------------------------------------------------------------------ Ziz
+EMBER = [(44, 14, 24), (84, 24, 28), (130, 38, 32), (176, 62, 34), (214, 98, 40), (236, 142, 58), (246, 188, 92),
+         (254, 228, 156)]
+GILT = [(96, 40, 24), (146, 72, 30), (192, 112, 42), (226, 156, 62), (246, 200, 100), (254, 234, 168)]
+
+
+def _ziz(pose):
+    """The King of the Sky, wings lifted, looking down to the left."""
+    c = Canvas(170, 142, "ziz", pose)
+
+    def feather(ramp, x, y, angle, long, wide, bias=0.0, droop=0.0):
+        """One feather from its root, `angle` in degrees from straight up, bending as it goes."""
+        pts = []
+        for i in range(6):
+            t = i / 5
+            pts.append((x, y, max(0.7, wide * (0.6 + 1.3 * t) * (1 - t ** 4))))
+            a = math.radians(angle + droop * t)
+            x, y = x + math.sin(a) * long / 5, y - math.cos(a) * long / 5
+        vane = c.part(ramp, wide, bias=bias)
+        c.stroke(vane, pts)
+        for (x0, y0, _), (x1, y1, _) in pairwise(pts[:-1]):                       # the quill
+            c.shade([(x0, y0), (x1, y1), (x1 + 1, y1 + 0.6), (x0 + 1, y0 + 0.6)], 1)
+
+    def wing(side, bias):
+        """Long flight feathers behind, two shorter rows laid over them, and the arm along the front."""
+        arm = _curve([(85 + side * 9, 62, 6), (85 + side * 26, 40, 6), (85 + side * 47, 32, 4.5),
+                      (85 + side * 62, 18, 2.5)], 8)
+        for ramp, count, long, wide, lift in ((EMBER, 13, 46, 3.4, 0), (EMBER, 11, 30, 3.2, 0.12),
+                                              (GILT, 10, 17, 2.8, 0.1)):
+            for i in range(count):
+                t = i / (count - 1)
+                x, y, _ = arm[round((len(arm) - 1) * t)]
+                reach = long * (0.72 + 0.5 * math.sin(math.pi * (0.12 + 0.62 * t)))
+                angle = side * (164 - 122 * t ** 1.15)
+                feather(ramp, x, y, angle, reach, wide, bias + lift - 0.2 * (1 - t), side * -14)
+        limb = c.part(GILT, 5, bias=bias + 0.06)
+        c.stroke(limb, arm)
+        _scaled(c, limb, arm, 5, 5, 1.2)
+
+    for i, (angle, long) in enumerate(((158, 58), (190, 60), (166, 72), (182, 74), (174, 84))):   # his train
+        feather(EMBER, 88 + i % 3 * 2, 84, angle, long * 0.62, 3.2, -0.12 + 0.04 * i, 16 * (-1) ** i)
+    wing(1, -0.1)
+    wing(-1, 0.02)
+    for x in (78, 92):                                                            # talons, drawn up
+        leg = c.part(GILT, 2, bias=-0.2)
+        c.stroke(leg, [(x, 84, 3), (x - 2, 93, 1.8)])
+        for dx in (-5, -1, 3):
+            c.stroke(leg, [(x - 2, 93, 1.6), (x - 2 + dx, 98, 1.2), (x - 3 + dx, 101, 0.6)])
+    trunk = _curve([(88, 90, 5), (87, 76, 12), (84, 62, 13), (77, 47, 9), (68, 36, 7), (62, 30, 7)], 8)
+    body = c.part(GILT, 11, bias=0.02)
+    c.stroke(body, trunk)
+    _scaled(c, body, trunk, 6, 6, 1.6)
+    c.shade([(94, 52), (102, 66), (98, 82), (88, 92), (90, 74)], -1)
+    for angle, long in ((62, 26), (44, 25), (24, 21), (6, 15)):                   # his crest
+        feather(EMBER, 64, 26, angle, long, 1.8, 0.12, 26)
+    head = c.part(GILT, 6, bias=0.1)
+    c.poly(head, [(70, 22), (62, 20), (54, 23), (50, 28), (52, 34), (60, 38), (70, 37), (74, 30)])
+    beak = c.part(BONE, 2.4, bias=0.1)
+    c.poly(beak, [(54, 25), (47, 26), (41, 30), (39, 37), (43, 34), (49, 34), (54, 33)])
+    c.line((44, 32), (54, 30), BONE[1])
+    c.shade([(52, 23), (64, 23), (62, 27), (53, 27)], -2)                         # the ridge of his brow
+    for x, y, color in ((56, 28, (28, 10, 16)), (57, 28, (28, 10, 16)), (58, 28, (28, 10, 16)), (56, 29, (28, 10, 16)),
+                        (57, 29, (255, 250, 220)), (58, 29, (28, 10, 16)), (57, 30, (28, 10, 16))):
+        c.px(x, y, color)
+    rng = rnd("ziz", "sparks")
+    for _ in range(46):                                                           # sparks fall from him
+        c.mist(rng.randrange(6, 164), rng.randrange(60, 118), rng.choice(EMBER[4:]))
+    return _finish(c, rim=(255, 206, 120))
+
+
+# ------------------------------------------------------- the Pirate King
+VERDANT = [(24, 48, 40), (52, 96, 70), (92, 146, 100), (146, 194, 134), (212, 234, 190)]
+
+
+def _pirate_king(pose):
+    """Soraeen: a long coat, a red sash, and a light green sword that was never his."""
+    c = Canvas(SIZE, SIZE, "pirate_king", pose)
+    cape = c.part(EBONY, 6, folds=1.2, fold_len=8, fold_dir=(1, 0.15))
+    c.poly(cape, [(30, 24), (52, 24), (48, 52), (44, 78), (34, 90), (12, 88), (20, 62), (24, 40)])
+    arm_f = c.part(CLOAK, 4.5, folds=0.5, bias=-0.1)
+    c.stroke(arm_f, [(33, 31, 6), (26, 42, 5), (31, 51, 4)])
+    hand_f = c.part(SKIN, 3, kind="skin")
+    c.ellipse(hand_f, (28, 48, 8, 8))
+    leg_b = c.part(WOOL, 5, folds=0.4, bias=-0.15)
+    c.stroke(leg_b, [(38, 56, 6), (32, 70, 5), (29, 80, 4.6)])
+    leg_f = c.part(WOOL, 5, folds=0.4)
+    c.stroke(leg_f, [(49, 56, 6.4), (56, 70, 5.4), (57, 80, 4.8)])
+    for pts in ([(23, 70), (37, 70), (35, 88), (38, 93), (17, 93), (18, 89), (24, 86)],
+                [(49, 70), (64, 70), (63, 87), (72, 90), (73, 93), (51, 93)]):
+        boot = c.part(LEATHER, 4, kind="leather")
+        c.poly(boot, pts)
+    coat = c.part(CLOAK, 7, folds=0.7, fold_len=9, fold_dir=(1, -0.1))
+    c.poly(coat, [(29, 25), (55, 25), (58, 42), (57, 56), (66, 74), (54, 70), (47, 58), (40, 72), (24, 76), (28, 52)])
+    shirt = c.part(QUILT, 4)
+    c.poly(shirt, [(44, 25), (53, 25), (54, 46), (46, 46)])
+    sash = c.part(RED, 2.5, folds=0.8, fold_len=4, fold_dir=(0.2, 1), bias=0.12)
+    c.poly(sash, [(28, 46), (58, 45), (58, 53), (28, 54)])
+    c.stroke(sash, [(36, 53, 3), (33, 64, 2.4), (35, 73, 1.2)])
+    collar = c.part(FUR, 4, kind="fur", bias=-0.12)
+    c.ellipse(collar, (25, 18, 33, 12))
+    face = c.part(SKIN, 4, kind="skin", bias=0.02)
+    c.poly(face, [(37, 5), (51, 5), (54, 12), (56, 16), (53, 18), (51, 25), (45, 27), (38, 23)])
+    hair = c.part(STUBBLE, 4, kind="fur", folds=0.5, fold_len=4, fold_dir=(1, 0.2), bias=0.04)
+    c.poly(hair, [(36, 2), (44, -3), (53, 0), (54, 6), (45, 6), (42, 13), (39, 26), (30, 34), (27, 22), (31, 8)])
+    beard = c.part(STUBBLE, 2, kind="fur", bias=0.04)
+    c.poly(beard, [(43, 20), (53, 19), (51, 27), (47, 31), (42, 25)])
+    with c.swing((53, 31)):
+        blade = c.part(VERDANT, 1.8, kind="metal", line=False)
+        c.poly(blade, [(67, 40), (70, 28), (74, 14), (79, 2), (84, -8), (87, -4), (84, 10), (79, 25), (73, 42)])
+        arm_n = c.part(CLOAK, 5, folds=0.5)
+        c.stroke(arm_n, [(53, 31, 6.4), (60, 41, 5.6), (65, 46, 4.6)])
+        guard = c.part(BRASS, 1.5, kind="metal")
+        c.poly(guard, [(61, 40), (78, 43), (77, 46), (61, 43)])
+        hand = c.part(SKIN, 2.5, kind="skin")
+        c.ellipse(hand, (63, 43, 8, 8))
+    c.shade([(29, 28), (57, 28), (57, 33), (29, 33)], -1)
+    c.shade([(28, 53), (59, 52), (60, 57), (28, 58)], -1)
+    c.line((48, 11), (53, 11), (20, 14, 20))
+    c.px(51, 12, (196, 190, 170))
+    c.px(52, 12, (20, 14, 20))
+    c.line((44, 9), (47, 19), SKIN[1])
+    c.line((38, 34), (53, 40), BRASS[3])
+    with c.swing((53, 31)):
+        c.line((70, 36), (84, -4), VERDANT[4])
+    return _finish(c)
+
+
+MAKERS = {"leviathan": _leviathan, "throat": _throat, "ziz": _ziz, "pirate_king": _pirate_king, "pirate": _pirate,
+          "brute": _brute, "aicra": _aicra, "captain": _captain, "daniel": _daniel, "vithia": _vithia, "wolf": _wolf,
+          "bear": _bear}
 
 
 def enemy(name, pose="idle"):

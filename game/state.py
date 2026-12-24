@@ -36,6 +36,8 @@ class Combatant:
     armour: str = ""  # an id in data/armour.json
     shield: str = ""  # and another
     guarding: bool = False  # chose Defend; lasts until their next turn
+    heavy: dict = field(default_factory=dict)  # a boss's great blow: {"every": turns, "power", "warning", "text"}
+    turns: int = 0  # taken so far this battle
 
     def __post_init__(self):
         if self.hp < 0:
@@ -98,6 +100,7 @@ def make_party_member(member_id):
 def make_enemy(enemy_id):
     d = data.enemies()[enemy_id]
     return Combatant(id=enemy_id, name=d["name"], weak=d.get("weak", []), sprite=d["sprite"],
+                     heavy=d.get("heavy", {}),
                      xp_reward=d["xp"], italos_reward=d["italos"], is_enemy=True, **d["stats"])
 
 
@@ -163,6 +166,11 @@ class Companion:
     @property
     def look(self):
         return data.load("companions")[self.id]["look"]
+
+    @property
+    def worn(self):
+        """What the leader looks like with them on his shoulders, for one who is carried."""
+        return data.load("companions")[self.id].get("worn")
 
 
 PLAIN = ("items", "italos", "map_id", "pos", "facing", "weapons", "goal")  # saved as they are
@@ -250,7 +258,13 @@ class GameState:
 
     def others(self):
         """Everyone who walks behind the leader."""
-        return self.party[1:] + self.companions
+        return self.party[1:] + [c for c in self.companions if not c.worn]
+
+    def leader_look(self):
+        look = self.party[0].look
+        for c in self.companions:
+            look = {**look, **(c.worn or {})}
+        return look
 
     def living_party(self):
         return [m for m in self.party if m.alive]

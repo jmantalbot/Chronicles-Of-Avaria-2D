@@ -16,7 +16,7 @@
     "ogggggggggggogggggggggggAAgggAAgggggggggGGGggggggggggSgggggo",
     "ogggggggggggggggggggggggAAgggAAgggggggggGGGggggggggggggggggo",
     "oggggggggggggggggggggggggggggggggggggggggggggggggggggggggggo",
-    "otttttttttttttttttttttttttttttttttttttttttttttttttttttttttSt",
+    "ottttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
     "oggggggggggggggggggggggggggggggggggggggggggggggggggggggggggo",
     "oggggggggggggggggggggggggggFgggggggGGGGgggggggGGGGGggggggggo",
     "ogggggSggggggggggSggggggLLgggggggggGGGGGgggggggGGGGggggggggo",
@@ -35,8 +35,8 @@
     {"name": "Katelyn", "pos": [26, 9], "facing": "up", "if": ["back_at_camp"], "unless": ["on_to_liva"], "look": {"sprite": "katelyn", "skin": [224, 196, 180], "hair": [190, 166, 108], "eyes": [84, 104, 132], "hair_style": "long", "garment": "dress", "body": [72, 62, 88], "cloak": [96, 92, 96], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["There's more, if you're still hungry."]},
     {"name": "Amptavæen", "pos": [23, 7], "facing": "right", "if": ["back_at_camp"], "unless": ["peace_offering"], "look": {"sprite": "phoenix", "glow": true}, "lines": ["(He ruffles his feathers, and small sparks fall.)"]}
   ],
-  "signs": [
-    {"pos": [58, 5], "text": "The road goes on toward Liva, the capital of the empire. (The story goes no further, for now.)"}
-  ],
-  "warps": []
+  "signs": [],
+  "warps": [
+    {"pos": [59, 5], "to": "rose_fields", "dest": [1, 5], "facing": "right", "if": ["on_to_liva"]}
+  ]
 }

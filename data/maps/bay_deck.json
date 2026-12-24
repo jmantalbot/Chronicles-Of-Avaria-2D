@@ -1,0 +1,30 @@
+{
+  "name": "",
+  "music": "raid",
+  "weather": "rain",
+  "tint": [112, 122, 164],
+  "legend": {"~": "water", "d": "deck", "m": "mast"},
+  "rows": [
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~dddddddddddddddddddddddd~~~",
+    "~~ddddddmddddddmddddddmdddd~~~",
+    "~~dddddddddddddddddddddddddd~~",
+    "~~dddddddddddddddddddddddddd~~",
+    "~~dddddddddddddddddddddddddd~~",
+    "~~dddddddddddddddddddddddddd~~",
+    "~~ddddddddddddddddddddddddd~~~",
+    "~~~dddddddddddddddddddddddd~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  ],
+  "npcs": [
+    {"name": "Vithia", "pos": [15, 7], "facing": "left", "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2}, "lines": ["Tame it."]}
+  ],
+  "signs": [],
+  "warps": []
+}

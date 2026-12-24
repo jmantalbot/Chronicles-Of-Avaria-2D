@@ -1,0 +1,40 @@
+{
+  "name": "The Royal Cathedral",
+  "music": "church",
+  "indoors": true,
+  "light": {"ambient": [156, 150, 178]},
+  "legend": {"v": "void", "W": "marble_wall", "g": "stained_glass", "X": "crucifix", "m": "marble", "c": "candelabra", "A": "altar", "I": "column", "r": "rug", "p": "pew", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvvvvv",
+    "vWggggggWXXXWggggggWv",
+    "vWggggggWXXXWggggggWv",
+    "vmmmmmmcmAAAmcmmmmmmv",
+    "vmImmmmmmmmmmmmmmmImv",
+    "vmImmmmmmmrmmmmmmmImv",
+    "vmmmmmmmmmrmmmmmmmmmv",
+    "vmmmppppmmrmmppppmmmv",
+    "vmImmmmmmmrmmmmmmmImv",
+    "vmImppppmmrmmppppmImv",
+    "vmmmmmmmmmrmmmmmmmmmv",
+    "vmmmppppmmrmmppppmmmv",
+    "vmImmmmmmmrmmmmmmmImv",
+    "vmImppppmmrmmppppmImv",
+    "vmmmmmmmmmrmmmmmmmmmv",
+    "vmmmmmmmmmrmmmmmmmmmv",
+    "vvvvvvvvvMMMvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Priest", "pos": [10, 4], "facing": "down", "unless": ["the_priest_left"], "look": {"skin": [218, 182, 160], "hair": [150, 150, 156], "eyes": [84, 92, 84], "hair_style": "neat", "garment": "robe", "body": [60, 56, 66], "boots": [58, 46, 42], "tall": 1, "lashes": false, "blush": false, "mouth": "flat", "belt": false, "stole": [170, 140, 80], "sleeves": "wide", "brows": true}, "lines": ["For now and for eternity."]},
+    {"id": "bride", "name": "Katelyn", "pos": [11, 6], "facing": "left", "if": ["the_altar"], "unless": ["the_newlyweds"], "look": {"sprite": "katelyn", "skin": [224, 196, 180], "hair": [190, 166, 108], "eyes": [84, 104, 132], "hair_style": "long", "garment": "dress", "body": [222, 218, 210], "cloak": [204, 200, 194], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["I'm so happy."]},
+    {"id": "groom", "name": "Eric", "pos": [9, 6], "facing": "right", "if": ["the_altar"], "unless": ["the_newlyweds"], "look": {"sprite": "eric", "skin": [190, 148, 120], "hair": [176, 146, 92], "eyes": [70, 92, 104], "hair_style": "untidy", "body": [70, 78, 92], "legs": [50, 44, 44], "boots": [44, 36, 34], "boot_h": 8, "belt": [62, 46, 36], "strap": [92, 74, 52], "coat": [62, 58, 50], "lining": [120, 108, 90], "scar": true, "brows": true, "sword": "trident"}, "lines": ["..."]},
+    {"name": "Collin", "pos": [7, 8], "facing": "up", "unless": ["the_newlyweds"], "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "bow": true, "sword": "steel", "brows": true, "mouth": "flat", "eyes_style": "stern"}, "lines": ["It feels like we barely see you anymore."]},
+    {"name": "Vithia", "pos": [12, 10], "facing": "up", "if": ["the_altar"], "unless": ["the_newlyweds"], "look": {"sprite": "vithia", "skin": [208, 190, 176], "hair": [148, 148, 156], "eyes": [200, 154, 52], "hair_style": "mane", "ears": "elf", "gaunt": true, "eyes_style": "stern", "brows": true, "mouth": "flat", "body": [44, 52, 50], "coat": [44, 52, 50], "lining": [104, 98, 86], "cloak": [70, 64, 60], "legs": [36, 36, 44], "boots": [50, 40, 34], "boot_h": 8, "belt": [46, 34, 30], "buckle": [140, 112, 64], "sword": "steel", "scabbard": [40, 32, 30], "tall": 2}, "lines": ["Keep up."]}
+  ],
+  "warps": [
+    {"pos": [9, 16], "to": "palacia", "dest": [4, 11], "facing": "down"},
+    {"pos": [10, 16], "to": "palacia", "dest": [4, 11], "facing": "down"},
+    {"pos": [11, 16], "to": "palacia", "dest": [4, 11], "facing": "down"}
+  ],
+  "signs": []
+}

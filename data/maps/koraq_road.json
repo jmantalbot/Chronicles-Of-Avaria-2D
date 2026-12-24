@@ -1,0 +1,35 @@
+{
+  "name": "The Road to Atalanata",
+  "music": "road",
+  "weather": null,
+  "battle_bg": "fields",
+  "encounters": {"rate": 0.1, "groups": [{"weight": 3, "enemies": ["pack_leader", "pack_leader"]}, {"weight": 3, "enemies": ["pack_leader", "old_wolf", "pack_leader"]}, {"weight": 2, "enemies": ["pack_leader", "pack_leader", "pack_leader"]}]},
+  "horses": {"if": ["master_thief"], "unless": ["on_foot"]},
+  "legend": {"o": "broadleaf", "g": "grass", "S": "stone", ".": "sand", "B": "shack_roof", "G": "tall_grass", "b": "shack_front", "t": "trail", "F": "campfire", "L": "log", "E": "brink", "~": "water", "P": "pirate_ship"},
+  "rows": [
+    "oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+    "oogoooogooogggogooooogooooggoooogoooogooooggoogggooggoooooooggoo",
+    "ogggggSgggggggggggggggggggggggoggggggggggggg........BBBBBBBBBBBB",
+    "ogggggggggggggGGGGGgggggggggggggggggGGGGGggg........BBBBBBBBBBBB",
+    "ogggggggggggggGGGGggggggggggggggggggGGGGgggg........bbbbbbbbbbbb",
+    "oggggggggggggggggggggggggggggggggggggggggggg........bbbbbbbbbbbb",
+    "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+    "oggggggggggggggggggggggggggggggggggggggggggg...................o",
+    "oggggggggGGGGgggggggggGGGGFggLLggggSgggggggg...................o",
+    "ogggggggggggggggggggggGGGggggggggggggggggggg...................o",
+    "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~PPPPPPPP~PPPPPPPP~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~PPPPPPPP~PPPPPPPP~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~PPPPPPPP~PPPPPPPP~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~PPPPPPPP~PPPPPPPP~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  ],
+  "npcs": [
+    {"name": "Pirate", "pos": [60, 6], "facing": "left", "unless": ["youre_in"], "look": {"skin": [202, 160, 134], "hair": [46, 42, 46], "eyes": [70, 62, 52], "hair_style": "neat", "body": [62, 54, 60], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8, "build": "broad"}, "lines": ["What business do you have here?"]}
+  ],
+  "warps": [
+    {"pos": [63, 6], "to": "atalanata", "dest": [1, 14], "facing": "right", "if": ["the_gate"]}
+  ],
+  "signs": []
+}

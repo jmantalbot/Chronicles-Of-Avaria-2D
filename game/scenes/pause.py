@@ -10,10 +10,10 @@ from game.state import point_choices, spend_point, xp_to_next
 class PauseMenu(Scene):
     transparent = True
 
-    def __init__(self, app):
+    def __init__(self, app, saving=True):
         super().__init__(app)
-        self.menu = ui.Menu(["Party", "Items", "Weapons", "Save", "Music"] + ["Chapters"] * settings.DEV
-                            + ["Resume", "Quit"])
+        self.menu = ui.Menu(["Party", "Items", "Weapons"] + ["Save"] * saving + ["Music"]
+                            + ["Chapters"] * (settings.DEV and saving) + ["Resume", "Quit"])
         self.page = "party"
         self.picker = None   # the menu for spending points, while it is open
         self.spender = None  # who is spending; None while choosing who

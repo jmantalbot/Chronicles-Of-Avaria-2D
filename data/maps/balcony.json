@@ -1,0 +1,31 @@
+{
+  "name": "",
+  "music": "city",
+  "weather": null,
+  "tint": [222, 204, 200],
+  "legend": {"p": "palace_front", "d": "palace_door", "m": "marble", "b": "balustrade", "z": "crowd"},
+  "rows": [
+    "pppppppppppppppppppppppppp",
+    "pppppppppppppppppppppppppp",
+    "pppppppppppddddppppppppppp",
+    "pppppppppppddddppppppppppp",
+    "pppppppppppddddppppppppppp",
+    "mmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "mmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "mmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzz"
+  ],
+  "npcs": [
+    {"name": "Vance", "pos": [12, 6], "facing": "down", "look": {"sprite": "vance", "skin": [202, 160, 134], "hair": [132, 116, 102], "eyes": [70, 62, 52], "hair_style": "neat", "body": [92, 40, 48], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "cloak": [108, 44, 52], "trim": [180, 150, 90], "buckle": [190, 160, 90], "tall": 2, "boot_h": 8}, "lines": ["..."]},
+    {"name": "Stephanie", "pos": [10, 5], "facing": "down", "look": {"sprite": "stephanie", "skin": [218, 182, 160], "hair": [112, 72, 48], "eyes": [84, 92, 84], "hair_style": "long", "garment": "dress", "body": [58, 78, 104], "boots": [58, 46, 42], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false, "ribbon": [190, 160, 90]}, "lines": ["..."]}
+  ],
+  "signs": [],
+  "warps": []
+}

@@ -1,5 +1,10 @@
 [
   {
+    "if": ["master_thief"],
+    "map": "koraq_road", "pos": [2, 6], "facing": "right",
+    "lines": ["You wake at the side of the road from Koraq. Vithia has been watching over you.", "(Half of your Italos were lost.)"]
+  },
+  {
     "if": ["on_to_liva"],
     "map": "liva_road", "pos": [27, 6], "facing": "right",
     "lines": ["You wake beside the fire on the road to Liva. Katelyn has been watching over you.", "(Half of your Italos were lost.)"]

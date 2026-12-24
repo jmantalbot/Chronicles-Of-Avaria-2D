@@ -1,0 +1,77 @@
+{
+  "name": "Atalanata",
+  "music": [
+    {"play": "raid", "if": ["they_rise"], "unless": ["i_am_the_pirate_king"]},
+    {"play": "lament", "if": ["its_time"]},
+    {"play": "city"}
+  ],
+  "weather": null,
+  "battle_bg": "beach_fires",
+  "night": {"tint": [128, 132, 182], "if": ["its_time"]},
+  "caught": [
+    {"unless": ["last_leap"], "pos": [6, 22], "facing": "up", "lines": ["\"Oi! Who's that?\"", "I put my head down and walked away, slowly, until I was back where I had started. *Again,* Serpirca said. *Quietly, this time.*"]},
+    {"if": ["last_leap"], "pos": [32, 4], "facing": "down", "lines": ["\"Oi! Who's that?\"", "I slipped back between the fence and the wall, and waited until he had forgotten me. *Again,* Serpirca said. *Quietly, this time.*"]}
+  ],
+  "legend": {"C": "cliff_face", ".": "sand", "r": "rail", "K": "shack_roof", "B": "barrel", "k": "shack_front", "x": "shack_door", "b": "bars", "!": "pirate_flag", "c": "crate", "T": "bell_tower", "F": "fountain", "~": "water", "P": "pirate_ship"},
+  "rows": [
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "..............................r..KKKKKKKKKKK......",
+    "..KKKKKKKKK.B.KKKKKKKK..KKKKKKr..KKKKKKKKKKK......",
+    "..KKKKKKKKK...KKKKKKKK..KKKKKKr..KKKKKKKKKKK......",
+    "..kkkkkkkkk...kkkkkkkk..kkkkkkr..kkkkkkkkkkk......",
+    "..kkkkxkkkk...kkkxkkkk..kkxkkkr..kkkkkxkkkkb......",
+    "..............................r...................",
+    ".!.........c.................!r.!.................",
+    "..KKKKKKKK..KKKKKKKK..KKKKKKK.r..............cB...",
+    "..KKKKKKKK..KKKKKKKK..KKKKKKK.r..TTTT.............",
+    "..kkkkkkkk..kkkkkkkk..kkkkkkk.r..TTTT.............",
+    "..kkkkkxkk..kkkxkkkk..kkkkxkk.r..TTTT...FF........",
+    "..............................c..TTTT...FF........",
+    "............Bc................c..TTTT..........c..",
+    "..........................c...c...................",
+    ".....................c........r...................",
+    "..KKKKKKKKK...KKKKKKKKKKK..c..r..B....KKKKKKKKK...",
+    "..KKKKKKKKK...KKKKKKKKKKK..B..r.......KKKKKKKKK...",
+    "..kkkkkkkkk...kkkkkkkkkkk.....r.......kkkkkkkkk...",
+    "..kkkkxkkkk...kkkkkxkkkkk.....r.......kkkxkkkkk...",
+    "..............................r...................",
+    "..............................r...................",
+    "~~~PPPPPPPPP~~~~~~~PPPPPPPPP~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~PPPPPPPPP~~~~~~~PPPPPPPPP~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~PPPPPPPPP~~~~~~~PPPPPPPPP~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~PPPPPPPPP~~~~~~~PPPPPPPPP~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~PPPPPPPPP~~~~~~~PPPPPPPPP~~~~~~~~~~~~~~~~~~~~~~"
+  ],
+  "changes": [
+    {"if": ["amelia_out"], "tiles": [[30, 13, "sand"], [30, 14, "sand"], [30, 15, "sand"]]}
+  ],
+  "npcs": [
+    {"name": "Pirate", "pos": [9, 14], "facing": "right", "unless": ["its_time"], "look": {"skin": [202, 160, 134], "hair": [120, 80, 52], "eyes": [70, 62, 52], "hair_style": "neat", "body": [84, 44, 42], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["New, are ya? Bunks are down by the water."]},
+    {"name": "Pirate", "pos": [16, 15], "facing": "left", "unless": ["its_time"], "look": {"skin": [202, 160, 134], "hair": [86, 80, 78], "eyes": [70, 62, 52], "hair_style": "neat", "body": [54, 62, 72], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "long", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["Dinner's in the long hall. Don't be late, or there won't be any."]},
+    {"name": "Pirate", "pos": [24, 14], "facing": "down", "unless": ["its_time"], "look": {"skin": [202, 160, 134], "hair": [150, 112, 66], "eyes": [70, 62, 52], "hair_style": "neat", "body": [92, 80, 60], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["Don't look at the King's house. He doesn't like it."]},
+    {"name": "Pirate", "pos": [8, 8], "facing": "down", "unless": ["its_time"], "look": {"skin": [202, 160, 134], "hair": [46, 42, 46], "eyes": [70, 62, 52], "hair_style": "neat", "body": [62, 54, 60], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["..."]},
+    {"id": "g1", "name": "Pirate", "pos": [12, 20], "facing": "up", "watch": ["up", "left", "up", "right"], "if": ["its_time"], "unless": ["amelia_out"], "look": {"skin": [202, 160, 134], "hair": [120, 80, 52], "eyes": [70, 62, 52], "hair_style": "neat", "body": [84, 44, 42], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["..."]},
+    {"id": "g2", "name": "Pirate", "pos": [11, 14], "facing": "left", "watch": ["left", "down", "left", "up"], "if": ["its_time"], "unless": ["amelia_out"], "look": {"skin": [202, 160, 134], "hair": [86, 80, 78], "eyes": [70, 62, 52], "hair_style": "neat", "body": [54, 62, 72], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "long", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["..."]},
+    {"id": "g3", "name": "Pirate", "pos": [20, 8], "facing": "left", "watch": ["left", "right"], "if": ["its_time"], "unless": ["amelia_out"], "look": {"skin": [202, 160, 134], "hair": [150, 112, 66], "eyes": [70, 62, 52], "hair_style": "neat", "body": [92, 80, 60], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["..."]},
+    {"id": "g4", "name": "Pirate", "pos": [36, 8], "facing": "right", "watch": ["right", "left", "down"], "if": ["its_time"], "unless": ["amelia_out"], "look": {"skin": [202, 160, 134], "hair": [46, 42, 46], "eyes": [70, 62, 52], "hair_style": "neat", "body": [62, 54, 60], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "full", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["..."]},
+    {"id": "g5", "name": "Pirate", "pos": [45, 12], "facing": "up", "watch": ["up", "left"], "if": ["its_time"], "unless": ["amelia_out"], "look": {"skin": [202, 160, 134], "hair": [86, 80, 78], "eyes": [70, 62, 52], "hair_style": "neat", "body": [54, 62, 72], "legs": [52, 48, 54], "boots": [54, 42, 38], "brows": true, "belt": [70, 52, 38], "beard": "long", "sword": "steel", "eyes_style": "stern", "mouth": "flat", "boot_h": 8}, "lines": ["..."]},
+    {"name": "Pirate King", "pos": [38, 8], "facing": "left", "if": ["they_rise"], "unless": ["i_am_the_pirate_king"], "look": {"sprite": "soraeen", "skin": [188, 148, 122], "hair": [42, 36, 38], "eyes": [60, 60, 54], "hair_style": "long", "beard": "full", "body": [84, 28, 38], "coat": [70, 24, 34], "lining": [40, 30, 36], "cloak": [34, 28, 34], "legs": [44, 40, 46], "boots": [70, 52, 42], "boot_h": 9, "belt": [140, 50, 44], "sword": "green", "tall": 2, "brows": true, "eyes_style": "stern", "mouth": "flat"}, "lines": ["..."]},
+    {"id": "great", "name": "Leviathan", "pos": [42, 23], "facing": "left", "if": ["they_rise"], "unless": ["i_am_the_pirate_king"], "look": {"sprite": "leviathan"}, "lines": ["..."]},
+    {"name": "Ziz", "pos": [32, 23], "facing": "up", "if": ["they_rise"], "unless": ["i_am_the_pirate_king"], "look": {"sprite": "ziz", "glow": true}, "lines": ["..."]}
+  ],
+  "signs": [
+    {"pos": [33, 14], "text": "A massive bell, rusted green, hangs in the middle of the camp."},
+    {"pos": [34, 14], "text": "A massive bell, rusted green, hangs in the middle of the camp."},
+    {"pos": [35, 14], "text": "A massive bell, rusted green, hangs in the middle of the camp."},
+    {"pos": [36, 14], "text": "A massive bell, rusted green, hangs in the middle of the camp."}
+  ],
+  "warps": [
+    {"pos": [6, 20], "to": "bunkhouse", "dest": [7, 9], "facing": "up", "unless": ["its_time"], "closed": ["There was no going back to sleep."]},
+    {"pos": [19, 20], "to": "pirate_hall", "dest": [9, 11], "facing": "up", "if": ["unpacked"], "unless": ["the_note"], "closed": ["Not now."]},
+    {"pos": [17, 6], "to": "atalanata_roofs", "dest": [2, 8], "facing": "right", "if": ["its_time"], "unless": ["amelia_out"], "closed": ["It wasn't my door."]},
+    {"pos": [0, 14], "to": "outside_atalanata", "dest": [32, 8], "facing": "left", "if": ["amelia_out"], "closed": ["Nobody just walks out of Atalanata."]},
+    {"pos": [0, 13], "to": "outside_atalanata", "dest": [32, 8], "facing": "left", "if": ["amelia_out"], "closed": ["Nobody just walks out of Atalanata."]},
+    {"pos": [0, 15], "to": "outside_atalanata", "dest": [32, 8], "facing": "left", "if": ["amelia_out"], "closed": ["Nobody just walks out of Atalanata."]}
+  ]
+}

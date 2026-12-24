@@ -30,8 +30,10 @@ def _walkable(map_id, pos):
 def test_npcs_warps_and_encounters_point_at_real_things(map_id):
     d = data.map_data(map_id)
     for npc in d.get("npcs", []):
-        afloat = npc["look"].get("sprite") in ("longboat", "boulder")
-        assert _walkable(map_id, npc["pos"]) != afloat or npc["look"].get("sprite") == "dove", npc["name"]
+        sprite = npc["look"].get("sprite")
+        afloat = sprite in ("longboat", "boulder", "leviathan")
+        behind_bars = npc["name"] in ("Mark", "Prisoner")
+        assert _walkable(map_id, npc["pos"]) != afloat or sprite in ("dove", "ziz") or behind_bars, npc["name"]
     for warp in d.get("warps", []):
         assert warp["to"] in MAPS
         assert _walkable(warp["to"], warp["dest"])
@@ -129,3 +131,10 @@ def test_every_tune_is_recorded_and_its_bars_add_up():
         tunes = data.map_data(m)["music"]
         for t in [{"play": tunes}] if isinstance(tunes, str) else tunes:
             assert t["play"] in scores
+
+
+@pytest.mark.parametrize("map_id", MAPS)
+def test_whoever_the_guards_see_has_somewhere_to_go(map_id):
+    d = data.map_data(map_id)
+    if any("watch" in n for n in d.get("npcs", [])):
+        assert "if" not in d["caught"][0] and all(_walkable(map_id, c["pos"]) for c in d["caught"])

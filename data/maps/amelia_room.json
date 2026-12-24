@@ -1,0 +1,25 @@
+{
+  "name": "",
+  "music": "lament",
+  "indoors": true,
+  "light": {"ambient": [104, 102, 140]},
+  "legend": {"v": "void", "w": "stone_wall", ".": "flags", "b": "bars", "B": "barrel", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvv",
+    "vwwwwwwwwwv",
+    "vwwwwwwbwwv",
+    "v.B.......v",
+    "v.........v",
+    "v.........v",
+    "v.........v",
+    "vvvvvMvvvvv",
+    "vvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Amelia", "pos": [7, 3], "facing": "right", "pose": "sit", "unless": ["amelia_out"], "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false}, "lines": ["I told you, I'm not coming."]}
+  ],
+  "warps": [
+    {"pos": [5, 7], "to": "king_basement", "dest": [14, 3], "facing": "down", "if": ["amelia_out"], "closed": ["I wasn't leaving without her."]}
+  ],
+  "signs": []
+}
