@@ -22,7 +22,7 @@
   ],
   "npcs": [
     {"name": "Collin", "pos": [8, 6], "facing": "up", "if": ["collin_home"], "unless": ["raid"],
-     "look": {"sprite": "collin", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "brows": true, "mouth": "flat", "eyes_style": "stern"},
+     "look": {"sprite": "collin", "sheet": "collin_unarmed", "skin": [196, 156, 128], "hair": [182, 150, 84], "eyes": [62, 84, 112], "hair_style": "neat", "body": [58, 70, 52], "legs": [66, 54, 44], "boots": [58, 42, 34], "boot_h": 6, "build": "broad", "tall": 1, "brows": true, "mouth": "flat", "eyes_style": "stern"},
      "lines": ["Sit. Eat. The shop will still be there in the morning.", "I'm proud of you, Jason."]},
     {"name": "Amelia", "pos": [6, 6], "facing": "up", "if": ["betrothed"], "unless": ["raid"],
      "look": {"sprite": "amelia", "skin": [226, 200, 188], "hair": [150, 54, 38], "eyes": [66, 134, 116], "hair_style": "long", "garment": "dress", "body": [34, 64, 48], "cloak": [76, 88, 110], "ribbon": [132, 172, 204], "boots": [62, 46, 38], "tall": -1, "lashes": true, "blush": false, "mouth": "flat", "belt": false},

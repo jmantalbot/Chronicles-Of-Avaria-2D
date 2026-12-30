@@ -1244,6 +1244,11 @@ def person(look, facing="down", frame=0):
     else:
         _front(c, L, R, frame, back=(facing == "up"))
         img = c.render()
+    return laden(img, look, facing)
+
+
+def laden(img, look, facing):
+    """What they have on them besides their clothes, over a figure drawn here or in a sheet."""
     if look.get("serpent"):
         img = _round_the_shoulders(img, facing)
     if look.get("in_arms"):
@@ -1350,8 +1355,8 @@ PAST_HIS_BACK = (
 
 def _in_his_arms(img, facing):
     """Amelia carried: her head on one side of him, her feet on the other."""
-    colors = {"h": (122, 42, 32), "H": (176, 72, 48), "s": (222, 194, 180), "S": (188, 150, 142), "e": (96, 56, 56),
-              "d": (40, 76, 58), "D": (28, 54, 42), "l": (62, 104, 78), "a": (98, 104, 118), "b": (62, 46, 38)}
+    colors = {"h": (152, 50, 29), "H": (209, 80, 42), "s": (240, 196, 156), "S": (212, 154, 114), "e": (96, 56, 56),
+              "d": (63, 122, 85), "D": (43, 88, 63), "l": (96, 154, 114), "a": (138, 149, 168), "b": (141, 90, 52)}
     s = pygame.Surface(img.get_size(), pygame.SRCALPHA)
     for y, row in enumerate(PAST_HIS_BACK if facing == "up" else IN_HIS_ARMS):
         for x, key in enumerate(row):

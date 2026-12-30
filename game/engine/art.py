@@ -2,7 +2,10 @@
 
   assets/tiles/<tile>.png     32x32, replaces a tile (see tiles.py for names)
   assets/sprites/<name>.png   a character sheet: 4 rows (down, left, right, up)
-                              of 3 frames (stand, step, step), each 32x48
+                              of 3 frames (stand, step, step), each 32x48, and 3
+                              more for anyone who searches a bag (see Actor). A
+                              look's "sheet" names another one: armour, a wedding
+  assets/sprites/hip_<sword>.png  a sword worn at the hip, a sheet laid over his
   assets/enemies/<name>.png   a battle enemy facing right, any size
   assets/battlers/<name>.png  a party member's battle sprite seen from behind,
                               frames side by side, any size
@@ -29,10 +32,15 @@ def _key(look):
 def person(look, facing="down", frame=0):
     key = ("person", _key(look), facing, frame)
     if key not in _cache:
-        sheet = _load("sprites", f"{look.get('sprite', '')}.png")
+        sheet = _load("sprites", f"{look.get('sheet', look.get('sprite', ''))}.png")
         if sheet is not None:
-            frame = min(frame, sheet.get_width() // sprites.W - 1)
-            img = sheet.subsurface((frame * sprites.W, DIRS.index(facing) * sprites.H, sprites.W, sprites.H)).copy()
+            col = frame if frame < sheet.get_width() // sprites.W else 0
+            cell = (col * sprites.W, DIRS.index(facing) * sprites.H, sprites.W, sprites.H)
+            img = sheet.subsurface(cell).copy()
+            sword = _load("sprites", f"hip_{look.get('sword')}.png")
+            if sword is not None:
+                img.blit(sword, (0, 0), cell)
+            img = sprites.laden(img, look, facing)
         else:
             img = sprites.person(look, facing, frame)
         _cache[key] = img

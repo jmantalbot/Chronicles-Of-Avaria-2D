@@ -104,9 +104,14 @@ Save a PNG with the right name and it's picked up automatically:
 - **Tiles**, 32x32: `assets/tiles/<name>.png`. Names: `snow`, `ice` (yours already),
   `drift`, `path`, `water`, `pine`, `rock`, `wall`, `chapel`, `roof`, `door`,
   `chapel_door`, `pier`.
-- **Characters**, a 64x128 sheet: `assets/sprites/<name>.png` with 4 rows
-  (down, left, right, up) of 2 walking frames, each 32x32. Names: `jason`,
-  `collin`, `sierra`, `daniel`, `alakhine`, `amelia`.
+- **Characters**, a 96x192 sheet: `assets/sprites/<name>.png` with 4 rows
+  (down, left, right, up) of 3 frames (stand, step, other step), each 32x48, feet
+  on the bottom row. `<name>` is the look's `sprite` in `data/`. The eight main
+  characters have one; everyone else is drawn by code. Three more columns
+  (192x192) show someone searching a bag, facing down. `"sheet": "<name>"` in a
+  look (or in armour's look) shows another sheet, like `katelyn_bride`.
+- **A sword at the hip**: `assets/sprites/hip_<sword>.png`, a sheet laid over the
+  wearer's own.
 - **Enemies**: `assets/sprites/pirate.png`, `brute.png`, `aicra.png`, any size
   (scaled to 64 px tall, facing right).
 
