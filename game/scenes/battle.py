@@ -405,12 +405,12 @@ class Battle(Scene):
             self.act(rules.defend(self.actor))
         elif choice == "Skills":
             skills = [data.skills()[s] for s in self.actor.skills]
-            labels = [f"{s['name']}  {s['cost']}" for s in skills]
+            labels = [f"{s['name']}  {s['cost']} MP" for s in skills]
             self.sub = ("skill", self.actor.skills, ui.Menu(labels, [s["cost"] <= self.actor.mp for s in skills]))
             self.mode = "submenu"
         elif choice == "Eldera":
             spells = [data.eldera()[s] for s in self.actor.spells]
-            labels = [f"{s['name']}  {s['cost']}" for s in spells]
+            labels = [f"{s['name']}  {s['cost']} MP" for s in spells]
             self.sub = ("eldera", self.actor.spells, ui.Menu(labels))
             self.mode = "submenu"
         elif choice == "Item":
@@ -595,31 +595,31 @@ class Battle(Scene):
             surf.blit(pixel.silhouette(img, (255, 255, 255, 160)), rect)
 
     def draw_plates(self, surf):
-        """Name plates with HP bars: the enemies' top left, the party's top right."""
+        """The enemies' names and HP top left; the party's, with MP, top right."""
         foes = [e for e in self.enemies if e not in self.gone]
         if foes:
             r = ui.box(surf, (8, 8, 214, 14 + 26 * len(foes)))
             for i, e in enumerate(foes):
                 y = r.y + 8 + i * 26
                 ui.text(surf, e.name, (r.x + 12, y))
-                ui.bar(surf, (r.x + 12, y + 19, 188, 4), self.shown.get(e, e.hp) / e.max_hp, settings.COLOR_HP)
-        # Up to three get a plate each; four share one panel so the field stays clear.
-        compact = len(self.party) > 3
-        if compact:
-            panel = ui.box(surf, (W - 222, 8, 214, 10 + 26 * len(self.party)))
+                ui.bar(surf, (r.x + 12, y + 17, 190, 6), self.shown.get(e, e.hp) / e.max_hp, settings.COLOR_HP)
+        panel = ui.box(surf, (W - 294, 8, 286, 14 + 26 * len(self.party)))
         for i, m in enumerate(self.party):
-            if compact:
-                r, bar_y = pygame.Rect(panel.x, panel.y + i * 26, panel.w, 26), 21
-            else:
-                r, bar_y = ui.box(surf, (W - 222, 8 + i * 50, 214, 46)), 27
+            y = panel.y + 8 + i * 26
             color = settings.COLOR_TEXT if m.alive else settings.COLOR_BAD
             if m is self.actor:
                 color = settings.COLOR_HILITE
-            ui.text(surf, m.name, (r.x + 12, r.y + 6), color)
-            ui.text(surf, f"{round(self.shown.get(m, m.hp))}/{m.max_hp}", (r.right - 12, r.y + 6), align="right")
-            ui.bar(surf, (r.x + 12, r.y + bar_y, 190, 4), self.shown.get(m, m.hp) / m.max_hp, settings.COLOR_HP)
+            ui.text(surf, m.name, (panel.x + 12, y), color)
+            hp = self.shown.get(m, m.hp)
+            self.gauge(surf, panel.x + 84, y, "HP", hp, m.max_hp, settings.COLOR_HP)
             if m.max_mp:
-                ui.bar(surf, (r.x + 12, r.y + bar_y + 6, 190, 2), m.mp / m.max_mp, settings.COLOR_MP)
+                self.gauge(surf, panel.x + 184, y, "MP", m.mp, m.max_mp, settings.COLOR_MP)
+
+    def gauge(self, surf, x, y, label, left, most, color):
+        """A number over its bar, with its name in front."""
+        ui.text(surf, label, (x, y + 15), color, scale=1)
+        ui.text(surf, f"{round(left)}/{most}", (x + 92, y), align="right")
+        ui.bar(surf, (x + 16, y + 17, 76, 6), left / most, color)
 
     def draw_text_box(self, surf):
         """Messages and prompts along the bottom; menus pop up at its right."""
@@ -632,13 +632,13 @@ class Battle(Scene):
             line = data.skills()[self.sub[1][self.sub[2].index]]["desc"]
         else:
             line = f"What will {self.actor.name} do?"
-        for i, part in enumerate(ui.wrap(line, r.w - 40 if self.mode == "messages" else r.w - 220)[:3]):
+        menu = self.menu if self.mode == "command" else self.sub[2] if self.mode == "submenu" else None
+        width = max(150, max(ui.text_width(o) for o in menu.options) + 44) if menu else 0
+        for i, part in enumerate(ui.wrap(line, r.w - 40 - width)[:3]):
             ui.text(surf, part, (r.x + 18, r.y + 12 + i * 20))
         if self.mode == "command" and self.actor.weapon:
             ui.text(surf, data.weapons()[self.actor.weapon]["name"], (r.x + 18, r.y + 40), settings.COLOR_HILITE)
-        menu = self.menu if self.mode == "command" else self.sub[2] if self.mode == "submenu" else None
         if menu:
-            width = max(150, max(ui.text_width(o) for o in menu.options) + 44)
             height = 22 + ui.LINE_H * len(menu.options)
             m = ui.box(surf, (W - 16 - width, H - 8 - height, width, height))
             menu.draw(surf, m.x + 12, m.y + 10)
