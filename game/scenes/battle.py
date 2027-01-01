@@ -182,7 +182,7 @@ class Battle(Scene):
         self.msg_time = MESSAGE_TIME
         self.held = list(popups)
         kind = self.intent and self.intent[0]
-        if kind in ("melee", "bow") and popups:
+        if kind in ("melee", "bow") and popups and popups[0][2] != "cost":
             self.start_move(kind, popups[0][0])
         elif kind in ("speak", "aid") and self.move is None and not self.cast:
             self.cast = True
@@ -209,6 +209,8 @@ class Battle(Scene):
                 continue
             self.flash[who] = 0.12
             self.hurt[who] = HURT_TIME
+            if effect == "cost":
+                continue
             if kind in ("melee", "bow"):
                 if kind == "melee":
                     style = CUTS.get(self.actor.sprite) or self.actor.look.get("sword", "steel")
@@ -230,7 +232,8 @@ class Battle(Scene):
         return x, y - (54 if c.is_enemy else 74)
 
     def next_turn(self):
-        if not any(e.alive for e in self.enemies):
+        # Whoever pays a toll may fall with the last foe: then someone else must be left to win.
+        if not any(e.alive for e in self.enemies) and any(m.alive for m in self.party):
             return self.reinforce() if self.losing else self.victory()
         joined = self.fill_fallen_places()
         if joined:
@@ -449,7 +452,7 @@ class Battle(Scene):
             self.mode = "submenu"
         elif choice == "Eldera":
             spells = [data.eldera()[s] for s in self.actor.spells]
-            labels = [f"{s['name']}  {s['cost']} MP" for s in spells]
+            labels = [f"{s['name']}  {self.price(s['cost'])}" for s in spells]
             self.sub = ("eldera", self.actor.spells, ui.Menu(labels))
             self.mode = "submenu"
         elif choice == "Item":
@@ -474,7 +477,10 @@ class Battle(Scene):
         if choice is None:
             return
         if choice == -1:
-            self.mode = "command"
+            if kind == "toll":  # back to choosing the move, with nothing spent
+                self.sub = self.before_toll
+            else:
+                self.mode = "command"
             return
         chosen = ids[choice]
         if kind == "swap":
@@ -485,6 +491,8 @@ class Battle(Scene):
             self.aim(data.eldera()[chosen], (kind, chosen))
         elif kind == "skill":
             self.aim(data.skills()[chosen], (kind, chosen))
+        elif kind == "toll":
+            self.carry_out(*self.great, *chosen)
         elif kind == "bond":
             self.aim(data.load("bonds")[chosen[0]], (kind, chosen))
         else:
@@ -494,20 +502,60 @@ class Battle(Scene):
         """Moves for everyone on a side go off at once; the rest need someone chosen."""
         everyone = {"all_enemies": self.enemies, "all_allies": self.party}.get(move["target"])
         if everyone:
-            self.carry_out(pending, [c for c in everyone if c.alive])
+            self.ready(pending, [c for c in everyone if c.alive])
         else:
             self.choose_target(move["target"], pending)
 
-    def carry_out(self, pending, targets):
+    def price(self, cost):
+        """What a word will take from whoever is acting: MP, then HP."""
+        mp, hp = rules.price(self.actor, cost)
+        return " + ".join([f"{mp} MP"] * bool(mp or not hp) + [f"{hp} HP"] * bool(hp))
+
+    def ready(self, pending, targets):
+        """A great move asks who carries its toll. Anything else goes ahead."""
         kind, what = pending
+        move = {"skill": data.skills(), "eldera": data.eldera()}.get(kind, {}).get(what, {})
+        if not move.get("toll") or self.sparring:
+            return self.carry_out(pending, targets)
+        ways = rules.tolls(self.actor, self.party, word=kind == "eldera")
+        names = [data.load("tolls")["choices"][c]["name"].format(name=who[0].name if who else "") for c, who in ways]
+        self.great, self.before_toll = (pending, targets), self.sub
+        self.sub = ("toll", ways, ui.Menu(names))
+        self.mode = "submenu"
+
+    def toll_line(self, choice, bearers):
+        """What a way of paying will cost, told before it is chosen."""
+        words, user = data.load("tolls"), self.actor
+        (kind, what), _ = self.great
+        own = rules.toll(user, choice)
+        prices = [f"{m.name}: {rules.price_words(rules.share(m))}" for m in bearers]
+        payer, price = (bearers[0], rules.share(bearers[0])) if bearers else (user, {"hp": own})
+        line = words["choices"][choice]["desc"].format(
+            user=user.name, name=payer.name, prices=". ".join(prices),
+            share=rules.price_words({"hp": own}), price=rules.price_words(price))
+        first = 0
+        if kind == "eldera":
+            cost = data.eldera()[what]["cost"]
+            first = rules.price(user, cost)[1]
+            line += words["word"].format(price=self.price(cost))
+        if first >= user.hp or own + first >= user.hp and not rules.held_up(user, self.state.flags):
+            line += words["falls"].format(name=user.name)
+        return line
+
+    def carry_out(self, pending, targets, choice="hold", bearers=()):
+        kind, what = pending
+        power = 1 if choice == "hold" else data.load("tolls")["power"]
         if kind == "skill":
             blow = "power" in data.skills()[what]
-            self.act(rules.use_skill(self.actor, what, targets), self.blow() if blow else ("aid", None))
+            results = rules.use_skill(self.actor, what, targets, power)
+            results += rules.pay_toll(self.actor, choice, bearers, self.state.flags)
+            self.act(results, self.blow() if blow else ("aid", None))
         elif kind == "bond":
             bond, partner = what
             self.act(rules.use_bond(self.actor, partner, bond, targets), self.blow())
         else:
-            self.act(rules.speak(self.actor, what, targets), self.word(what))
+            results = rules.speak(self.actor, what, targets, power)
+            self.act(results + rules.pay_toll(self.actor, choice, bearers, self.state.flags), self.word(what))
 
     def choose_target(self, side, pending):
         self.pending = pending
@@ -534,7 +582,7 @@ class Battle(Scene):
         elif kind == "item":
             self.act(rules.use_item(self.actor, what, target, self.state.items), ("aid", None))
         else:
-            self.carry_out(self.pending, [target])
+            self.ready(self.pending, [target])
 
     def blow(self):
         return "bow" if self.actor.look.get("bow") else "melee", None
@@ -710,6 +758,8 @@ class Battle(Scene):
             chosen = ids[menu.index]
             line = (data.load("bonds")[chosen[0]] if kind == "bond" else
                     {"skill": data.skills, "eldera": data.eldera}[kind]()[chosen])["desc"]
+        elif self.mode == "submenu" and self.sub[0] == "toll":
+            line = self.toll_line(*self.sub[1][self.sub[2].index])
         else:
             line = f"What will {self.actor.name} do?"
         menu = self.menu if self.mode == "command" else self.sub[2] if self.mode == "submenu" else None

@@ -1,7 +1,8 @@
 """Combat math, kept apart from the battle screen so it is easy to tune and test.
 
 Every function applies its effect and returns a list of (message, popups),
-where popups are (combatant, text, kind) for floating numbers on screen.
+where popups are (combatant, text, kind) for floating numbers on screen. A "cost"
+is harm nobody struck: what a toll takes.
 """
 import random
 
@@ -15,7 +16,6 @@ WEAK, RESIST = 1.5, 0.5
 RAISED, LOWERED, BOOST_TURNS = 1.3, 0.75, 3
 HARM_MOST = 30  # the most an ailment takes each turn, so a boss does not simply bleed out
 RUSH = 0.6      # share of everyone's strength in a rush
-BREATH = 3      # MP that defending gives back
 XP_ABOVE, XP_BELOW = 0.35, 0.5  # how much less a foe teaches for each level above it, and more for each below
 XP_LEAST, XP_MOST = 0.05, 3
 HP_PER_MISSING_MP = 2  # "To every act of magic, there is a cost."
@@ -116,10 +116,10 @@ def begin_turn(c):
 def settle(c):
     """Nothing but wounds and weariness outlasts a battle."""
     c.boosts, c.ailments = {}, {}
-    c.guarding = c.down = c.again = c.spent = False
+    c.guarding = c.down = c.again = c.spent = c.held_up = False
 
 
-def use_skill(user, skill_id, targets):
+def use_skill(user, skill_id, targets, power=1):
     """A trained move. The menu only offers it to someone with the MP; it never draws on the body."""
     skill = data.skills()[skill_id]
     user.mp -= skill["cost"]
@@ -127,7 +127,7 @@ def use_skill(user, skill_id, targets):
     for t in targets:
         for _ in range(skill.get("hits", 1) if "power" in skill else 0):
             if t.alive:
-                out += attack(user, t, skill["power"], [skill.get("kind", user.strikes)])
+                out += attack(user, t, skill["power"] * power, [skill.get("kind", user.strikes)])
         if "heal" in skill:
             healed = t.heal(skill["heal"])
             out.append((f"{t.name} recovers {healed} HP.", [(t, str(healed), "heal")]))
@@ -182,20 +182,87 @@ def xp_for(member, enemies):
 
 
 def defend(user):
-    """Brace for the next blow, and get some breath back."""
+    """Brace for the next blow."""
     user.guarding = True
-    user.mp = min(user.max_mp, user.mp + BREATH)
     return [(f"{user.name} takes a guard.", [])]
+
+
+def price(user, cost):
+    """What a word of this cost takes from the speaker now, as MP and HP."""
+    return min(user.mp, cost), max(0, cost - user.mp) * HP_PER_MISSING_MP
+
+
+def share(m):
+    """What this member gives up to help carry someone else's toll, as in data/party.json."""
+    bears = data.party()[m.id]["bears"]
+    return {"hp": round(m.max_hp * bears.get("hp", 0)), "mp": bears.get("mp", 0), "turn": bears.get("turn", False)}
+
+
+def helpers(user, party):
+    """Who can take a share now. Helping never knocks anyone out."""
+    ailments = data.load("conditions")["ailments"]
+    return [m for m in party if m is not user and m.alive and not m.spent
+            and not any("stops" in ailments[a] for a in m.ailments)
+            and m.hp > max(share(m)["hp"], m.max_hp * data.party()[m.id]["bears"].get("above", 0))
+            and m.mp >= share(m)["mp"]]
+
+
+def tolls(user, party, word=False):
+    """The ways to pay for a great move: (choice in data/tolls.json, who helps). The cost of a word can't be shared."""
+    able = [] if word else helpers(user, party)
+    together = [("everyone", able)] if len(able) > 1 else []
+    return [("hold", []), ("alone", []), *(("with", [m]) for m in able), *together]
+
+
+def toll(user, choice):
+    return round(user.max_hp * data.load("tolls")["choices"][choice]["share"])
+
+
+def held_up(user, flags):
+    """Whether faith will keep this one standing: once a battle."""
+    path = data.load("tolls")["paths"]["faith"]
+    return user.id == path["who"] and path["flag"] in flags and not user.held_up
+
+
+def price_words(cost):
+    words = data.load("tolls")["prices"]
+    return ", ".join(words[k].format(n=n) for k, n in cost.items() if n)
+
+
+def pay_toll(user, choice, bearers, flags=()):
+    """After a great move has landed, whoever agreed to carry it pays."""
+    words, hp = data.load("tolls")["paid"], toll(user, choice)
+    if not hp or not user.alive:
+        return []
+    saved = hp >= user.hp and held_up(user, flags)
+    user.hp = 1 if saved else max(0, user.hp - hp)
+    out = [(words["user"].format(name=user.name, price=price_words({"hp": hp})), [(user, str(hp), "cost")])]
+    if saved:
+        user.held_up = True
+        out.append((words["faith"].format(name=user.name), []))
+    elif not user.alive:
+        out.append((words["falls"].format(name=user.name), []))
+    life = data.load("tolls")["paths"]["life"]
+    for m in bearers:
+        cost = share(m)
+        m.hp -= cost["hp"]
+        m.mp -= cost["mp"]
+        m.spent = m.spent or cost["turn"]
+        out.append((words["helper"].format(name=m.name, price=price_words(cost)),
+                    [(m, str(cost["hp"]), "cost")] if cost["hp"] else []))
+        out += affect(data.party()[m.id]["bears"], m)
+        if m.ailments and user.id == life["who"] and life["flag"] in flags:
+            m.ailments.pop(next(iter(m.ailments)))
+            out.append((words["life"].format(name=m.name), []))
+    return out
 
 
 def pay_cost(user, cost):
     """MP first; whatever is missing is taken from the speaker's body."""
-    if user.mp >= cost:
-        user.mp -= cost
+    mp_cost, hp_cost = price(user, cost)
+    user.mp -= mp_cost
+    if not hp_cost:
         return []
-    missing = cost - user.mp
-    user.mp = 0
-    hp_cost = missing * HP_PER_MISSING_MP
     user.hp = max(0, user.hp - hp_cost)
     out = [(f"The word draws on {user.name}'s body: {hp_cost} HP.", [(user, str(hp_cost), "damage")])]
     if not user.alive:
@@ -203,7 +270,7 @@ def pay_cost(user, cost):
     return out
 
 
-def speak(user, spell_id, targets):
+def speak(user, spell_id, targets, power=1):
     spell = data.eldera()[spell_id]
     out = [(f'{user.name} speaks "{spell["name"]}!"', [])]
     out += pay_cost(user, spell["cost"])
@@ -216,7 +283,7 @@ def speak(user, spell_id, targets):
             healed = t.heal(spell["heal"] + user.mag)
             out.append((f"{t.name}'s pain eases. (+{healed} HP)", [(t, str(healed), "heal")]))
         elif "power" in spell:
-            dmg = _vary(spell["power"] + now(user, "mag") * 1.5 - now(t, "mdef"))
+            dmg = _vary((spell["power"] + now(user, "mag") * 1.5) * power - now(t, "mdef"))
             out += _land(user, t, dmg, [spell["element"]], t.name + " takes {dmg} damage!")
         if t.alive:
             out += affect(spell, t)

@@ -30,11 +30,8 @@ Other Burdens, and the rest of the Eight Paths, wait until those two have proved
 1. The cost of **Eldera** falls on the speaker alone. Only trained skills can be shared.
 2. Eric no longer steals, and nobody accuses him of it. His Burden is about the village he believes mistreated him.
 3. The name "Burden" stays.
-
-### New lore that still needs the author's approval
-
-1. The outline of Eric's four scenes below.
-2. What Faith and Life do in battle.
+4. Words take MP first, then double from HP. They are dear, and MP is hard to get back (ADR 0006).
+5. The outline of "The Village", and the effects of Faith and Life.
 
 ### What the player must not learn in Volume I
 
@@ -125,7 +122,7 @@ Scene outlines only. Dialogue written during the build is placeholder text, list
 - `game/scenes/overworld.py`: a `choose` step that shows the options, then plays the chosen option's steps.
 - `game/scenes/dialogue.py`: a small choice box under the last line, using `ui.Menu`.
 - `game/jump.py`: when replaying the story for the Chapters menu, take the first option of each `choose`.
-- `docs/decisions/0006-burdens-and-tolls.md`: a new decision record. ADR 0002 says story scenes have no branches, and this changes that in one limited way: a choice plays its own steps and then rejoins the scene.
+- `docs/decisions/0007-choices.md`: a new decision record. ADR 0002 says story scenes have no branches, and this changes that in one limited way: a choice plays its own steps and then rejoins the scene.
 
 No new save fields are needed: progress and choices are flags, which are already saved.
 
@@ -155,19 +152,19 @@ None: placeholders are fine. The child and stall keeper use the generated charac
 **Step 1: Bear the Cost** (branch `feature/bear-the-cost`, its own pull request)
 
 - [x] Author decides who pays for Eldera: the speaker alone
-- [ ] Author approves Faith and Life
-- [ ] ADR 0006
-- [ ] Toll rules and tests in `rules.py`, with no screen yet
-- [ ] Simulate: today's play against each choice, on every road and boss
-- [ ] The "Who carries it?" menu, with screenshots at two, three and four fighters
-- [ ] Each member's way of carrying, and its messages
-- [ ] Faith and Life
-- [ ] One short line of teaching the first time a toll move is used
+- [x] Author approves Faith and Life
+- [x] ADR 0006
+- [x] Toll rules and tests in `rules.py`, with no screen yet
+- [x] Simulate: today's play against each choice, on every road and boss
+- [x] The "Who carries it?" menu, with screenshots at two and four fighters
+- [x] Each member's way of carrying, and its messages
+- [x] Faith and Life
+- [x] Each choice explains itself in the text box, so no separate lesson
 - [ ] **Stop and playtest.** Go on only if it is fun
 
 **Step 2: Eric's Burden** (branch `feature/burden-eric`, its own pull request)
 
-- [ ] Author approves the outline of Eric's scenes
+- [x] Author approves the outline of Eric's scenes
 - [ ] The `choose` step, its data checks, and `jump.py`
 - [ ] Part 1, then parts 2, 3 and 4, each playable before the next is started
 - [ ] Eric's improved way of carrying
@@ -217,8 +214,3 @@ None: placeholders are fine. The child and stall keeper use the generated charac
 | Players miss Eric's Burden completely | You miss part 1 yourself | Have Collin ask where Eric is |
 | The quest hints at the betrayal | A reader who hasn't read Volume II guesses | Cut the unsaid line in part 4 |
 | The quest contradicts the books | `lore-keeper` and the author | Change the quest, never the canon |
-
-## Open questions for the author
-
-1. Does the outline of "The Village" fit Eric, and does either answer in part 3 ring false?
-2. Are the effects of Faith and Life right for those paths?

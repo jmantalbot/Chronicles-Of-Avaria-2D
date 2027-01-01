@@ -1,0 +1,23 @@
+{
+  "power": 1.6,
+  "choices": {
+    "hold":     {"name": "Hold Back",   "share": 0,    "desc": "No more than it needs."},
+    "alone":    {"name": "Alone",       "share": 0.45, "desc": "Everything. {name} carries all of it: {price}."},
+    "with":     {"name": "With {name}", "share": 0.2,  "desc": "{user}: {share}. {name}: {price}."},
+    "everyone": {"name": "Everyone",    "share": 0.1,  "desc": "{user}: {share}. {prices}."}
+  },
+  "word": " The word itself: {price}.",
+  "falls": " {name} will fall.",
+  "prices": {"hp": "{n} HP", "mp": "{n} MP", "turn": "a turn"},
+  "paid": {
+    "user": "{name} carries it: {price}.",
+    "helper": "{name} takes a share: {price}.",
+    "falls": "{name} collapses from the cost.",
+    "faith": "Something holds {name} up.",
+    "life": "{name} is well again."
+  },
+  "paths": {
+    "faith": {"flag": "faith_door", "who": "jason"},
+    "life":  {"flag": "life_door",  "who": "jason"}
+  }
+}

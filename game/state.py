@@ -48,7 +48,8 @@ class Combatant:
     ailments: dict = field(default_factory=dict)  # name in data/conditions.json -> turns left
     down: bool = False   # knocked off its feet until its next turn
     again: bool = False  # knocked someone down, and may act again
-    spent: bool = False  # gave their next turn to a bond
+    spent: bool = False  # gave their next turn to a bond, or to carry someone's toll
+    held_up: bool = False  # faith has kept them standing once this battle
     seen: list = field(default_factory=list)  # kinds of harm the party has tried on it
 
     def __post_init__(self):
@@ -165,7 +166,8 @@ def gain_xp(member, amount):
         member.points += 1
         for stat, inc in d.get("growth", {}).items():
             setattr(member, stat, getattr(member, stat) + inc)
-        member.restore_all()
+        member.hp = member.max_hp
+        member.mp += d["growth"]["max_mp"]  # no more than was gained: MP is meant to run out
         msgs.append(f"{member.name} reached level {member.level}!")
         msgs += learn(member, member.level)
         msgs.append(f"{member.name} has a point to spend. (Menu, Party)")

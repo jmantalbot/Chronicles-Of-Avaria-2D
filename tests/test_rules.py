@@ -21,12 +21,13 @@ def test_attack_does_damage_and_can_defeat():
 
 def test_eldera_costs_mp_then_hp():
     jason, raider = make_party_member("jason"), make_enemy("pirate_raider")
+    cost = data.eldera()["ampta"]["cost"]
     rules.speak(jason, "ampta", [raider])
-    assert jason.mp == jason.max_mp - 4 and jason.hp == jason.max_hp
+    assert jason.mp == jason.max_mp - cost and jason.hp == jason.max_hp
     jason.mp = 1
     rules.speak(jason, "ampta", [make_enemy("pirate_raider")])
     assert jason.mp == 0
-    assert jason.hp == jason.max_hp - 3 * rules.HP_PER_MISSING_MP
+    assert jason.hp == jason.max_hp - (cost - 1) * rules.HP_PER_MISSING_MP
 
 
 def test_the_cost_can_knock_the_speaker_out():
