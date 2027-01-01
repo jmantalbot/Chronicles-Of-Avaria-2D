@@ -23,6 +23,8 @@ GOAL_TIME = 5.0  # seconds a new goal stays on screen
 FLASH_TIME = 0.9
 SIGHT = 5  # tiles a guard sees ahead
 LOOK_TIME = 1.7  # seconds before a guard turns to look another way
+STALK_TIME, STALK_SPEED = 0.9, 2.5  # seconds between a foe's paces, and tiles a second
+FIRE_SHARE = 0.5  # of the missing MP
 READ_TIME = 1.6, 0.055   # seconds a heard line stays: for any line, and more for each letter
 FLAKES = ((214, 226, 246), (240, 246, 255), (255, 255, 255))  # far, middle, near
 ASH = ((70, 64, 70), (104, 96, 100), (132, 122, 122))
@@ -56,8 +58,11 @@ class Overworld(Scene):
 
     def load_map(self, map_id, pos, facing):
         state = self.app.state
+        if data.map_data(map_id).get("dungeon") != data.map_data(state.map_id).get("dungeon"):
+            state.beaten.clear()  # whoever was beaten in there comes back
         state.map_id, state.pos, state.facing = map_id, tuple(pos), facing
         self.map = TileMap(map_id, state.met)
+        self.fled = None  # the foe the party last ran from, until it is out of reach
         mount = self.player and self.player.mount
         self.player = Actor(*pos, state.leader_look(), facing)
         self.player.flying = self.map.flying
@@ -84,7 +89,7 @@ class Overworld(Scene):
         here = {id(n.data): n for n in self.npcs} if keep else {}
         self.npcs = []
         for n in self.map.npcs:
-            if self.app.state.met(n):
+            if self.app.state.met(n) and self.foe_id(n) not in self.app.state.beaten:
                 npc = here.get(id(n)) or Actor(*n["pos"], n["look"], n.get("facing", "down"))
                 npc.data = n
                 npc.pose = n.get("pose", npc.pose)
@@ -106,8 +111,8 @@ class Overworld(Scene):
         for f, m in zip(self.followers, others, strict=True):
             f.member, f.path = m, []  # path: the tiles between them and the leader, his own last
         self.find_unseen()
-        if self.map.horses and self.app.state.met(self.map.horses):
-            riders, own = self.map.horses.get("riders"), data.load("horses")
+        if ride := self.ride():
+            riders, own = ride.get("riders"), data.load("horses")
             coats = own["coats"] if self.app.state.met(own) else {}
             for a, who, coat in zip([p, *self.followers], [self.app.state.party[0], *others],
                                     cycle(("bay", "grey")), strict=False):
@@ -126,6 +131,10 @@ class Overworld(Scene):
                             f.px, f.py = x * T, y * T
                             break
                         f.x, f.y, f.path = p.x, p.y, []
+
+    def ride(self):
+        """The map's entry that puts the party on horseback just now, or None on foot."""
+        return next((h for h in self.map.horses if self.app.state.met(h)), None)
 
     def way_to_leader(self, f):
         """The tiles a follower would walk to reach the leader, when they have lost his footsteps."""
@@ -346,6 +355,8 @@ class Overworld(Scene):
                 after = partial(self.try_again, step)
             elif "retreat" in step:  # a boss nobody has to fight
                 after = partial(self.retreat, step)
+            elif "fall" in step:  # a dungeon's boss
+                after = self.fall
             elif "battle" in step:  # won or lost, the story goes on
                 after = state.rest
             self.app.push(BattleIntro(self.app, foes, on_defeat=after, step=step))
@@ -383,11 +394,11 @@ class Overworld(Scene):
 
     def apply(self, step):
         """A step that changes the state. If that changes who is here, or who rides, they stay where they stood."""
-        state, horses = self.app.state, self.map.horses
-        others, rode = state.others(), horses and state.met(horses)
+        state = self.app.state
+        others, rode = state.others(), self.ride()
         stood = {a.data["name"]: a for a in self.npcs} | {f.member.name: f for f in self.followers}
         done = state.apply(step)
-        if others != state.others() or rode != (horses and state.met(horses)):
+        if others != state.others() or rode != self.ride():
             self.player.mount = None
             self.gather_followers()
             for f in self.followers:
@@ -462,6 +473,8 @@ class Overworld(Scene):
             self.on_step()
             if self.pending_warp or self.app.scenes[-1] is not self:
                 return
+        if not self.script and self.stalk(dt):  # before he can set off again, or holding a key would run past them
+            return
 
         if p.moving:
             return
@@ -525,12 +538,63 @@ class Overworld(Scene):
                 return True
         return False
 
+    def foe_id(self, npc):
+        """What a beaten foe is remembered by. Anyone else has none."""
+        return f"{self.map.id} {npc['pos'][0]} {npc['pos'][1]}" if "foes" in npc else None
+
+    def stalk(self, dt):
+        """Foes pace the dungeon, and fight whoever comes next to them. Returns True if one does."""
+        p = self.player
+        for npc in self.npcs:
+            if "foes" not in npc.data:
+                continue
+            npc.update(dt, STALK_SPEED)
+            paces = npc.data.get("paces")
+            if paces and not npc.moving and npc.pose_time > STALK_TIME:
+                npc.pose_time = 0.0
+                if npc.try_step(paces[npc.stride % len(paces)], self.map, [p, *self.npcs, *self.followers]):
+                    npc.stride += 1
+            near = abs(npc.x - p.x) + abs(npc.y - p.y) <= 1
+            if npc is self.fled:
+                self.fled = npc if near else None
+            elif near and not p.moving:
+                self.meet(npc)
+                return True
+        return False
+
+    def meet(self, npc):
+        from game.scenes.battle import BattleIntro  # avoid an import cycle
+        self.fled = npc  # unless they win, or wake somewhere else
+        npc.face((self.player.x, self.player.y))
+
+        def won():
+            self.app.state.beaten.append(self.foe_id(npc.data))
+            self.npcs.remove(npc)
+        self.app.push(BattleIntro(self.app, npc.data["foes"], on_defeat=self.after_defeat, on_win=won))
+
+    def sit_by_fire(self):
+        """A fire gives back all HP but only half of the missing MP, and burns once a visit."""
+        state, fire = self.app.state, self.map.fire
+        if "fire" in state.beaten:
+            self.app.push(Dialogue(self.app, fire["spent"]))
+            return
+        state.beaten.append("fire")
+        state.rest(FIRE_SHARE)
+        talk = partial(self.play, look=self.map.id, at=fire["pos"])  # the first time, someone has something to say
+        self.app.push(Dialogue(self.app, fire["lines"], None, talk))
+
+    def fall(self):
+        """Beaten by a dungeon's boss: the scene can be started again, once they have found their way back."""
+        self.app.state.flags.discard(self.playing)
+        self.script.clear()
+        self.after_defeat()
+
     def after_defeat(self):
         """Wake up somewhere safe, a little poorer. Where depends on the story."""
         state = self.app.state
         state.rest()
         state.italos //= 2
-        wake = next(d for d in data.load("defeat") if state.met(d))
+        wake = next(d for d in data.load("defeat") if state.met(d) and d.get("dungeon") == self.map.dungeon)
         self.load_map(wake["map"], wake["pos"], wake["facing"])
         self.app.push(Dialogue(self.app, wake["lines"]))
 
@@ -540,11 +604,15 @@ class Overworld(Scene):
             if (npc.x, npc.y) == (tx, ty):
                 npc.facing = {"up": "down", "down": "up", "left": "right", "right": "left"}[self.player.facing]
                 n = npc.data
+                if "foes" in n:
+                    return self.meet(npc)
                 if self.play(talk=n["name"]):
                     return
                 on_close = self.app.state.rest if n.get("heals") else None
                 self.app.push(Dialogue(self.app, n["lines"], n["name"], on_close))
                 return
+        if self.map.fire and self.map.fire["pos"] == [tx, ty]:
+            return self.sit_by_fire()
         if self.play(look=self.map.id, at=[tx, ty]):
             return
         warp = self.map.warps.get((tx, ty))

@@ -1,6 +1,6 @@
 """Play the story in a test: press on through scenes, talk to people, step on tiles."""
 from game import data
-from game.scenes.battle import Battle
+from game.scenes.battle import Battle, BattleIntro
 from game.scenes.overworld import Overworld
 from game.world.actor import STEP
 from game.world.tilemap import TileMap
@@ -17,7 +17,7 @@ def settle(app, ow):
         top = app.scenes[-1]
         if isinstance(top, Battle) and (not fought or fought[-1][0] is not top):
             fought.append((top, [m.id for m in top.party], [e.id for e in top.enemies]))
-            if "again" in top.step or "retreat" in top.step:  # only attacking, as this does, would never beat a boss
+            if {"again", "retreat", "fall"} & top.step.keys():  # only attacking, as this does, would never beat a boss
                 for foe in top.enemies:
                     foe.hp = 1
         app.input._pressed.add("confirm")
@@ -75,6 +75,67 @@ def use(app, ow, stand, facing):
     ow.player.facing = facing
     ow.interact()
     settle(app, ow)
+
+
+def fight(app, ow, win=True):
+    """Play out the battle that has just begun."""
+    while not isinstance(app.scenes[-1], Battle):
+        app.step(0.1)
+    battle = app.scenes[-1]
+    for c in battle.enemies if win else app.state.party:
+        c.hp = 0
+    battle.messages.clear()
+    battle.next_turn()
+    settle(app, ow)
+
+
+def fight_to(app, ow, goal):
+    """Walk there, and win every fight on the way."""
+    room = ow.map.id
+    for _ in range(300):
+        for m in app.state.party:
+            m.hp = m.max_hp
+        if ow.map.id != room or (ow.player.x, ow.player.y) == tuple(goal):
+            return
+        npcs, ow.npcs = ow.npcs, []  # the way there, whoever stands in it
+        way = ow.route(ow.player, goal)
+        ow.npcs = npcs
+        ow.player.try_step(way[0], ow.map, ow.npcs)
+        ow.player.px, ow.player.py, ow.player.moving = ow.player.x * 32, ow.player.y * 32, False
+        ow.on_step()
+        settle(app, ow)
+        if ow.map.id == room:
+            app.step(0.01)
+            if isinstance(app.scenes[-1], BattleIntro):
+                fight(app, ow)
+    raise AssertionError(f"never reached {goal} in {room}")
+
+
+def cross(app, ow, outside):
+    """Through a dungeon on foot: every room, every foe in the way, every chest. Ends back outside."""
+    seen = []
+    while ow.map.id != outside:
+        here = ow.map.id
+        seen.append(here)
+        for scene in data.story():
+            x, y = scene["on"].get("at", [[0, 0]])[0]
+            if scene["on"].get("look") == here and ow.map.tile(x, y) == "chest":
+                facing, dx, dy = next((f, dx, dy) for f, (dx, dy) in STEP.items() if not ow.map.blocked(x - dx, y - dy))
+                fight_to(app, ow, (x - dx, y - dy))
+                ow.player.facing = facing
+                ow.interact()
+                settle(app, ow)
+                assert ow.map.tile(x, y) == "chest_open"
+        ways = [w for w in ow.map.warps.values() if w["to"] not in seen and app.state.met(w)]
+        on = next((w for w in ways if w["to"] != outside), ways[0] if ways and len(seen) > 1 else None)
+        if on is None:  # the volcano throws them out once its queen has fallen
+            fight_to(app, ow, next(s["on"]["at"][1] for s in data.story() if s["on"].get("step") == here))
+            continue
+        x, y = on["pos"]
+        door = ow.map.blocked(x, y)
+        fight_to(app, ow, (x, y + 1) if door else (x, y))
+        if door and ow.map.id == here:
+            use(app, ow, (x, y + 1), "up")
 
 
 def can_slip_past(scene_id, start, goal):

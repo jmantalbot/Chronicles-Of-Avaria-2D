@@ -1,5 +1,6 @@
 """The pause menu: party status, the bag, saving and quitting."""
 from game import data, settings
+from game.battle import rules
 from game.battle.rules import BATTLE_PARTY_SIZE
 from game.engine import art, music, ui
 from game.engine.app import Scene
@@ -29,6 +30,8 @@ class PauseMenu(Scene):
         self.line_up = None  # the menu for choosing who fights, while it is open
         self.out = None      # who steps back; None while choosing
         self.volumes = None  # the menu for trying the party of a later volume, while it is open
+        self.healing = None  # the menu for using something from the bag, or a healing move, while it is open
+        self.remedy = None   # what will be used; None while choosing
         self.arming = None   # the menu for choosing whose weapon to change, while it is open
 
     def update(self, dt):
@@ -38,6 +41,8 @@ class PauseMenu(Scene):
             return self.update_line_up()
         if self.arming and (self.input.pressed("cancel") or not self.input.pressed("menu")):
             return self.update_arming()
+        if self.healing and (self.input.pressed("cancel") or not self.input.pressed("menu")):
+            return self.update_healing()
         if self.volumes and (self.input.pressed("cancel") or not self.input.pressed("menu")):
             return self.update_volumes()
         if self.input.pressed("menu") or self.input.pressed("cancel"):
@@ -50,6 +55,8 @@ class PauseMenu(Scene):
             self.ask_who()
         elif choice == "Skills":
             self.reading += 1
+        elif choice == "Items":
+            self.choose_remedy()
         elif choice == "Weapons":
             armed = self.with_weapons()
             if len(armed) == 1:
@@ -93,6 +100,59 @@ class PauseMenu(Scene):
             spend_point(self.spender, point_choices(self.spender)[choice])
         if choice == -1 or not self.spender.points:
             self.choose_spender()
+
+    def remedies(self):
+        """What can be used outside battle: (its name and price, who uses it, where it is listed, its id)."""
+        party, out = self.app.state.living_party(), []
+        for i, count in self.app.state.items.items():
+            out.append((f"{data.items()[i]['name']} x{count}", party[0], "items", i))
+        for m in party:
+            for s in m.skills:
+                if "heal" in data.skills()[s] and m.mp >= data.skills()[s]["cost"]:
+                    out.append((f"{data.skills()[s]['name']} ({m.name})", m, "skills", s))
+            for s in m.spells:
+                # A word never draws on the body here: with no turn to lose, healing yourself that way would be free.
+                if "heal" in data.eldera()[s] and m.mp >= data.eldera()[s]["cost"]:
+                    out.append((f"{data.eldera()[s]['name']} ({m.name})", m, "eldera", s))
+        return out
+
+    def choose_remedy(self):
+        self.remedy, ways = None, self.remedies()
+        self.healing = ui.Menu([name for name, *_ in ways]) if ways else None
+
+    def choose_patient(self, remedy):
+        self.remedy = remedy
+        stat = "mp" if "mp" in data.load(remedy[2])[remedy[3]] else "hp"
+        names = [f"{m.name} {getattr(m, stat)}/{getattr(m, 'max_' + stat)}" for m in self.app.state.living_party()]
+        everyone = data.load(remedy[2])[remedy[3]]["target"] == "all_allies"
+        self.healing = ui.Menu(["Everyone"] if everyone else names)
+
+    def update_healing(self):
+        choice, party = self.healing.update(self.input), self.app.state.living_party()  # only rest raises the fallen
+        if choice is None:
+            return
+        if self.remedy is None:
+            if choice == -1:
+                self.healing = None
+            else:
+                self.choose_patient(self.remedies()[choice])
+            return
+        if choice == -1:
+            return self.choose_remedy()
+        _, user, kind, what = self.remedy
+        targets = party if self.healing.options == ["Everyone"] else [party[choice]]
+        if kind == "items":
+            rules.use_item(user, what, targets[0], self.app.state.items)
+        else:
+            (rules.use_skill if kind == "skills" else rules.speak)(user, what, targets)
+        for m in party:
+            rules.settle(m)
+        again, index = next((r for r in self.remedies() if r[1:] == self.remedy[1:]), None), self.healing.index
+        if again:
+            self.choose_patient(again)
+            self.healing.index = index
+        else:
+            self.choose_remedy()
 
     def ask_who(self, out=None):
         """First who steps back, and then who steps in. Whoever leads always fights."""
@@ -248,6 +308,10 @@ class PauseMenu(Scene):
                 ui.text(surf, item["desc"], (x + 190, y), settings.COLOR_DIM)
                 ui.dot(surf, item["desc"], (x + 180, y + 4))
                 y += 24
+            if self.healing:
+                self.ask(surf, panel, "On whom?" if self.remedy else "Use what?", self.healing, 290)
+            elif self.remedies():
+                ui.text(surf, "Confirm to use something.", (x, panel.bottom - 26), settings.COLOR_HILITE)
 
     def ask(self, surf, panel, title, menu, width=208):
         height = 38 + ui.LINE_H * max(5, len(menu.options))

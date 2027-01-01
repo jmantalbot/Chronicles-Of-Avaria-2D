@@ -31,6 +31,7 @@ class Actor:
         self.pose_time = 0.0
         self.shift = 0       # pixels to one side, to lean on someone
         self.mount = None    # the animal being ridden, itself an Actor
+        self.stride = 0      # how many of its paces a foe in a dungeon has walked
         self.lift = 0        # pixels off the ground, in a leap
         self.flying = False  # in the air, by a word
         self.unseen = False  # hidden by a word: only the player can make them out

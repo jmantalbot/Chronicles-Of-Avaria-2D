@@ -1,0 +1,35 @@
+{
+  "name": "Under the Volcano",
+  "music": "cave",
+  "indoors": true,
+  "dungeon": "volcano",
+  "battle_bg": "fire_cave",
+  "light": {"ambient": [176, 132, 130]},
+  "legend": {"v": "void", "w": "basalt_wall", ".": "basalt", "L": "lava", "s": "ember_spike", "P": "passage", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vwwwwPwwwwwwwwwwwwwwPwwwwv",
+    "vwwwwPwwwwwwwwwwwwwwPwwwwv",
+    "v.......LLLLLLLLL......s.v",
+    "v.s.....LLLLLLLLL........v",
+    "v........LLLLLLLL........v",
+    "v.........LLLLLLLL...LLLLv",
+    "v..........LLLLLLL...LLLLv",
+    "vs...........LLLLL...LLLLv",
+    "v........................v",
+    "v...........s........s...v",
+    "vvvvvvMvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Cinder Hound", "pos": [19, 7], "facing": "left", "foes": ["cinder_hound", "cinder_bat"], "look": {"sprite": "cinder_hound"}}
+  ],
+  "changes": [],
+  "warps": [
+    {"pos": [6, 11], "to": "volcano_road", "dest": [14, 5], "facing": "down"},
+    {"pos": [20, 2], "to": "fire_gallery", "dest": [6, 15], "facing": "up"},
+    {"pos": [5, 2], "to": "furnace", "dest": [14, 6], "facing": "down", "if": ["furnaceback"], "closed": ["Stones have fallen across it. The air that comes between them is hot."]}
+  ],
+  "signs": []
+}

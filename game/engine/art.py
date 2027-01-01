@@ -23,7 +23,10 @@ BATTLER_POSES = ("idle", "breathe", "ready", "windup", "strike", "follow", "guar
 ENEMY_POSES = ("idle", "breathe", "windup", "strike", "hurt")
 # Whoever walks the map as they look in battle: how large, and which way the sheet faces.
 FROM_BATTLE = {"leviathan": (1, "right"), "ziz": (1, "left"), "aicra": (0.5, "right"),
-               "bristleback": (0.5, "right"), "forest_cat": (0.5, "right"), "hound": (0.5, "right")}
+               "bristleback": (0.5, "right"), "forest_cat": (0.5, "right"), "hound": (0.5, "right"),
+               **dict.fromkeys(("bat", "salamander", "stoneback", "crawler", "furnaceback", "ember_queen", "frost_bat",
+                                "ram", "snow_owl", "pale_mother", "evangelion_ram", "cinder_hound", "lava_crab",
+                                "lava_eel", "magma_hulk"), (0.5, "right"))}
 _cache = {}
 
 

@@ -868,11 +868,50 @@ def _maw(w, h):
     return s
 
 
+EMBERS = [(20, 12, 18), (40, 20, 24), (66, 30, 28), (104, 44, 30), (160, 70, 34)]
+BLUE_ICE = [(14, 24, 44), (26, 44, 72), (44, 72, 106), (72, 108, 140), (118, 156, 182)]
+
+
+def _cavern(w, h, ramp, pool, bright, hang):
+    """Inside a mountain: pillars going back into the dark, lit from a pool on the floor behind the foes."""
+    s = pygame.Surface((w, h))
+    px = pygame.PixelArray(s)
+    shore = [round(118 + 5 * math.sin(x * 0.021) + 3 * math.sin(x * 0.07)) for x in range(w)]
+    for y in range(h):
+        for x in range(w):
+            glow = max(0, 1 - math.hypot((x - 250) / 420, (y - 128) / 120))
+            fold = 0.07 * math.sin(x * 0.045 + 2 * math.sin(y * 0.02)) + 0.05 * math.sin(x * 0.13 + y * 0.05)
+            if y < shore[x]:
+                px[x, y] = _band(ramp, 0.06 + 0.5 * glow + fold, x, y)
+            elif y < shore[x] + 34 + 4 * math.sin(x * 0.05):  # the pool
+                v = abs(math.sin(x * 0.05 + 2 * math.sin(y * 0.22)) + math.sin(y * 0.5 + x * 0.021))
+                px[x, y] = bright if v < 0.1 else _band(pool, 1 - v * 0.45, x, y)
+            else:
+                crack = 0.1 * (math.sin(x * 0.09 + y * 0.16) * math.sin(x * 0.031 - y * 0.11) > 0.72)
+                px[x, y] = _band(ramp, 0.5 - (y - 150) / 420 + 0.16 * glow + fold * 0.6 - crack, x, y)
+    px.close()
+    r = rnd("cavern", hang)
+    for depth, tone in ((0, 1), (1, 0)):  # the near ones are the darkest
+        for n in range(9):
+            x = round((n + 0.5) * w / 9 + r.uniform(-26, 26))
+            wide, long = r.randint(8, 15) + 7 * depth, r.randint(22, 52) + 20 * depth
+            pygame.draw.polygon(s, ramp[tone], [(x - wide, 0), (x + wide, 0), (x + 2, long)])
+            pygame.draw.polygon(s, ramp[tone + 1], [(x - wide, 0), (x - wide // 3, 0), (x + 1, long - 3)])
+            if r.random() < 0.5 and not 90 < x < 420:
+                pygame.draw.polygon(s, ramp[tone], [(x - wide, 124 + 8 * depth), (x + wide, 124 + 8 * depth),
+                                                    (x - 2, 124 - long)])
+    return s
+
+
 MAKERS = {"storm_sea": _storm_sea, "maw": _maw, "fields": lambda w, h: _plain(w, h, EVENING, MEADOW),
           "rain_road": lambda w, h: _plain(w, h, RAIN_SKY, MUD, rain=True),
           "snowfield": _snowfield, "title": _title, "beach": _beach,
           "beach_fires": lambda w, h: _beach(w, h, fires=2), "forge": _forge,
-          "apothecary": _apothecary}
+          "apothecary": _apothecary,
+          "fire_cave": lambda w, h: _cavern(w, h, EMBERS, [(112, 30, 22), (176, 54, 24), (236, 120, 40)], (255, 218,
+                                                                                                           124), 1),
+          "ice_cave": lambda w, h: _cavern(w, h, BLUE_ICE, [(20, 44, 72), (40, 84, 116), (110, 166, 192)],
+                                           (226, 242, 246), 2)}
 
 
 def backdrop(name, w, h):

@@ -185,12 +185,15 @@ def _volcano(erupting):
     return paint
 
 
+VOLCANO = {"volcano": _volcano(False), "eruption": _volcano(True)}
+HILLS = {*VOLCANO, "fire_cave"}  # the picture carries on behind the cave in its side
+
 interiors.FLOORS.add("grass")
 interiors.FLOOR_MAKERS["grass"] = grass
 tiles.MAKERS.update({
     "grass": grass, "tall_grass": tall_grass, "trail": trail, "stream": stream, "ford": stream,
     "broadleaf": broadleaf, "stone": stone,
-    "volcano": _picture(_volcano(False), lambda s, c: None), "eruption": _picture(_volcano(True), lambda s, c: None),
+    **{name: _picture(paint, lambda s, c: None, names=HILLS) for name, paint in VOLCANO.items()},
 })
 tiles.WHOLE_MAP |= {"volcano", "eruption", "stone", "stream", "ford"}
 tiles.ANIMATED |= {"volcano", "eruption", "stream"}

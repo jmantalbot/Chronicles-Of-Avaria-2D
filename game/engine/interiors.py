@@ -9,6 +9,7 @@ cut edge of its walls, and the rest is black.
 Rooms are painted in full light; `light` then darkens the whole scene down to
 a map's ambient colour, except around hearths, candles, windows and lanterns.
 """
+from functools import partial
 import itertools
 import math
 
@@ -32,8 +33,13 @@ BONE = [(96, 88, 78), (140, 130, 112), (180, 170, 148), (208, 200, 178)]
 CAVE = [(14, 15, 24), (24, 27, 38), (38, 43, 56), (54, 60, 74), (74, 82, 96), (100, 110, 122)]
 NIGHT = [(8, 10, 24), (14, 20, 42), (24, 34, 62), (40, 54, 88), (178, 192, 214)]
 
-FLOORS = {"boards", "dark_boards", "flags", "cave_floor"}
-WALLS = {"log_wall", "oak_wall", "stone_wall", "cave_wall"}
+BASALT = [(14, 11, 16), (28, 21, 26), (44, 34, 38), (62, 48, 50), (86, 66, 62), (116, 88, 76)]
+RIME = [(22, 32, 54), (40, 58, 88), (64, 90, 124), (94, 126, 158), (134, 166, 190), (190, 214, 226)]
+ROCKS = {"cave_floor": CAVE, "cave_wall": CAVE, "basalt": BASALT, "basalt_wall": BASALT, "rime": RIME,
+         "rime_wall": RIME}
+
+FLOORS = {"boards", "dark_boards", "flags", "cave_floor", "basalt", "rime"}
+WALLS = {"log_wall", "oak_wall", "stone_wall", "cave_wall", "basalt_wall", "rime_wall"}
 DAY = ((150, 178, 206), (174, 196, 216), (200, 212, 222), (222, 224, 220))  # sky in a window, top to sill
 ANIMATED = {"hearth", "forge_fire", "table", "bar", "tide_pool", "sea_window", "altar", "candelabra"}
 _pictures = {}
@@ -210,6 +216,7 @@ def _flagstones(s, c):
 
 
 def _cave_floor(s, c):
+    rock = ROCKS[_find(c, FLOORS)]
     wx0, wy0 = c.x * T, c.y * T
     for y in range(T):
         for x in range(T):
@@ -217,22 +224,22 @@ def _cave_floor(s, c):
             a = 0.5 * math.sin(K * (3 * wx + 4 * wy) + 1) + 0.5 * math.sin(K * (7 * wx - 3 * wy))
             a += (_hash(wx // 3, wy // 2, 70) - 0.5) * 0.7
             i = 3 if a > 0.62 else 1 if a < -0.72 else 2
-            s.set_at((x, y), CAVE[i])
+            s.set_at((x, y), rock[i])
     r = rnd("cave-floor", c.x, c.y)
     for _ in range(3):  # wet sheen and pebbles
         x, y = r.randrange(3, 27), r.randrange(3, 28)
         if r.random() < 0.5:
-            fill(s, CAVE[4], x, y, r.randint(2, 5), 1)
-            fill(s, CAVE[1], x + 1, y + 1, 4, 1)
+            fill(s, rock[4], x, y, r.randint(2, 5), 1)
+            fill(s, rock[1], x + 1, y + 1, 4, 1)
         else:
-            fill(s, CAVE[4], x, y, 2, 1)
-            fill(s, CAVE[3], x, y + 1, 3, 1)
-            fill(s, CAVE[0], x, y + 2, 3, 1)
+            fill(s, rock[4], x, y, 2, 1)
+            fill(s, rock[3], x, y + 1, 3, 1)
+            fill(s, rock[0], x, y + 2, 3, 1)
     _floor_shadow(s, c)
 
 
 FLOOR_MAKERS = {"boards": _boards(BOARDS), "dark_boards": _boards(DARK_BOARDS), "flags": _flagstones,
-                "cave_floor": _cave_floor}
+                "cave_floor": _cave_floor, "basalt": _cave_floor, "rime": _cave_floor}
 
 
 def _floor(s, c):
@@ -292,7 +299,7 @@ def _stone_face(s, wx0, Y0):
             s.set_at((x, y), STONE[i])
 
 
-def _cave_face(s, wx0, Y0):
+def _cave_face(s, wx0, Y0, rock=CAVE):
     for y in range(T):
         for x in range(T):
             wx, Y = wx0 + x, Y0 + y
@@ -302,15 +309,17 @@ def _cave_face(s, wx0, Y0):
             i = 4 if a > 0.85 else 3 if a > 0.35 else 2 if a > -0.25 else 1 if a > -0.8 else 0
             if Y < 14 and (Y < 8 or (x + y) % 2):
                 i = max(i - 1, 0)
-            s.set_at((x, y), CAVE[i])
+            s.set_at((x, y), rock[i])
 
 
-FACES = {"log_wall": _log_face, "oak_wall": _oak_face, "stone_wall": _stone_face, "cave_wall": _cave_face}
+FACES = {"log_wall": _log_face, "oak_wall": _oak_face, "stone_wall": _stone_face, "cave_wall": _cave_face,
+         "basalt_wall": partial(_cave_face, rock=BASALT), "rime_wall": partial(_cave_face, rock=RIME)}
 
 
 def _wall(s, c):
     """A wall seen from inside: ceiling beam at the top, skirting at the bottom."""
     kind = _find(c, WALLS)
+    rock = ROCKS.get(kind)
     top = 0
     while c.n(0, top - 1) not in (None, "void"):
         top -= 1
@@ -319,20 +328,20 @@ def _wall(s, c):
     if top == 0:
         for y in range(9):
             for x in range(T):
-                if kind == "cave_wall":
+                if rock:
                     if y < 3 + 3 * _hash((c.x * T + x) // 3, 0, 86):
-                        s.set_at((x, y), CAVE[0])
+                        s.set_at((x, y), rock[0])
                 else:
                     s.set_at((x, y), OAK[(3, 2, 2, 1, 0)[y]] if y < 5 else OAK[0] if (x + y) % 2 or y < 7
                              else s.get_at((x, y)))
     below = c.n(0, 1)
     if below is not None and (below in FLOORS or c.y + 1 < len(c.grid) and Y0 == T):
-        if kind == "cave_wall":
+        if rock:
             for x in range(T):
                 h = 2 + int(3 * _hash((c.x * T + x) // 4, 1, 87))
-                fill(s, CAVE[1], x, T - h, 1, h)
+                fill(s, rock[1], x, T - h, 1, h)
                 if x % 2:
-                    _put(s, x, T - h - 1, CAVE[1])
+                    _put(s, x, T - h - 1, rock[1])
         elif kind == "stone_wall":
             fill(s, STONE[3], 0, T - 6, T, 1)
             fill(s, STONE[1], 0, T - 5, T, 4)
@@ -346,7 +355,7 @@ def _wall(s, c):
 def _void(s, c):
     """Black, with the cut top of the wall where it meets a room."""
     s.fill((0, 0, 0))
-    cave = _find(c, WALLS) == "cave_wall"
+    cave = _find(c, WALLS) in ROCKS
     around = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if c.n(dx, dy) not in (None, "void")]
     if not around:
         return
@@ -1226,6 +1235,8 @@ LIGHTS = {
     "sea_window": (COOL, 300), "casement": (COOL, 60), "casement_day": (DAYLIGHT, 150),
     "clock": (WARM, 54), "chapel_door": (WARM, 40),
 }
+# A pool lights the cave all along its length, not from its middle: (colour, radius) from every third tile.
+POOLS = {"lava": (WARM, 78), "melt": (COOL, 62)}
 _glows = {}
 
 
@@ -1268,6 +1279,8 @@ def light(grid, ambient):
             c = tiles.Ctx(grid, x, y)
             if name == "wall" and tiles._has_window(c):
                 sources.append((WARM, 58, x * T + 16, y * T + 16))
+            elif name in POOLS and (x + 2 * y) % 5 == 0:
+                sources.append((*POOLS[name], x * T + 16, y * T + 16))
             elif name in LIGHTS:
                 i, j, w, h = _region(c)
                 if (i, j) == (0, 0):

@@ -1,6 +1,6 @@
 # Dungeons
 
-**Status:** draft. Nothing here is built. The place, its foes and its story need the author's approval.
+**Status:** built, with two places the author chose instead of the Hinshawt working below: the Hinshawt Volcano (Chapter XI) and the mountain road to the golden bridge (Chapter VII). Both are on the story's path, not optional. ADR 0007 records the rules as built. What follows is the original draft.
 
 ## Goal
 
