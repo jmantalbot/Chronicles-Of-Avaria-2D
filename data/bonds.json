@@ -1,0 +1,8 @@
+{
+  "brothers":       {"name": "Brothers", "with": ["jason", "collin"], "level": 3, "desc": "One arrow and one sword, at the same moment.", "cost": 5, "target": "enemy", "power": 1.2},
+  "best_friends":   {"name": "Best Friends", "with": ["jason", "eric"], "level": 6, "desc": "Back to back, and all the way round.", "cost": 6, "target": "all_enemies", "power": 0.65},
+  "sword_and_word": {"name": "Sword and Word", "with": ["jason", "vithia"], "level": 9, "desc": "Vithia speaks, and Jason's blade burns.", "cost": 7, "target": "enemy", "power": 1.2, "kind": "fire", "ailment": ["burning", 0.8]},
+  "net_and_arrow":  {"name": "Net and Arrow", "with": ["collin", "eric"], "level": 6, "desc": "Eric holds it still. Collin does not miss.", "cost": 6, "target": "enemy", "power": 1, "ailment": ["bound", 0.9]},
+  "burning_arrows": {"name": "Burning Arrows", "with": ["collin", "vithia"], "level": 7, "desc": "Every arrow alight.", "cost": 7, "target": "all_enemies", "power": 0.55, "kind": "fire", "ailment": ["burning", 0.4]},
+  "the_tide":       {"name": "The Tide", "with": ["eric", "vithia"], "level": 8, "desc": "The water comes in, with a trident behind it.", "cost": 7, "target": "all_enemies", "power": 0.6, "kind": "water"}
+}

@@ -114,8 +114,9 @@ class Battle(Scene):
         if "who" in step:  # nobody comes to a duel already beaten
             for m in self.party:
                 m.restore_all()
-        self.enemies = [make_enemy(e) for e in enemy_ids]
-        self._name_duplicates()
+        for m in self.state.party:
+            rules.settle(m)
+        self.face(enemy_ids)
         self.on_defeat = on_defeat
 
         self.messages = deque()
@@ -147,6 +148,12 @@ class Battle(Scene):
 
         names = " and ".join(e.name for e in self.enemies)
         self.say([(f"{names} {'appears' if len(self.enemies) == 1 else 'appear'}!", [])])
+
+    def face(self, enemy_ids):
+        self.enemies = [make_enemy(e) for e in enemy_ids]
+        for e in self.enemies:
+            e.seen = self.state.known.setdefault(e.id, [])  # what is learned here is remembered
+        self._name_duplicates()
 
     def _name_duplicates(self):
         counts = {}
@@ -232,14 +239,21 @@ class Battle(Scene):
         while True:
             if not self.queue:
                 everyone = [c for c in self.party + self.enemies if c.alive]
-                self.queue = sorted(everyone, key=lambda c: c.spd + random.random(), reverse=True)
+                self.queue = sorted(everyone, key=lambda c: rules.now(c, "spd") + random.random(), reverse=True)
             self.actor = self.queue.pop(0)
             if self.actor.alive and (self.actor.is_enemy or self.actor in self.party):
                 break
-        self.actor.guarding = False
+        results, able = rules.begin_turn(self.actor)
+        self.after_messages = self.take_turn if able else self.next_turn
+        if results:
+            self.say(results)
+        else:
+            self.after_messages()
+
+    def take_turn(self):
         if self.actor.is_enemy:
             self.after_messages = self.next_turn
-            self.say(rules.enemy_turn(self.actor, self.party), intent=("melee", None))
+            self.say(rules.enemy_turn(self.actor, self.party, self.enemies), intent=("melee", None))
         else:
             self.open_commands()
 
@@ -269,8 +283,12 @@ class Battle(Scene):
             self.after_messages = self.open_commands
             return self.say([(line, []) for line in self.lessons[0]["say"]], wait=True)
         options = {"Fight": True, "Defend": True}
+        if all(e.down for e in self.enemies if e.alive):
+            options = {"Rush": True, **options}
         if self.actor.skills:
             options["Skills"] = True
+        if not self.sparring and rules.bonds(self.actor, self.party):
+            options["Bond"] = True
         if self.actor.spells:
             options["Eldera"] = True
         options["Item"] = bool(self.state.items)
@@ -287,13 +305,20 @@ class Battle(Scene):
         if self.lessons:
             self.lessons.pop(0)
             self.taught = False
-        self.after_messages = self.next_turn
+        self.after_messages = self.after_act
         self.cast = False
         self.say(results, intent=intent)
 
+    def after_act(self):
+        """Whoever knocks a foe down acts again at once."""
+        again, self.actor.again = self.actor.again, False
+        if again and self.actor.alive and not self.sparring and any(e.alive for e in self.enemies):
+            self.after_messages = self.open_commands
+            return self.say([(f"{self.actor.name} has an opening!", [])])
+        self.next_turn()
+
     def reinforce(self):
-        self.enemies = [make_enemy(e) for e in self.losing["then"]]
-        self._name_duplicates()
+        self.face(self.losing["then"])
         self.queue = []
         self.gone.clear()
         self.popups.clear()
@@ -401,6 +426,14 @@ class Battle(Scene):
         choice = self.menu.options[index]
         if choice == "Fight":
             self.choose_target("enemy", ("fight", None))
+        elif choice == "Rush":
+            self.act(rules.rush(self.party, self.enemies), self.blow())
+        elif choice == "Bond":
+            pairs = rules.bonds(self.actor, self.party)
+            known = [data.load("bonds")[b] for b, _ in pairs]
+            able = [data.load("bonds")[b]["cost"] <= min(self.actor.mp, partner.mp) for b, partner in pairs]
+            self.sub = ("bond", pairs, ui.Menu([f"{b['name']}  {b['cost']} MP" for b in known], able))
+            self.mode = "submenu"
         elif choice == "Defend":
             self.act(rules.defend(self.actor))
         elif choice == "Skills":
@@ -443,20 +476,32 @@ class Battle(Scene):
             self.swap_in(out, chosen)
             self.act([(f"{out.name} falls back, and {chosen.name} steps in!", [])])
         elif kind == "eldera":
-            target = data.eldera()[chosen]["target"]
-            if target == "all_enemies":
-                self.act(rules.speak(self.actor, chosen, [e for e in self.enemies if e.alive]), self.word(chosen))
-            else:
-                self.choose_target(target, ("eldera", chosen))
+            self.aim(data.eldera()[chosen], (kind, chosen))
         elif kind == "skill":
-            target = data.skills()[chosen]["target"]
-            if target == "all_enemies":
-                foes = [e for e in self.enemies if e.alive]
-                self.act(rules.use_skill(self.actor, chosen, foes), self.blow())
-            else:
-                self.choose_target(target, ("skill", chosen))
+            self.aim(data.skills()[chosen], (kind, chosen))
+        elif kind == "bond":
+            self.aim(data.load("bonds")[chosen[0]], (kind, chosen))
         else:
             self.choose_target("ally", ("item", chosen))
+
+    def aim(self, move, pending):
+        """Moves for everyone on a side go off at once; the rest need someone chosen."""
+        everyone = {"all_enemies": self.enemies, "all_allies": self.party}.get(move["target"])
+        if everyone:
+            self.carry_out(pending, [c for c in everyone if c.alive])
+        else:
+            self.choose_target(move["target"], pending)
+
+    def carry_out(self, pending, targets):
+        kind, what = pending
+        if kind == "skill":
+            blow = "power" in data.skills()[what]
+            self.act(rules.use_skill(self.actor, what, targets), self.blow() if blow else ("aid", None))
+        elif kind == "bond":
+            bond, partner = what
+            self.act(rules.use_bond(self.actor, partner, bond, targets), self.blow())
+        else:
+            self.act(rules.speak(self.actor, what, targets), self.word(what))
 
     def choose_target(self, side, pending):
         self.pending = pending
@@ -480,12 +525,10 @@ class Battle(Scene):
         kind, what = self.pending
         if kind == "fight":
             self.act(rules.attack(self.actor, target), self.blow())
-        elif kind == "skill":
-            self.act(rules.use_skill(self.actor, what, [target]), self.blow())
-        elif kind == "eldera":
-            self.act(rules.speak(self.actor, what, [target]), self.word(what))
-        else:
+        elif kind == "item":
             self.act(rules.use_item(self.actor, what, target, self.state.items), ("aid", None))
+        else:
+            self.carry_out(self.pending, [target])
 
     def blow(self):
         return "bow" if self.actor.look.get("bow") else "melee", None
@@ -508,7 +551,9 @@ class Battle(Scene):
         striking = self.move and self.move.actor is c
         pose = self.move.pose() if striking else "hurt" if c in self.hurt or c in self.dying else "idle"
         if c.is_enemy:
-            if pose == "idle" and math.sin(self.t * 2.6 + self.enemies.index(c) * 2) > 0.2:
+            if pose == "idle" and c.down:
+                pose = "hurt"
+            elif pose == "idle" and math.sin(self.t * 2.6 + self.enemies.index(c) * 2) > 0.2:
                 pose = "breathe"
             return art.enemy(c.sprite, {"ready": "windup", "follow": "strike", "cast": "windup"}.get(pose, pose))
         if not c.alive and c not in self.hurt and c in self.shown and self.shown[c] <= 0:
@@ -602,6 +647,7 @@ class Battle(Scene):
             for i, e in enumerate(foes):
                 y = r.y + 8 + i * 26
                 ui.text(surf, e.name, (r.x + 12, y))
+                self.draw_tags(surf, e, r.right - 10, y + 6, "right")
                 ui.bar(surf, (r.x + 12, y + 17, 190, 6), self.shown.get(e, e.hp) / e.max_hp, settings.COLOR_HP)
         panel = ui.box(surf, (W - 294, 8, 286, 14 + 26 * len(self.party)))
         for i, m in enumerate(self.party):
@@ -610,10 +656,35 @@ class Battle(Scene):
             if m is self.actor:
                 color = settings.COLOR_HILITE
             ui.text(surf, m.name, (panel.x + 12, y), color)
+            self.draw_tags(surf, m, panel.x + 12, y + 16)
             hp = self.shown.get(m, m.hp)
             self.gauge(surf, panel.x + 84, y, "HP", hp, m.max_hp, settings.COLOR_HP)
             if m.max_mp:
                 self.gauge(surf, panel.x + 184, y, "MP", m.mp, m.max_mp, settings.COLOR_MP)
+
+    def draw_weaknesses(self, surf, e, x, y):
+        """Only what the party has found out by trying."""
+        kinds = data.load("conditions")["kinds"]
+        weak = [kinds[k] for k in e.seen if k in e.weak]
+        resist = [kinds[k] for k in e.seen if k in e.resist]
+        if weak:
+            ui.text(surf, "Weak: " + ", ".join(weak), (x, y), settings.COLOR_HILITE)
+        if resist:
+            ui.text(surf, "Resists: " + ", ".join(resist), (x, y + 20), settings.COLOR_DIM)
+        if not weak and not resist:
+            ui.text(surf, "No weakness found yet.", (x, y), settings.COLOR_DIM)
+
+    def draw_tags(self, surf, c, x, y, align="left"):
+        """What ails or helps someone, in small letters."""
+        words = data.load("conditions")
+        tags = [("DOWN", settings.COLOR_HILITE)] if c.down else []
+        tags += [(words["ailments"][a]["tag"], settings.COLOR_BAD) for a in c.ailments]
+        tags += [(words["boosts"][s][1] + ("+" if by > 0 else "-"), settings.COLOR_HP if by > 0 else settings.COLOR_BAD)
+                 for s, (by, _) in c.boosts.items()]
+        if align == "right":
+            x -= sum(ui.text_width(t, 1) + 5 for t, _ in tags)
+        for tag, color in tags:
+            x += ui.text(surf, tag, (x, y), color, scale=1) + 5
 
     def gauge(self, surf, x, y, label, left, most, color):
         """A number over its bar, with its name in front."""
@@ -628,14 +699,19 @@ class Battle(Scene):
             line = self.messages[0][0] if self.messages else ""
         elif self.mode == "target":
             line = f"Target: {self.targets[self.target_index].name}"
-        elif self.mode == "submenu" and self.sub[0] == "skill":
-            line = data.skills()[self.sub[1][self.sub[2].index]]["desc"]
+        elif self.mode == "submenu" and self.sub[0] in ("skill", "eldera", "bond"):
+            kind, ids, menu = self.sub
+            chosen = ids[menu.index]
+            line = (data.load("bonds")[chosen[0]] if kind == "bond" else
+                    {"skill": data.skills, "eldera": data.eldera}[kind]()[chosen])["desc"]
         else:
             line = f"What will {self.actor.name} do?"
         menu = self.menu if self.mode == "command" else self.sub[2] if self.mode == "submenu" else None
         width = max(150, max(ui.text_width(o) for o in menu.options) + 44) if menu else 0
         for i, part in enumerate(ui.wrap(line, r.w - 40 - width)[:3]):
             ui.text(surf, part, (r.x + 18, r.y + 12 + i * 20))
+        if self.mode == "target" and self.targets[self.target_index].is_enemy:
+            self.draw_weaknesses(surf, self.targets[self.target_index], r.x + 18, r.y + 32)
         if self.mode == "command" and self.actor.weapon:
             ui.text(surf, data.weapons()[self.actor.weapon]["name"], (r.x + 18, r.y + 40), settings.COLOR_HILITE)
         if menu:

@@ -57,6 +57,9 @@ levels, swords, bag and story as they would be by then, and plays that scene. A 
 - **The Cliffs of Mantaria and Macafir:** Chapters XIV to XIX. *Ircta* and its flood, flying off the cliffs, the cave
   of the Eight Paths and its two trials (stand still when the Voice tells you to), and the owls' city in the great
   cedar, where their king gives Jason a shield. The demo ends on the road to Liva.
+- **Skills:** every foe has weak points to find. Hit one with a skill and it goes down, and
+  you act again; put them all down and everyone rushes in. Bonds are moves for two. Only
+  pressing Fight will lose. See `docs/decisions/0005-battle-skills.md`.
 - **Battles:** Jason and Collin take turns by speed. Fight, Defend, Skills, Eldera (spells),
   Item, Flee. Skills cost **MP** and need enough of it.
   Speaking the Lingua Eldera costs **MP**. When MP runs out, the word draws

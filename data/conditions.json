@@ -1,0 +1,11 @@
+{
+  "kinds": {"cut": "Cuts", "pierce": "Points", "blunt": "Blunt blows", "fire": "Fire", "water": "Water", "wind": "Wind", "earth": "Earth"},
+  "boosts": {"atk": ["Strength", "STR"], "defn": ["Guard", "GRD"], "spd": ["Speed", "SPD"]},
+  "ailments": {
+    "poisoned": {"tag": "POISON", "turns": 3, "harm": 0.06, "caught": "{name} is poisoned!", "hurts": "The poison works on {name}."},
+    "burning":  {"tag": "BURN",   "turns": 3, "harm": 0.06, "caught": "{name} is burning!", "hurts": "{name} burns."},
+    "bleeding": {"tag": "BLEED",  "turns": 3, "harm": 0.06, "caught": "{name} is bleeding!", "hurts": "{name} bleeds."},
+    "bound":    {"tag": "BOUND",  "turns": 1, "stops": 1.0, "caught": "{name} is held fast!", "lost": "{name} can't get free!"},
+    "afraid":   {"tag": "FEAR",   "turns": 3, "stops": 0.5, "caught": "{name} is afraid!", "lost": "{name} is too frightened to move!"}
+  }
+}

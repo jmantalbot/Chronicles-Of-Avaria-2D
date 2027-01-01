@@ -1,5 +1,11 @@
 {
-  "ampta":    {"name": "Ampta",    "meaning": "Fire",     "cost": 4, "target": "enemy",       "power": 16, "element": "fire"},
-  "ircta":    {"name": "Ircta",    "meaning": "Water",    "cost": 7, "target": "all_enemies", "power": 10, "element": "water"},
-  "na_deylo": {"name": "Na Deylo", "meaning": "End pain", "cost": 5, "target": "ally",        "heal": 30}
+  "ampta":    {"name": "Ampta", "meaning": "Fire", "desc": "Fire, on one foe. It may keep burning.", "cost": 4, "target": "enemy", "power": 16, "element": "fire", "ailment": ["burning", 0.3]},
+  "ircta":    {"name": "Ircta", "meaning": "Water", "desc": "Water, over every foe.", "cost": 7, "target": "all_enemies", "power": 10, "element": "water"},
+  "na_deylo": {"name": "Na Deylo", "meaning": "End pain", "desc": "End pain. Heals one of us.", "cost": 5, "target": "ally", "heal": 30},
+  "terra":    {"name": "Terra", "meaning": "Earth", "desc": "Earth. It is thrown up under one foe.", "cost": 5, "target": "enemy", "power": 20, "element": "earth"},
+  "venta":    {"name": "Venta", "meaning": "Wind", "desc": "Wind, through every foe.", "cost": 7, "target": "all_enemies", "power": 10, "element": "wind"},
+  "trepida":  {"name": "Trepida", "meaning": "Cower", "desc": "Cower. Frightened foes may lose their turns.", "cost": 7, "target": "all_enemies", "ailment": ["afraid", 0.6]},
+  "vaianta":  {"name": "Vaianta", "meaning": "Courage", "desc": "Courage. Raises everyone's strength.", "cost": 8, "target": "all_allies", "boost": {"atk": 1}},
+  "savedar":  {"name": "Savedar", "meaning": "Save", "desc": "Save. Heals everyone, and ends what ails them.", "cost": 12, "target": "all_allies", "heal": 25, "cure": true},
+  "serpent":  {"name": "Serpent", "meaning": "Snake", "desc": "Snake. It crushes one foe, and holds it.", "cost": 7, "target": "enemy", "power": 14, "element": "earth", "ailment": ["bound", 0.7]}
 }
