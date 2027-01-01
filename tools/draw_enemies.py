@@ -1046,10 +1046,447 @@ def ziz(f):
     f.stroke(LINE, (-14, 122), (-2, 127), r=1)
 
 
+EMBER = ("ff9a3c", "d85a22")
+GLOW = "ffd478"
+LUNGE = {"breathe": (0, 3), "windup": (-16, 12), "strike": (30, -12), "hurt": (-16, 2)}  # whatever flies
+
+
+def bat(f, fur=("5a4a50", "3d3138"), skin=("8a4636", "5f2c26"), eye="ffb040", dust="ff9a3c"):
+    """A bat of the fire caves, its wings singed at the edges."""
+    f.size = 0.75
+    dx, dy = LUNGE.get(f.pose, (0, 0))
+    lift = {"breathe": -10, "windup": 26, "strike": -16, "hurt": 12}.get(f.pose, 6)
+    f.move = lambda x, y: (x + dx, y + dy)
+    for side in (-1, 1):
+        def w(x, y, side=side):
+            return side * x, 62 + y + lift * (x / 70)
+        f.part(skin, f.poly(w(6, 12), w(24, 34), w(38, 30), w(74, 40), w(82, 22), w(76, -14), w(66, 0), w(56, -20),
+                            w(46, -4), w(34, -20), w(24, -4), w(8, -8)), shade=3)
+        for tip in ((76, -12), (56, -18), (34, -18)):
+            f.stroke(skin[1], w(38, 29), w(*tip), r=0.9)
+        for x, y in ((74, -8), (55, -13), (33, -13)):
+            f.mark(dust, f.oval(*w(x, y), 3, 4))
+        f.part(fur, f.limb((*w(8, 10), 4.5), (*w(24, 31), 3.5), (*w(38, 30), 3)), f.limb((*w(38, 30), 2.6),
+                                                                                        (*w(74, 40), 1.4)), shade=2)
+        f.part(BONE, f.poly(w(36, 32), w(40, 42), w(42, 31)), shade=1)
+    for x in (-6, 8):
+        f.part(skin, f.limb((x, 42, 2), (x + 1, 34, 1.6)), shade=1)
+    f.part(fur, f.blob((-14, 62), (-10, 78), (4, 82), (16, 74), (16, 56), (4, 42), (-9, 46)), shade=4)
+    for x, y in ((-6, 60), (2, 54), (6, 62), (-2, 50)):
+        f.stroke(fur[1], (x - 3, y + 2), (x, y - 2), (x + 3, y + 2), r=0.6)
+    for x, tip in ((-8, -16), (14, 22)):
+        f.part(fur, f.poly((x - 6, 84), (tip, 108), (x + 9, 86)), shade=3)
+        f.mark(skin[0], f.poly((x - 2, 86), (tip + 1, 102), (x + 5, 87)))
+    f.part(fur, f.blob((-14, 82), (-6, 94), (10, 95), (21, 86), (20, 74), (6, 68), (-9, 72)), shade=3)
+    for x in (-6, 10):
+        f.box(x, 90, 7, 6, "2a1510")
+        f.box(x + 1, 89, 5, 4, eye)
+        f.box(x + 3, 89, 2, 4, "2a1510")
+    f.part(skin, f.poly((3, 84), (7, 87), (11, 84), (10, 80), (4, 80)), shade=1)
+    f.part(("8c2f35", "6a1f28"), f.poly((-2, 78), (16, 78), (12, 67 if f.pose == "strike" else 73), (2, 71)), shade=1)
+    for x in (1, 11):
+        f.box(x, 78, 2, 4, BONE[0])
+
+
+def salamander(f, skin=("4a3c44", "322832"), belly=("e0813a", "a8501f"), spot=EMBER[0], queen=False):
+    """Low and broad, with fire showing through its back as if through a grate."""
+    head, fore = f.prowl(-30, 24, 30)
+    far = (skin[1], "241c24")
+    tail = curve([(-34, 24, 11), (-56, 16, 9), (-76, 15, 6.5), (-90, 24, 4), (-88, 36, 1.5)])
+    f.part(skin, f.limb(*tail, smooth=False), shade=3)
+    for x, y, r in tail[2:-4:4]:
+        f.mark(spot, f.oval(x, y + r * 0.35, 2.6, 2))
+    paw(f, far, (-14, 22, 7), (-22, 14, 5), (-18, 4, 4.5))
+    with f.turn((32, 20), fore * 0.6):
+        paw(f, far, (32, 20, 7), (40, 13, 5), (38, 4, 4.5))
+    f.part(skin, f.blob((-46, 26), (-34, 38), (-8, 42), (18, 43), (36, 38), (40, 24), (26, 12), (-6, 9), (-34, 12)),
+           shade=4, under=4)
+    f.mark(belly[0], f.poly((-44, 14), (-20, 15), (10, 15), (40, 20), (40, 4), (-44, 4)))
+    for x, y, r in ((-32, 30, 3.5), (-19, 34, 4.5), (-4, 35, 5), (12, 36, 4.5), (26, 33, 3.5), (-24, 23, 2.5),
+                    (-10, 25, 3), (6, 26, 3)):
+        f.mark(spot, f.oval(x, y, r, r * 0.8))
+        f.mark(GLOW, f.oval(x - 0.6, y + 0.6, r * 0.5, r * 0.4))
+    sails = ((-30, 37, 12), (-16, 41, 16), (0, 42, 18), (15, 42, 15), (28, 39, 11))
+    for x, y, tall in sails if queen else ():
+        f.part(EMBER, f.poly((x - 7, y - 3), (x - 9, y + tall), (x - 3, y + tall * 0.6), (x + 1, y + tall * 1.25),
+                             (x + 4, y + tall * 0.55), (x + 8, y + tall * 0.8), (x + 7, y - 3)), shade=2)
+        f.mark(GLOW, f.poly((x - 4, y - 3), (x - 3, y + tall * 0.4), (x + 1, y + tall * 0.7), (x + 4, y - 3)))
+    paw(f, skin, (-30, 24, 10), (-40, 15, 6), (-36, 4, 5))
+    with f.turn((20, 24), fore * 0.6):
+        paw(f, skin, (20, 24, 9), (25, 14, 6), (21, 4, 5))
+    gape = {"strike": 13, "windup": 5, "hurt": 6}.get(f.pose, 0)
+    with f.turn((32, 32), head * 0.7 + (10 if gape else 0)):
+        if queen:
+            for (x, y), tip in (((36, 44), (20, 72)), ((43, 46), (34, 82)), ((51, 46), (52, 80))):
+                f.part(BONE, f.poly((x - 5, y), tip, (x + 5, y)), shade=2)
+        if gape:
+            f.part(("8c2f35", "6a1f28"), f.poly((40, 30), (76, 31), (72, 26 - gape), (40, 22)))
+            f.mark(EMBER[0], f.oval(52, 26 - gape / 3, 9, 5))
+            f.mark(GLOW, f.oval(49, 26 - gape / 3, 5, 3))
+        f.part(belly, f.poly((32, 30), (76, 29 - gape), (74, 23 - gape), (58, 18 - gape), (36, 17)), shade=3)
+        f.part(skin, f.blob((24, 32), (30, 46), (46, 50), (64, 45), (80, 37), (79, 30), (58, 28), (32, 26)), shade=3,
+               under=3)
+        for x, y in ((34, 41), (41, 36), (30, 34)):
+            f.mark(spot, f.oval(x, y, 2.6, 2))
+        f.part(skin, f.oval(52, 48, 7, 6), shade=2)
+        f.box(50, 52, 6, 6, "2a1510")
+        f.box(51, 51, 4, 4, GLOW)
+        f.box(53, 51, 2, 4, "2a1510")
+        f.box(75, 38, 2, 2, "2a1510")
+        if not gape:
+            f.stroke(LINE, (40, 29), (58, 29), (78, 32), r=0.5)
+
+
+def ember_queen(f):
+    f.size = 1.5
+    salamander(f, ("5a2c30", "3b1b22"), ("f2b04a", "c0742a"), GLOW, queen=True)
+
+
+def stoneback(f, rock=("6b6064", "484046"), skin=("8c6a52", "634737"), old=False):
+    """A tortoise that has carried the mountain so long it has become part of it."""
+    head, fore = f.prowl(-26, 22, 50)
+    lava = EMBER[0]
+    f.part(skin, f.poly((-42, 22), (-60, 14), (-40, 12)), shade=2)
+    for x in (-18, 34):
+        f.part((skin[1], "4a3429"), f.poly((x - 8, 24), (x + 8, 24), (x + 9, 0), (x - 9, 0)), shade=3)
+    reach = {"strike": 14, "windup": -16, "hurt": -10}.get(f.pose, 0)
+    gape = {"strike": 7, "windup": 2, "hurt": 4}.get(f.pose, 0)
+    with f.turn((34, 30), head * 0.5):
+        hx, hy = 62 + reach, 38
+        f.part(skin, f.limb((26, 26, 11), (44 + reach * 0.5, 30, 9), (hx - 2, hy - 2, 9)), shade=3)
+        for x in (40, 47):
+            f.stroke(skin[1], (x + reach * 0.5, 38), (x + 2 + reach * 0.5, 22))
+        if gape:
+            f.part(("8c2f35", "6a1f28"), f.poly((hx, hy - 2), (hx + 15, hy - 1), (hx + 11, hy - 6 - gape), (hx,
+                                                                                                            hy - 9)))
+        f.part(skin, f.poly((hx - 6, hy - 4), (hx + 14, hy - 4 - gape), (hx + 10, hy - 10 - gape), (hx - 6, hy - 11)),
+               shade=2)
+        f.part(skin, f.poly((hx - 11, hy), (hx - 8, hy + 11), (hx + 6, hy + 12), (hx + 15, hy + 5), (hx + 18, hy - 6),
+                            (hx + 11, hy - 3), (hx - 9, hy - 5)), shade=3)
+        f.box(hx + 3, hy + 8, 5, 5, "2a1510")
+        f.box(hx + 4, hy + 7, 3, 3, GLOW)
+        f.stroke(LINE, (hx, hy + 10), (hx + 10, hy + 7), r=0.9)
+    dome = ((-50, 20), (-52, 36), (-42, 54), (-28, 66), (-8, 74), (12, 72), (30, 62), (42, 46), (46, 30), (40, 20))
+    f.part(rock, f.poly(*dome), shade=6, under=4)
+    f.mark(rock[1], f.poly((-52, 27), (46, 29), (46, 16), (-52, 16)))
+    cracks = (((-50, 30), (-34, 34), (-18, 30), (2, 34), (22, 30), (46, 33)), ((-34, 34), (-30, 50), (-40, 56)),
+              ((-30, 50), (-10, 56), (-8, 74)), ((-10, 56), (4, 48), (2, 34)), ((4, 48), (22, 54), (30, 62)),
+              ((22, 54), (28, 42), (22, 30)))
+    for line in cracks:
+        f.stroke(EMBER[1], *line, r=2.2)
+    for line in cracks:
+        f.stroke(lava, *line, r=1.2)
+        f.stroke(GLOW, *line, r=0.4)
+    spikes = ((-36, 58, 12), (-20, 68, 14), (-2, 72, 15), (17, 69, 13), (33, 58, 11))
+    for x, y, tall in spikes:
+        tall = tall * 1.4 if old else tall * 0.7
+        f.part(rock, f.poly((x - 7, y - 2), (x - 2 + x * 0.12, y + tall), (x + 7, y - 3)), shade=3)
+    if old:
+        for x, y in ((-34, 62), (18, 73)):  # smoke and fire from a cracked shell
+            f.part(EMBER, f.poly((x - 5, y), (x - 6, y + 13), (x - 1, y + 8), (x + 2, y + 21), (x + 5, y + 7),
+                                 (x + 6, y)), shade=2)
+            f.mark(GLOW, f.poly((x - 3, y), (x + 1, y + 11), (x + 3, y)))
+    for x in (-34, 18):
+        with f.turn((x, 24), fore * 0.5 if x > 0 else 0):
+            f.part(skin, f.poly((x - 11, 26), (x + 10, 26), (x + 11, 0), (x - 11, 0)), shade=3)
+            for i in range(3):
+                f.box(x - 6 + i * 6, 4, 3, 4, BONE[0])
+
+
+def furnaceback(f):
+    """So old that the fire has come through."""
+    f.size = 1.5
+    stoneback(f, ("57494e", "392f36"), ("9a5a40", "6a3a2b"), old=True)
+
+
+def crawler(f):
+    """A centipede as long as a man, plated like a stove, with the fire still in it."""
+    dx, dy = {"breathe": (0, 3), "windup": (-14, 10), "strike": (30, -22), "hurt": (-16, -4)}.get(f.pose, (0, 0))
+    plate, under, leg = ("54414a", "372a32"), EMBER, EMBER
+    spine = curve([(-78, 10, 5), (-58, 15, 8), (-36, 13, 10), (-12, 16, 11), (6, 30, 11), (10 + dx * 0.4,
+                                                                                           50 + dy * 0.5, 11),
+                   (22 + dx, 68 + dy, 10)], steps=4)
+    for i, (x, y, r) in enumerate(spine[1:-2:2]):
+        kick = 3 if (i + ENEMY_POSES.index(f.pose)) % 2 else -2
+        if i < 7:
+            f.part(leg, f.limb((x, y, 2), (x + kick + 5, y + 7 - r, 1.6), (x + kick + 8, 0, 1)), shade=1)
+        else:
+            f.part(leg, f.limb((x + 4, y, 2), (x + r + 9, y + 3 + kick, 1.6), (x + r + 15, y - 6, 0.9)), shade=1)
+    for i, (x, y, r) in enumerate(spine):
+        f.part(plate, f.oval(x, y, r, r), shade=3)
+        nx, ny, _ = spine[min(i + 1, len(spine) - 1)]
+        px, py, _ = spine[max(i - 1, 0)]
+        n = math.hypot(nx - px, ny - py) or 1
+        ux, uy = (ny - py) / n, -(nx - px) / n  # toward its belly
+        f.mark(under[0], f.oval(x + ux * r * 0.9, y + uy * r * 0.9, r * 0.55, r * 0.55))
+        if i % 2:
+            f.mark(EMBER[0], f.oval(x - ux * r * 0.35, y - uy * r * 0.35, 1.8, 1.8))
+    x, y, _ = spine[-1]
+    for tip in ((26, 30), (36, 20)):
+        f.part(leg, f.limb((x + 4, y + 7, 1.6), (x + tip[0] * 0.5, y + tip[1], 1.2), (x + tip[0], y + tip[1] + 2, 0.8)),
+               shade=1)
+    wide = 7 if f.pose in ("strike", "windup") else 2
+    for up in (1, -1):
+        f.part(BONE, f.poly((x + 8, y - 3 + up * 3), (x + 18, y - 3 + up * (6 + wide)), (x + 27,
+                                                                                         y - 4 + up * wide * 0.4),
+                            (x + 17, y - 3 + up * 2)), shade=1)
+    f.part(plate, f.blob((x - 11, y), (x - 6, y + 11), (x + 7, y + 11), (x + 15, y + 3), (x + 12, y - 8), (x - 4,
+                                                                                                           y - 10)),
+           shade=3)
+    f.box(x + 5, y + 6, 5, 5, "2a1510")
+    f.box(x + 6, y + 5, 3, 3, GLOW)
+
+
+def cracks(f, *lines, r=1.3):
+    """Fire showing through the last piece."""
+    for color, wide in ((EMBER[1], r + 1), (EMBER[0], r), (GLOW, r * 0.35)):
+        for line in lines:
+            f.stroke(color, *line, r=wide)
+
+
+def flame(f, x, y, tall, wide=7):
+    """A tongue of fire standing on (x, y)."""
+    f.part(EMBER, f.poly((x - wide, y), (x - wide - 2, y + tall * 0.6), (x - wide * 0.3, y + tall * 0.45),
+                         (x + 1, y + tall), (x + wide * 0.6, y + tall * 0.4), (x + wide, y + tall * 0.65),
+                         (x + wide, y)), shade=2)
+    f.mark(GLOW, f.poly((x - wide * 0.5, y), (x - wide * 0.4, y + tall * 0.3), (x + 1, y + tall * 0.6),
+                        (x + wide * 0.5, y)))
+
+
+def cinder_hound(f):
+    """Burnt black, with its back still alight."""
+    f.size = 1.1
+    wolf(f, ("4a3b40", "32272d"), ("35292f", "241b21"), ("f09a44", "c9642a"), eye=GLOW, mane=EMBER)
+
+
+def lava_crab(f):
+    """A crab as broad as a cart, its shell still cooling."""
+    dx, dy = {"breathe": (0, 2), "windup": (-12, -4), "strike": (18, 2), "hurt": (-14, -3)}.get(f.pose, (0, 0))
+    f.move = lambda x, y: (x + dx * min(1, y / 20), y + dy * min(1, y / 20))
+    rock, joint = ("5a4a50", "3b3036"), ("e0813a", "a8501f")
+    reach, lift = {"windup": (-8, 20), "strike": (16, -4), "hurt": (-4, 8)}.get(f.pose, (0, 4))
+    for side in (-1, 1):
+        for i, (knee, foot) in enumerate(((46, 56), (56, 70), (62, 84))):
+            f.part(joint, f.limb((side * 30, 24, 4.5), (side * knee, 36 - i * 7, 3.6)), shade=1)
+            f.part(rock, f.limb((side * knee, 36 - i * 7, 4), (side * foot, 0, 1.6)), shade=2)
+    f.part(rock, f.blob((-46, 28), (-40, 46), (-20, 58), (4, 61), (28, 56), (44, 44), (47, 28), (26, 14), (-26, 14)),
+           shade=5, under=4)
+    f.mark(joint[0], f.poly((-50, 22), (50, 22), (50, 8), (-50, 8)))
+    cracks(f, ((-42, 34), (-24, 38), (-8, 32), (10, 38), (28, 32), (44, 36)), ((-24, 38), (-18, 52)),
+           ((10, 38), (6, 50), (14, 58)), ((28, 32), (32, 48)))
+    for x, y, tall in ((-26, 53, 12), (-8, 58, 15), (12, 58, 14), (30, 51, 11)):
+        f.part(rock, f.poly((x - 7, y - 3), (x, y + tall), (x + 7, y - 3)), shade=3)
+    for x in (4, 20):
+        f.part(joint, f.limb((x, 24, 2.4), (x + 3, 36, 2)), shade=1)
+        f.part(rock, f.oval(x + 3, 38, 5, 5), shade=2)
+        f.box(x + 2, 41, 5, 5, "2a1510")
+        f.box(x + 3, 40, 3, 3, GLOW)
+    for x in (2, 9, 16, 23):
+        f.part(BONE, f.poly((x - 2, 17), (x + 3, 17), (x, 10)), shade=1)
+    for side, grow in ((-1, 0.8), (1, 1.15)):
+        x, y = side * 62 + (reach if side > 0 else reach * 0.4), 42 + lift
+        f.part(joint, f.limb((side * 36, 28, 6), (side * 54, 28, 6), (x, y - 8, 6)), shade=2)
+        gape = 9 if f.pose in ("windup", "hurt") else 3
+        for up in (1, -1):
+            f.part(rock, f.poly(*[(x + px * grow, y + (py * up + gape * up * 0.5) * grow) for px, py in
+                                  ((-10, 0), (-9, 12), (4, 17), (18, 13), (30, 2), (16, 4), (6, 0))]), shade=3)
+        f.part(rock, f.oval(x - 6 * grow, y, 9 * grow, 11 * grow), shade=3)
+        cracks(f, ((x - 12 * grow, y - 4), (x - 5 * grow, y + 2), (x + 1, y - 5)), r=0.9)
+
+
+def lava_eel(f):
+    """Up out of the lava, as long as a boat. Nobody has seen the other end of it."""
+    dx, dy = {"breathe": (0, 3), "windup": (-22, 8), "strike": (34, -18), "hurt": (-20, -6)}.get(f.pose, (0, 0))
+    f.move = lambda x, y: (x + dx * max(0, y / 84) ** 1.4, y + dy * max(0, y / 84))
+    hide, belly = ("56383c", "38242a"), ("f09a44", "c9642a")
+    f.part(hide, f.limb((-78, -8, 9), (-66, 20, 9), (-50, 22, 8), (-42, -8, 9)), shade=3)  # a coil further back
+    cracks(f, ((-72, 8), (-64, 18), (-52, 20), (-45, 8)), r=0.9)
+    spine = curve([(-26, -14, 18), (-32, 20, 17), (-18, 50, 15), (6, 74, 13), (26, 80, 12)])
+    for x, y, r in spine[3:-3:5]:
+        flame(f, x - r * 0.8, y + r * 0.45, 20, 6)
+    f.part(hide, f.limb(*spine), shade=4, under=3)
+    f.mark(belly[0], f.limb(*[(x + r * 0.95, y - r * 0.55, r * 0.5) for x, y, r in spine]))
+    for x, y, r in spine[2:-2:3]:
+        f.stroke(belly[1], (x + r * 0.5, y - r * 0.2), (x + r * 1.2, y - r * 0.6), r=0.6)
+        f.mark(EMBER[0], f.oval(x - r * 0.35, y + r * 0.2, 2.4, 2.4))
+        f.mark(GLOW, f.oval(x - r * 0.35, y + r * 0.25, 1.1, 1.1))
+    gape = {"strike": 15, "windup": 9, "hurt": 9}.get(f.pose, 4)
+    f.part(("8c2f35", "6a1f28"), f.poly((26, 84), (62, 84), (58, 74 - gape), (26, 70)), shade=2)
+    f.mark(EMBER[0], f.oval(34, 78 - gape / 3, 9, 5))
+    f.part(hide, f.poly((18, 76), (34, 72), (60, 78 - gape), (62, 72 - gape), (44, 64 - gape), (20, 64)), shade=2)
+    for x in (42, 50, 57):
+        f.part(BONE, f.poly((x - 2.5, 73.5 - gape + (x - 42) * 0.25), (x, 82 - gape), (x + 2.5, 74 - gape
+                                                                                       + (x - 42) * 0.25)), shade=1)
+    f.part(hide, f.blob((14, 78), (18, 94), (36, 99), (56, 93), (70, 84), (66, 79), (44, 82), (24, 80)), shade=3,
+           under=3)
+    for x in (44, 53, 62):
+        f.part(BONE, f.poly((x - 2.5, 83), (x + 2.5, 83), (x + 0.5, 75)), shade=1)
+    f.part(EMBER, f.poly((18, 92), (2, 110), (14, 104), (16, 118), (26, 106), (34, 114), (34, 97)), shade=2)
+    f.mark(GLOW, f.poly((21, 94), (15, 103), (20, 102), (25, 104), (31, 97)))
+    f.box(40, 94, 7, 6, "2a1510")
+    f.box(41, 93, 5, 4, GLOW)
+    f.box(43, 93, 2, 4, "2a1510")
+    f.move = lambda x, y: (x, y)
+    for color, top, shift in ((EMBER, 12, 0), ((GLOW, EMBER[0]), 6, 6)):
+        f.part(color, f.blob((-92 + shift, 2), (-78 + shift, top - 2), (-52, top - 5), (-28, top), (2, top - 4),
+                             (18 - shift, top - 5), (30 - shift, 2), (8, -3), (-70, -3)), shade=0)
+
+
+def magma_hulk(f):
+    """A heap of cooling rock that got up. What holds it together is still running."""
+    f.size = 1.12
+    f.stand(104)
+    rock, core = ("64545a", "42353c"), EMBER
+    swing = {"breathe": 4, "windup": 125, "strike": 62, "hurt": 20}.get(f.pose, 0)
+
+    def fist(x, side):
+        f.part(core, f.limb((x, 78, 9), (x + side * 9, 56, 8), (x + side * 10, 38, 8)), shade=2)
+        f.part(rock, f.poly((x - 13, 84), (x - 6, 96), (x + 9, 96), (x + 15, 84), (x + 11, 69), (x - 10, 68)), shade=4)
+        hx = x + side * 11
+        f.part(rock, f.poly((hx - 13, 46), (hx - 6, 54), (hx + 10, 52), (hx + 16, 36), (hx + 11, 21), (hx - 9, 20),
+                            (hx - 16, 32)), shade=4, under=3)
+        cracks(f, ((hx - 11, 40), (hx - 2, 34), (hx + 12, 38)), ((hx - 2, 34), (hx, 22)))
+    with f.turn((-34, 84), -swing * 0.15):
+        fist(-38, -1)
+    for x in (-17, 17):
+        f.part(core, f.limb((x, 38, 9), (x, 18, 8)), shade=2)
+        f.part(rock, f.poly((x - 13, 23), (x + 11, 24), (x + 17, 0), (x - 16, 0)), shade=4)
+        cracks(f, ((x - 11, 14), (x, 10), (x + 12, 15)))
+    f.part(core, f.blob((-28, 46), (-34, 74), (-20, 96), (20, 96), (34, 74), (27, 44), (0, 32)), shade=4)
+    f.mark(GLOW, f.oval(0, 64, 13, 15))
+    for plate in (((-36, 80), (-28, 100), (-6, 104), (-4, 82), (-18, 74)), ((-2, 83), (-3, 104), (26, 101), (37, 82),
+                                                                            (20, 74)),
+                  ((-34, 74), (-20, 69), (-13, 54), (-20, 42), (-31, 50)), ((34, 74), (18, 69), (13, 53), (20, 41),
+                                                                            (31, 49)),
+                  ((-22, 38), (-9, 49), (9, 49), (22, 38), (10, 27), (-10, 27))):
+        f.part(rock, f.poly(*plate), shade=3, under=2)
+    f.part(rock, f.poly((-11, 98), (-14, 112), (-4, 122), (12, 121), (22, 111), (20, 98), (6, 93)), shade=4, under=3)
+    for x in (0, 11):
+        f.box(x, 111, 7, 5, "2a1510")
+        f.box(x + 1, 110, 5, 3, GLOW)
+    cracks(f, ((-4, 101), (4, 99), (10, 102), (18, 100)), r=1)
+    for x, y, tall in ((-24, 98, 17), (26, 98, 15)):
+        flame(f, x, y, tall)
+    with f.turn((34, 84), swing):
+        fist(38, 1)
+
+
+def frost_bat(f):
+    """The same bat after a thousand winters: white, with frost on its wings."""
+    bat(f, ("dfe4ea", "a9b4c4"), ("7f98b8", "566e90"), "7fd0e8", "e8f4f8")
+
+
+def ram(f, wool=("ded6c8", "b0a697"), hide=("6a5a52", "4a3e3a"), horn=("c49a62", "8f6a3e"), frost=False):
+    """It doesn't step aside on a narrow road."""
+    head, fore = f.prowl(-26, 20, 54)
+    far = (hide[1], "352c2a")
+    for x in (-16, 27):
+        with f.turn((x, 34), fore if x > 0 else 0):
+            f.part(far, f.limb((x, 36, 6), (x - 1, 20, 3.5), (x, 5, 3)), f.poly((x - 4, 7), (x + 5, 7), (x + 7, 0),
+                                                                                 (x - 4, 0)), shade=2)
+    f.part(wool, f.blob((-46, 50), (-54, 44), (-50, 38), (-42, 42)), shade=2)
+    bumps = []
+    for i in range(18):
+        a = i * math.tau / 18
+        r = 1.0 if i % 2 else 0.9
+        bumps.append((-6 + 42 * r * math.cos(a), 48 + 21 * r * math.sin(a)))
+    f.part(wool, f.blob(*bumps), shade=5, under=5)
+    for x, y in ((-32, 52), (-20, 60), (-20, 44), (-6, 52), (4, 62), (8, 42), (-8, 36), (20, 52)):
+        f.stroke(wool[1], (x - 4, y + 1), (x, y - 3), (x + 4, y + 1), r=0.8)
+    for x in (-32, 14):
+        with f.turn((x, 34), fore if x > 0 else 0):
+            f.part(wool, f.oval(x, 36, 10, 10), shade=3)
+            f.part(hide, f.limb((x, 28, 5), (x - 2, 17, 4), (x, 5, 3.4)), f.poly((x - 5, 7), (x + 5, 7), (x + 8, 0),
+                                                                                (x - 5, 0)), shade=2)
+            f.stroke(LINE, (x + 2, 0), (x + 2, 5), r=0.5)
+    low = {"windup": -26, "strike": -18}.get(f.pose, 0)
+    with f.turn((26, 56), head + low):
+        f.part(wool, f.blob((14, 48), (16, 66), (28, 76), (42, 74), (44, 58), (32, 44)), shade=4)
+        f.part(hide, f.poly((34, 80), (46, 84), (54, 78), (66, 62), (68, 54), (60, 50), (50, 54), (38, 62)), shade=3,
+               under=2)
+        f.mark(wool[0], f.poly((60, 62), (70, 60), (70, 48), (58, 48)))
+        f.box(65, 60, 3, 3, "2a1510")
+        f.stroke(LINE, (58, 53), (66, 55), r=0.5)
+        f.box(51, 74, 5, 4, "2a1510")
+        f.box(52, 74, 3, 2, "a8dcec" if frost else "f0a028")
+        f.part(wool, f.blob((34, 80), (38, 90), (50, 90), (54, 82), (44, 78)), shade=2)
+        curl = curve([(44, 84, 8), (34, 96, 9), (18, 94, 8.5), (10, 80, 7.5), (16, 66, 6.5), (30, 62, 5), (40, 68, 3),
+                      (42, 75, 1.2)])
+        f.part(horn, f.limb(*curl, smooth=False), shade=3)
+        for i in range(2, len(curl) - 8, 4):
+            (x, y, r), (x1, y1, _) = curl[i], curl[i + 1]
+            n = math.hypot(x1 - x, y1 - y) or 1
+            f.stroke(horn[1], (x - (y1 - y) / n * r, y + (x1 - x) / n * r), (x + (y1 - y) / n * r,
+                                                                             y - (x1 - x) / n * r))
+        if frost:
+            for x, y in ((38, 103), (24, 104), (10, 97), (2, 84)):
+                f.part(("d4ecf4", "8fbcd4"), f.poly((x - 5, y - 6), (x + (x - 24) * 0.4, y + 13), (x + 5, y - 6)),
+                       shade=2)
+    if frost:
+        for x in (-36, -24, -10, 4, 16):
+            f.part(("d4ecf4", "8fbcd4"), f.poly((x - 4, 34), (x, 34 - 13 - (x % 3) * 3), (x + 4, 34)), shade=2)
+
+
+def evangelion_ram(f):
+    """Grown as large as a horse, with the winter hanging off it."""
+    f.size = 1.5
+    ram(f, ("eef0f2", "b4c2d2"), ("5a6070", "3d4252"), ("9fb4c8", "6c84a0"), frost=True)
+
+
+def snow_owl(f):
+    """Silent, until it isn't."""
+    f.size = 0.8
+    dx, dy = LUNGE.get(f.pose, (0, 0))
+    lift = {"breathe": -6, "windup": 30, "strike": 8, "hurt": -14}.get(f.pose, 0)
+    f.move = lambda x, y: (x + dx, y + dy)
+    white, bar, gold = ("f0ece2", "c2c0c4"), "8a8088", ("e0a53c", "a8742a")
+    for side in (-1, 1):
+        with f.turn((side * 12, 72), lift * side):
+            for tx, ty in ((84, 92), (86, 78), (82, 64), (72, 52), (58, 44), (42, 40)):
+                f.part(white, f.limb((side * 14, 72, 7), (side * (14 + tx) / 2, (74 + ty) / 2 + 4, 8), (side * tx,
+                                                                                                        ty, 3)),
+                       shade=3)
+                for t in (0.62, 0.84):
+                    x, y = 14 + (tx - 14) * t, 74 + (ty - 74) * t
+                    f.stroke(bar, (side * x, y + 7), (side * (x + 2), y - 7), r=1)
+            f.part(white, f.limb((side * 10, 76, 8), (side * 40, 90, 8), (side * 76, 96, 3)), shade=3)
+    f.part(white, f.poly((-12, 36), (-16, 14), (-4, 18), (2, 10), (8, 18), (20, 14), (14, 36)), shade=3)
+    for x in (-7, 9):
+        f.part(gold, f.limb((x, 38, 3), (x + 2, 28, 2.2)), *[f.limb((x + 2, 28, 1.6), (x + 2 + k, 20,
+                                                                                       1)) for k in (-5, 0, 5)],
+               shade=1)
+    f.part(white, f.blob((-19, 66), (-14, 84), (4, 90), (20, 82), (22, 60), (14, 38), (2, 32), (-12, 40)), shade=5)
+    for y in (70, 62, 54, 46):
+        for x in range(-12 + y % 4 * 2, 18, 8):
+            f.stroke(bar, (x - 3, y + 1), (x, y - 2), (x + 3, y + 1), r=0.7)
+    f.part(white, f.blob((-18, 92), (-12, 108), (4, 113), (20, 107), (25, 92), (16, 80), (2, 76), (-12, 81)), shade=4)
+    for x in (-4, 14):
+        f.part(("ffffff", "d8d8de"), f.oval(x, 95, 9, 9), shade=1, line="a9a2a8")
+        f.box(x - 3, 99, 7, 7, "2a1510")
+        f.box(x - 2, 98, 5, 5, "f0b42c")
+        f.box(x, 97, 2, 3, "2a1510")
+    f.part((bar, bar), f.limb((-13, 106, 1), (1, 101, 1)), f.limb((9, 101, 1), (23, 106, 1)), shade=0, line=None)
+    f.part(("4a4046", "2f272d"), f.poly((2, 94), (9, 94), (6, 84)), shade=1)
+
+
+def pale_mother(f):
+    """An Arctian Bear twice the size of any other, and older than the road."""
+    f.size = 1.4
+    bear(f, ("f4f0e6", "c0c4d2"), ("aeb4c4", "8a90a4"), ("d8c8b8", "a89888"))
+    for a, b in (((-26, 62), (-14, 40)), ((-18, 64), (-6, 42)), ((40, 78), (52, 60))):
+        f.part((RED[0], RED[1]), f.limb((*a, 1.2), (*b, 0.6)), shade=0, line=None)
+
+
 FRAMES = {"bristleback": (284, 190), "hound": (270, 182), "forest_cat": (270, 176), "leviathan": (232, 144),
-          "throat": (244, 116), "ziz": (244, 182)}
+          "throat": (244, 116), "ziz": (244, 182), "ember_queen": (344, 176), "furnaceback": (330, 180),
+          "evangelion_ram": (290, 214), "pale_mother": (270, 176), "crawler": (220, 148), "salamander": (214, 130),
+          "cinder_hound": (236, 158), "lava_crab": (290, 116), "lava_eel": (250, 148),
+          "magma_hulk": (270, 176), "bat": (250, 148), "frost_bat": (250, 148), "snow_owl": (270, 160),
+                         "stoneback": (220, 120)}
 ENEMIES = (wolf, old_wolf, pack_leader, bear, brown_bear, boar, adder, lynx, raven, robber, robber_chief, pirate, brute,
-           captain, pirate_king, daniel, vithia, aicra, witch, bristleback, forest_cat, hound, leviathan, throat, ziz)
+           captain, pirate_king, daniel, vithia, aicra, witch, bristleback, forest_cat, hound, leviathan, throat, ziz,
+           bat, salamander, stoneback, crawler, furnaceback, ember_queen, frost_bat, ram, snow_owl, pale_mother,
+           evangelion_ram, cinder_hound, lava_crab, lava_eel, magma_hulk)
 
 
 def sheet(draw):

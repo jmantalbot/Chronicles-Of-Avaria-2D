@@ -94,6 +94,41 @@
     {"by": "Jason", "say": ["I never thought you were a bad kid."]},
     {"goal": "Keep climbing. Find shelter before dark"}
   ]},
+  {"id": "buried_road", "on": {"step": "switchbacks", "at": [[16, 13], [16, 14], [16, 15]]}, "if": ["lunch"], "do": [
+    {"say": ["The storm had brought half the mountain down. Where the road should have turned, there was only snow and rock."]},
+    {"by": "Collin", "say": ["We could dig."]},
+    {"by": "Eric", "say": ["We could still be digging in June."]},
+    {"by": "Katelyn", "say": ["There's a cave. I can feel the wind coming through it."]},
+    {"goal": "Find a way up through the ice cave"}
+  ]},
+  {"id": "the_ice", "on": {"enter": "ice_mouth"}, "if": ["buried_road"], "do": [
+    {"set": "horses_inside"},
+    {"say": ["We left the horses just inside, out of the wind, until we knew there was a way through.", "(What lives in here can be seen before it reaches you. Once beaten it stays down until you leave, and you can turn back whenever you like.)"]}
+  ]},
+  {"id": "ice_chest", "on": {"look": "ice_gallery", "at": [[6, 12]]}, "do": [
+    {"give": {"medicine": 3, "jerky": 2, "dried_fish": 2}},
+    {"say": ["(Found 3 Medicine, 2 Jerky and 2 Dried Fish.)"]},
+    {"set": "ice_chest_open"}
+  ]},
+  {"id": "pale_mother", "on": {"step": "ice_gallery", "at": [[23, 9], [24, 9], [25, 9]]}, "do": [
+    {"say": ["She had slept through the storm. She didn't sleep through us."]},
+    {"battle": ["pale_mother"], "defeat": "She was faster than anything that size should be.", "fall": true},
+    {"set": "mother_gone"},
+    {"say": ["She went off into the dark, limping, and we heard ice break where she passed.", "(There is a way back to the entrance now.)"]}
+  ]},
+  {"id": "ice_talk", "on": {"look": "ice_gallery", "at": [[20, 12]]}, "do": [
+    {"by": "Katelyn", "say": ["I feel bad. This was her bed."]},
+    {"by": "Eric", "say": ["She tried to eat me."]},
+    {"by": "Katelyn", "say": ["You were in her house."]}
+  ]},
+  {"id": "evangelion_ram", "on": {"step": "ice_stair", "at": [[18, 8], [19, 8], [20, 8]]}, "do": [
+    {"say": ["The way out was full of daylight, and something was standing in it."]},
+    {"by": "Collin", "say": ["Maybe it'll move."]},
+    {"battle": ["evangelion_ram"], "defeat": "It hadn't moved.", "fall": true},
+    {"set": "ram_let_us_by"},
+    {"say": ["It never fell. It looked at us for a while longer, and then it let us by.", "Eric went back for the horses."]},
+    {"goal": "Keep climbing. Find shelter before dark"}
+  ]},
   {"id": "dinner", "on": {"step": "switchbacks", "at": [[21, 5], [22, 5]]}, "if": ["lunch"], "do": [
     {"set": "made_camp"},
     {"warp": "switchbacks", "at": [8, 4], "facing": "right"},

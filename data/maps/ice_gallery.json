@@ -1,0 +1,44 @@
+{
+  "name": "The Frozen Gallery",
+  "music": "cave",
+  "indoors": true,
+  "dungeon": "ice",
+  "battle_bg": "ice_cave",
+  "light": {"ambient": [104, 122, 164]},
+  "legend": {"v": "void", "w": "rime_wall", ".": "rime", "L": "melt", "s": "ice_spike", "P": "passage", "M": "mat", "F": "campfire", "C": "chest"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvwwwPwwwvvvvvvvvvvvwwwwwwwwwwvvv",
+    "vvvwwwPwwwwwwwwwwwwwwwwwwwwwwwwvvv",
+    "vvv.......wwwwwwwwwwws......LLLvvv",
+    "vvv.........................LLLvvv",
+    "vvv............................vvv",
+    "vvvs...........................vvv",
+    "vvvvvvvvvvvv...vvvvvvvv...vvvvvvvv",
+    "vvvvvwwwwwww...vvvvwwww...wwPwwvvv",
+    "vvvvvwwwwwww...vvvvwwww...wwPwwvvv",
+    "vvvvv.C........vvvv.F..........vvv",
+    "vvvvv..........vvvv............vvv",
+    "vvvvvLLLLL.....vvvv............vvv",
+    "vvvvvLLLLL....svvvv...........svvv",
+    "vvvvvvvvvvvvvvvvvvvvvvMvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Mountain Ram", "pos": [16, 7], "facing": "left", "foes": ["mountain_ram", "frost_bat"], "look": {"sprite": "ram"}},
+    {"name": "Snow Owl", "pos": [13, 11], "facing": "down", "foes": ["snow_owl", "snow_owl"], "look": {"sprite": "snow_owl"}},
+    {"name": "The Pale Mother", "pos": [24, 10], "facing": "down", "look": {"sprite": "pale_mother"}, "lines": ["She is breathing slowly."], "unless": ["mother_gone"]}
+  ],
+  "changes": [
+    {"if": ["ice_chest_open"], "tiles": [[6, 12, "chest_open"]]}
+  ],
+  "warps": [
+    {"pos": [6, 4], "to": "ice_mouth", "dest": [19, 10], "facing": "up"},
+    {"pos": [28, 11], "to": "ice_mouth", "dest": [3, 4], "facing": "down"},
+    {"pos": [22, 16], "to": "ice_stair", "dest": [5, 5], "facing": "down"}
+  ],
+  "signs": [],
+  "fire": {"pos": [20, 12], "lines": ["She had dragged half a pine in with her to sleep on. It was dry enough to burn.", "(HP restored. Half of the missing MP came back. It won't burn a second time.)"], "spent": ["Nothing left but ash."]}
+}

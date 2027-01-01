@@ -107,7 +107,8 @@ def test_every_flag_asked_for_is_set_somewhere():
     for m in MAPS:
         d = data.map_data(m)
         entries = entries + d.get("npcs", []) + d.get("warps", []) + d.get("changes", [])
-        entries += [d.get("horses", {}), d.get("night", {})]
+        rides = d.get("horses", [])
+        entries += [*(rides if isinstance(rides, list) else [rides]), d.get("night", {})]
         entries += [e for key in ("music", "light") for e in _choices(d.get(key))]
     asked = {f for e in entries for key in ("if", "unless") for f in e.get(key, [])}
     assert asked <= _all_flags()

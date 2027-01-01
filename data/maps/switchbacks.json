@@ -1,9 +1,9 @@
 {
   "name": "The Switchbacks",
   "music": "road",
-  "horses": {"if": ["the_angel"], "unless": ["made_camp"]},
+  "horses": [{"if": ["the_angel"], "unless": ["made_camp", "horses_inside"]}, {"if": ["ram_let_us_by"], "unless": ["made_camp"]}],
   "night": {"tint": [140, 146, 184], "if": ["made_camp"]},
-  "legend": {"C": "cliff", "T": "pine", ".": "snow", ",": "path", "*": "drift", "R": "rock"},
+  "legend": {"C": "cliff", "T": "pine", ".": "snow", ",": "path", "*": "drift", "R": "rock", "m": "cliff_cave"},
   "rows": [
     "CCCCCCCCCCCCCCCCCCCCCCCCCC",
     "CCCCTTT........TTTTCCCCCCC",
@@ -11,13 +11,13 @@
     "CTT....TT..TT.......TCCCCC",
     "CT..................,,TCCC",
     "CTT........,,,,,,,,,,,,TCC",
-    "CCCCCCCCCCCCCCCCCCCCC,,CCC",
-    "CCCCCCCCCCCCCCCCCCCCC,,CCC",
+    "CCCCCCCCCCmCCCCCCCCCC,,CCC",
+    "CCCCCCCCCCmCCCCCCCCCC,,CCC",
     "C***......**.......,,,,**C",
     "C,,,,,,,,,,,,,,,,,,,,***TC",
     "C,,....****...R.*****..TTC",
-    "C,,CCCCCCCCCCCCCCCCCCCCCCC",
-    "C,,CCCCCCCCCCCCCCCCCCCCCCC",
+    "CRRCCCCCCCCCmCCCCCCCCCCCCC",
+    "CRRCCCCCCCCCmCCCCCCCCCCCCC",
     "C,,,.....***.....***..**CC",
     "C**,,,,,,,,,,,,,,,,,,,***C",
     "CT***..R..*****...***,,**C",
@@ -42,7 +42,9 @@
   ],
   "signs": [],
   "warps": [
-    {"pos": [0, 23], "to": "the_pass", "dest": [22, 6], "facing": "left"}
+    {"pos": [0, 23], "to": "the_pass", "dest": [22, 6], "facing": "left"},
+    {"pos": [12, 12], "to": "ice_mouth", "dest": [4, 10], "facing": "up", "if": ["buried_road"], "closed": ["Cold air, and the sound of something dripping."]},
+    {"pos": [10, 7], "to": "ice_stair", "dest": [19, 5], "facing": "down"}
   ],
   "encounters": {"rate": 0.12, "groups": [{"weight": 4, "enemies": ["old_wolf", "wolf", "wolf"]}, {"weight": 3, "enemies": ["arctian_bear", "arctian_bear"]}, {"weight": 3, "enemies": ["old_wolf", "arctian_bear"]}]}
 }

@@ -1,0 +1,44 @@
+{
+  "name": "The Heart of the Mountain",
+  "music": "cave",
+  "indoors": true,
+  "dungeon": "volcano",
+  "battle_bg": "fire_cave",
+  "light": {"ambient": [176, 132, 130]},
+  "legend": {"v": "void", "w": "basalt_wall", ".": "basalt", "L": "lava", "s": "ember_spike", "M": "mat", "C": "chest"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvwwwwwwwwwwwwwwwwwwwwwwwwwwwwvvv",
+    "vvvwwwwwwwwwwwwwwwwwwwwwwwwwwwwvvv",
+    "vvvLLLLLLLLLLs............sLLLLvvv",
+    "vvvLLLLLLLLLL..............LLLLvvv",
+    "vvvLLLLLLLLLL..............LLLLvvv",
+    "vvvLLLLLLLLLLLLLLL...LLLLLLLLLLvvv",
+    "vvvLLLLLLLLLLLLLLL...LLLLLLLLLLvvv",
+    "vvvLLLLLLLLLLLLLLL...LLLLLLLLLLvvv",
+    "vvvLLLLLLLLLLLLLLL...LLLLLLLLLLvvv",
+    "vvvLLLLLLLLLLLLLLL...LLLL....sLvvv",
+    "vvvs.................LLLL...C.Lvvv",
+    "vvv...........................Lvvv",
+    "vvv..................LLLL.....Lvvv",
+    "vvv......LLLLLLLLLLLLLLLL.....Lvvv",
+    "vvv......LLLLLLLLLLLLLLLLLLLLLLvvv",
+    "vvvvvMvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Lava Crab", "pos": [12, 14], "facing": "left", "foes": ["lava_crab", "cinder_bat", "crawler"], "look": {"sprite": "lava_crab"}},
+    {"name": "Lava Eel", "pos": [19, 11], "facing": "down", "foes": ["cinder_hound", "lava_eel"], "look": {"sprite": "lava_eel"}},
+    {"name": "Magma Hulk", "pos": [23, 14], "facing": "left", "foes": ["magma_hulk"], "look": {"sprite": "magma_hulk"}},
+    {"name": "The Ember Queen", "pos": [19, 6], "facing": "left", "look": {"sprite": "ember_queen"}, "lines": ["She is looking at us."], "unless": ["queen_sank"]}
+  ],
+  "changes": [
+    {"if": ["heart_chest_open"], "tiles": [[28, 13, "chest_open"]]}
+  ],
+  "warps": [
+    {"pos": [5, 18], "to": "furnace", "dest": [11, 5], "facing": "down"}
+  ],
+  "signs": []
+}

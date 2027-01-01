@@ -1,5 +1,15 @@
 [
   {
+    "dungeon": "volcano",
+    "map": "volcano_road", "pos": [14, 6], "facing": "up",
+    "lines": ["You wake in the grass outside the mountain. Vithia has been watching over you.", "(Half of your Italos were lost.)"]
+  },
+  {
+    "dungeon": "ice",
+    "map": "switchbacks", "pos": [12, 14], "facing": "up",
+    "lines": ["You wake in the snow outside the cave. Katelyn has been watching over you.", "(Half of your Italos were lost.)"]
+  },
+  {
     "if": ["master_thief"],
     "map": "koraq_road", "pos": [2, 6], "facing": "right",
     "lines": ["You wake at the side of the road from Koraq. Vithia has been watching over you.", "(Half of your Italos were lost.)"]

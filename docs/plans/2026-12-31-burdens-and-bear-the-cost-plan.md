@@ -122,7 +122,7 @@ Scene outlines only. Dialogue written during the build is placeholder text, list
 - `game/scenes/overworld.py`: a `choose` step that shows the options, then plays the chosen option's steps.
 - `game/scenes/dialogue.py`: a small choice box under the last line, using `ui.Menu`.
 - `game/jump.py`: when replaying the story for the Chapters menu, take the first option of each `choose`.
-- `docs/decisions/0007-choices.md`: a new decision record. ADR 0002 says story scenes have no branches, and this changes that in one limited way: a choice plays its own steps and then rejoins the scene.
+- `docs/decisions/0008-choices.md`: a new decision record. ADR 0002 says story scenes have no branches, and this changes that in one limited way: a choice plays its own steps and then rejoins the scene.
 
 No new save fields are needed: progress and choices are flags, which are already saved.
 

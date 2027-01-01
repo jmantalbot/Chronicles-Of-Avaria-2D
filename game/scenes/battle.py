@@ -25,7 +25,9 @@ HURT_TIME = 0.36
 # how an enemy's blow looks, if not a blade's
 CUTS = {"aicra": "blood", **dict.fromkeys(
     ("wolf", "old_wolf", "pack_leader", "bear", "brown_bear", "boar", "adder", "lynx", "raven", "bristleback",
-     "forest_cat", "hound", "leviathan", "throat"), "claws")}
+     "forest_cat", "hound", "leviathan", "throat", "bat", "salamander", "stoneback", "crawler", "furnaceback",
+     "ember_queen", "frost_bat", "ram", "snow_owl", "pale_mother", "evangelion_ram", "cinder_hound", "lava_crab",
+     "lava_eel", "magma_hulk"), "claws")}
 
 # Staged like a handheld RPG: the enemies face us on a platform in the middle
 # distance, the party stands on a platform in the foreground, seen from behind,
@@ -62,9 +64,9 @@ class BattleIntro(Scene):
     """A quick flash before the battle starts, like stepping into tall grass."""
     transparent = True
 
-    def __init__(self, app, enemy_ids, on_defeat=None, step=None):
+    def __init__(self, app, enemy_ids, on_defeat=None, step=None, on_win=None):
         super().__init__(app)
-        self.enemy_ids, self.on_defeat, self.step = enemy_ids, on_defeat, step
+        self.enemy_ids, self.on_defeat, self.step, self.on_win = enemy_ids, on_defeat, step, on_win
         self.t = 0.0
         # Drawing the fighters' poses takes a moment: do one a frame behind the flash.
         foes = {data.enemies()[e]["sprite"] for e in enemy_ids}
@@ -80,7 +82,7 @@ class BattleIntro(Scene):
             make(*what)
         if self.t >= 0.7:
             self.app.pop()
-            self.app.push(Battle(self.app, self.enemy_ids, self.on_defeat, self.step))
+            self.app.push(Battle(self.app, self.enemy_ids, self.on_defeat, self.step, self.on_win))
 
     def draw(self, surf):
         if int(self.t * 10) % 2 == 0:
@@ -100,8 +102,9 @@ class Battle(Scene):
     "who" names the only party members who fight, and they come to it rested. Nobody flees from the story.
     """
 
-    def __init__(self, app, enemy_ids, on_defeat=None, step=None):
+    def __init__(self, app, enemy_ids, on_defeat=None, step=None, on_win=None):
         super().__init__(app)
+        self.on_win = on_win
         self.state = app.state
         self.step = step = step or {}
         self.losing = step if "losing_battle" in step else None
@@ -332,6 +335,8 @@ class Battle(Scene):
         self.say([(self.losing["more"], [])])
 
     def victory(self):
+        if self.on_win:
+            self.on_win()
         taught = {rules.xp_for(m, self.enemies) for m in self.party if m.alive}  # less to whoever is further ahead
         italos = sum(e.italos_reward for e in self.enemies)
         if not any(taught) and not italos:  # a death the story tells, and nothing to cheer

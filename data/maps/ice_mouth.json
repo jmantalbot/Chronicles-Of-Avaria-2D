@@ -1,0 +1,39 @@
+{
+  "name": "The Ice Caves",
+  "music": "cave",
+  "indoors": true,
+  "dungeon": "ice",
+  "battle_bg": "ice_cave",
+  "light": {"ambient": [104, 122, 164]},
+  "legend": {"v": "void", "w": "rime_wall", ".": "rime", "L": "melt", "s": "ice_spike", "P": "passage", "M": "mat"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvwPwwwwwwwwwwwwwwwwwwwwvv",
+    "vvwPwwwwwwwwwwwwwwwwwwwwvv",
+    "vv....s...........LLLLLLvv",
+    "vv................LLLLLLvv",
+    "vv......LLLLLLLL........vv",
+    "vv......LLLLLLLL.....s..vv",
+    "vv......LLLLLLLL........vv",
+    "vv......................vv",
+    "vv........s............svv",
+    "vvvvMvvvvvvvvvvvvvvMvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Frost Bat", "pos": [17, 8], "facing": "left", "foes": ["frost_bat", "frost_bat"], "look": {"sprite": "frost_bat"}, "paces": ["right", "right", "left", "left"]},
+    {"id": "horse_1", "name": "Horse", "pos": [2, 7], "facing": "right", "if": ["horses_inside"], "unless": ["ram_let_us_by"], "look": {"sprite": "bay"}, "lines": ["(It doesn't like it here.)"]},
+    {"id": "horse_2", "name": "Horse", "pos": [2, 10], "facing": "right", "if": ["horses_inside"], "unless": ["ram_let_us_by"], "look": {"sprite": "grey"}, "lines": ["(It doesn't like it here.)"]},
+    {"id": "horse_3", "name": "Horse", "pos": [6, 10], "facing": "left", "if": ["horses_inside"], "unless": ["ram_let_us_by"], "look": {"sprite": "bay"}, "lines": ["(It doesn't like it here.)"]},
+    {"id": "horse_4", "name": "Horse", "pos": [7, 8], "facing": "left", "if": ["horses_inside"], "unless": ["ram_let_us_by"], "look": {"sprite": "grey"}, "lines": ["(It doesn't like it here.)"]}
+  ],
+  "changes": [],
+  "warps": [
+    {"pos": [4, 11], "to": "switchbacks", "dest": [12, 13], "facing": "down"},
+    {"pos": [19, 11], "to": "ice_gallery", "dest": [6, 5], "facing": "down"},
+    {"pos": [3, 3], "to": "ice_gallery", "dest": [27, 13], "facing": "down", "if": ["pale_mother"], "closed": ["Ice has closed it from the other side."]}
+  ],
+  "signs": []
+}

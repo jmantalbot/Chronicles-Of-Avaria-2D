@@ -1,0 +1,42 @@
+{
+  "name": "The Fire Gallery",
+  "music": "cave",
+  "indoors": true,
+  "dungeon": "volcano",
+  "battle_bg": "fire_cave",
+  "light": {"ambient": [176, 132, 130]},
+  "legend": {"v": "void", "w": "basalt_wall", ".": "basalt", "L": "lava", "s": "ember_spike", "P": "passage", "M": "mat", "C": "chest"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvwwwwwwwwwwwwwwwwwwwwwwwwwPwwvvv",
+    "vvvwwwwwwwwwwwwwwwwwwwwwwwwwPwwvvv",
+    "vvvs.......LLLLLLLLLLLL........vvv",
+    "vvv........LLLLLLLLLLLL........vvv",
+    "vvv............................vvv",
+    "vvv...........................svvv",
+    "vvvvv...vvvvvvvvvvvvvvvvv...vvvvvv",
+    "vvvvv...vvvvvvvvvvvvvvwww...wwwwvv",
+    "vvvww...wwvvvvvvvvvvvvwww...wwwwvv",
+    "vvvww...wwvvvvvvvvvvvv.........svv",
+    "vvv......svvvvvvvvvvvv..........vv",
+    "vvv.......vvvvvvvvvvvvLLL.....C.vv",
+    "vvv.......vvvvvvvvvvvvLLL.......vv",
+    "vvvvvvMvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Crawler", "pos": [6, 10], "facing": "down", "foes": ["crawler", "crawler"], "look": {"sprite": "crawler"}},
+    {"name": "Salamander", "pos": [17, 7], "facing": "left", "foes": ["salamander", "cinder_bat"], "look": {"sprite": "salamander"}},
+    {"name": "Stoneback", "pos": [26, 11], "facing": "up", "foes": ["stoneback", "salamander"], "look": {"sprite": "stoneback"}}
+  ],
+  "changes": [
+    {"if": ["gallery_chest_open"], "tiles": [[30, 14, "chest_open"]]}
+  ],
+  "warps": [
+    {"pos": [6, 16], "to": "volcano_mouth", "dest": [20, 3], "facing": "down"},
+    {"pos": [28, 4], "to": "furnace", "dest": [12, 13], "facing": "up"}
+  ],
+  "signs": []
+}

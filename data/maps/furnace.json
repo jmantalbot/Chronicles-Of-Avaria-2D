@@ -1,0 +1,38 @@
+{
+  "name": "The Furnace",
+  "music": "cave",
+  "indoors": true,
+  "dungeon": "volcano",
+  "battle_bg": "fire_cave",
+  "light": {"ambient": [176, 132, 130]},
+  "legend": {"v": "void", "w": "basalt_wall", ".": "basalt", "L": "lava", "s": "ember_spike", "P": "passage", "M": "mat", "F": "campfire"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvwwwwwwwPwwPwwwwwvvvv",
+    "vvvvwwwwwwwPwwPwwwwwvvvv",
+    "vvvvs...F..........svvvv",
+    "vvvv................vvvv",
+    "vvvvLLLL........LLLLvvvv",
+    "vvvvLLLL........LLLLvvvv",
+    "vvvvLLLL........LLLLvvvv",
+    "vvvvLLLL........LLLLvvvv",
+    "vvvvLLLL........LLLLvvvv",
+    "vvvv................vvvv",
+    "vvvv.s............s.vvvv",
+    "vvvvvvvvvvvvMvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Furnaceback", "pos": [12, 8], "facing": "down", "look": {"sprite": "furnaceback"}, "lines": ["It is asleep, or it is pretending to be."], "unless": ["furnace_open"]}
+  ],
+  "changes": [],
+  "warps": [
+    {"pos": [12, 14], "to": "fire_gallery", "dest": [28, 5], "facing": "down"},
+    {"pos": [14, 4], "to": "volcano_mouth", "dest": [5, 3], "facing": "down"},
+    {"pos": [11, 4], "to": "mountain_heart", "dest": [5, 17], "facing": "up"}
+  ],
+  "signs": [],
+  "fire": {"pos": [8, 5], "lines": ["A crack in the floor was burning by itself, low and steady. We sat as close to it as we could stand.", "(HP restored. Half of the missing MP came back. It won't burn a second time.)"], "spent": ["The crack has gone dark."]}
+}

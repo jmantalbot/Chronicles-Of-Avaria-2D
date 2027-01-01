@@ -196,6 +196,7 @@ class GameState:
     goal: str = ""  # what the player should do next
     away: dict = field(default_factory=dict)  # members who left the party, by id, as they were
     order: list = field(default_factory=list)  # the ids of the party in the order the player last chose
+    beaten: list = field(default_factory=list)  # in the dungeon the party is in: who has fallen, and "fire" once used
     known: dict = field(default_factory=dict)  # enemy id -> kinds of harm tried on it, to remember its weaknesses
 
     @classmethod
@@ -249,13 +250,14 @@ class GameState:
             return False
         return True
 
-    def rest(self):
+    def rest(self, share=1):
+        """All HP comes back, and this share of the MP that is missing."""
         for m in self.party:
-            m.restore_all()
+            m.hp, m.mp = m.max_hp, m.mp + round((m.max_mp - m.mp) * share)
 
     def to_dict(self):
         return {"party": [m.to_dict() for m in self.party], "away": [m.to_dict() for m in self.away.values()],
-                "order": self.order, "flags": sorted(self.flags), "known": self.known,
+                "order": self.order, "flags": sorted(self.flags), "known": self.known, "beaten": self.beaten,
                 **{k: getattr(self, k) for k in PLAIN}}
 
     @classmethod
@@ -265,7 +267,7 @@ class GameState:
             party.append(raise_to(make_party_member(i), party[0].level))
         return cls(party=party, order=d.get("order", []),
                    away={m["id"]: Combatant.from_dict(m) for m in d["away"]},
-                   flags=set(d["flags"]), known=d.get("known", {}),
+                   flags=set(d["flags"]), known=d.get("known", {}), beaten=d.get("beaten", []),
                    **{**{k: d[k] for k in PLAIN}, "pos": tuple(d["pos"])})
 
     def others(self):

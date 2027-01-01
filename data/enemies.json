@@ -196,5 +196,133 @@
     "steady": true,
     "trick": {"chance": 0.35, "text": "It howls, and the cold goes through us!", "target": "foes", "boost": {"defn": -1}, "ailment": ["afraid", 0.3]},
     "level": 12, "xp": 420, "italos": 0
+  },
+  "cinder_bat": {
+    "name": "Cinder Bat", "sprite": "bat",
+    "stats": {"max_hp": 95, "max_mp": 0, "atk": 29, "defn": 4, "mag": 0, "mdef": 4, "spd": 22},
+    "weak": ["pierce", "wind"],
+    "resist": ["fire"],
+    "trick": {"chance": 0.35, "text": "{name} beats hot ash into our eyes!", "target": "foe", "power": 0.6, "boost": {"atk": -1}},
+    "level": 6, "xp": 10, "italos": 0
+  },
+  "salamander": {
+    "name": "Salamander", "sprite": "salamander",
+    "stats": {"max_hp": 215, "max_mp": 0, "atk": 33, "defn": 7, "mag": 0, "mdef": 6, "spd": 11},
+    "weak": ["water", "cut"],
+    "resist": ["fire"],
+    "trick": {"chance": 0.4, "text": "{name} spits fire!", "target": "foe", "power": 0.8, "ailment": ["burning", 0.8]},
+    "level": 6, "xp": 16, "italos": 0
+  },
+  "stoneback": {
+    "name": "Stoneback", "sprite": "stoneback",
+    "stats": {"max_hp": 170, "max_mp": 0, "atk": 34, "defn": 17, "mag": 0, "mdef": 4, "spd": 5},
+    "heavy": {"every": 3, "power": 1.6, "warning": "The stoneback draws in its head, and its shell begins to glow...", "text": "It throws its whole weight at us!"},
+    "weak": ["blunt", "water"],
+    "resist": ["cut", "fire"],
+    "level": 7, "xp": 22, "italos": 0
+  },
+  "crawler": {
+    "name": "Crawler", "sprite": "crawler",
+    "stats": {"max_hp": 135, "max_mp": 0, "atk": 31, "defn": 6, "mag": 0, "mdef": 4, "spd": 15},
+    "weak": ["cut", "earth"],
+    "resist": ["fire"],
+    "trick": {"chance": 0.45, "text": "{name} bites deep!", "target": "foe", "power": 0.8, "ailment": ["poisoned", 0.8]},
+    "level": 6, "xp": 12, "italos": 0
+  },
+  "furnaceback": {
+    "name": "Furnaceback", "sprite": "furnaceback",
+    "stats": {"max_hp": 800, "max_mp": 0, "atk": 33, "defn": 17, "mag": 0, "mdef": 6, "spd": 6},
+    "heavy": {"every": 3, "power": 1.8, "warning": "Furnaceback draws in its head, and the cracks go white...", "text": "The fire comes out through its shell!"},
+    "weak": ["blunt", "water"],
+    "resist": ["cut", "fire"],
+    "steady": true,
+    "trick": {"chance": 0.3, "text": "It stamps, and the floor jumps!", "target": "foes", "power": 0.55},
+    "level": 8, "xp": 45, "italos": 0
+  },
+  "ember_queen": {
+    "name": "The Ember Queen", "sprite": "ember_queen",
+    "stats": {"max_hp": 1050, "max_mp": 0, "atk": 33, "defn": 10, "mag": 0, "mdef": 9, "spd": 13},
+    "heavy": {"every": 4, "power": 2, "warning": "The Ember Queen breathes in, and the lake goes dark...", "text": "She gives all of it back!"},
+    "weak": ["water", "pierce"],
+    "resist": ["fire"],
+    "steady": true,
+    "trick": {"chance": 0.35, "text": "She rakes the lake over us!", "target": "foes", "power": 0.55, "ailment": ["burning", 0.35]},
+    "level": 8, "xp": 70, "italos": 0
+  },
+  "cinder_hound": {
+    "name": "Cinder Hound", "sprite": "cinder_hound",
+    "stats": {"max_hp": 105, "max_mp": 0, "atk": 28, "defn": 5, "mag": 0, "mdef": 4, "spd": 19},
+    "weak": ["water", "cut"],
+    "resist": ["fire"],
+    "trick": {"chance": 0.35, "text": "{name} bites, and doesn't let go!", "target": "foe", "power": 0.8, "ailment": ["burning", 0.6]},
+    "level": 6, "xp": 11, "italos": 0
+  },
+  "lava_crab": {
+    "name": "Lava Crab", "sprite": "lava_crab",
+    "stats": {"max_hp": 145, "max_mp": 0, "atk": 30, "defn": 15, "mag": 0, "mdef": 4, "spd": 7},
+    "heavy": {"every": 3, "power": 1.6, "warning": "The crab opens its great claw...", "text": "The claw snaps shut!"},
+    "weak": ["blunt", "water"],
+    "resist": ["cut", "fire"],
+    "level": 6, "xp": 15, "italos": 0
+  },
+  "lava_eel": {
+    "name": "Lava Eel", "sprite": "lava_eel",
+    "stats": {"max_hp": 190, "max_mp": 0, "atk": 31, "defn": 7, "mag": 0, "mdef": 8, "spd": 13},
+    "weak": ["water", "pierce"],
+    "resist": ["fire"],
+    "trick": {"chance": 0.35, "text": "{name} thrashes, and lava flies!", "target": "foes", "power": 0.5, "ailment": ["burning", 0.3]},
+    "level": 7, "xp": 20, "italos": 0
+  },
+  "magma_hulk": {
+    "name": "Magma Hulk", "sprite": "magma_hulk",
+    "stats": {"max_hp": 290, "max_mp": 0, "atk": 33, "defn": 14, "mag": 0, "mdef": 6, "spd": 5},
+    "heavy": {"every": 3, "power": 1.7, "warning": "The hulk lifts a fist, and it begins to drip...", "text": "It brings its fist down!"},
+    "weak": ["blunt", "water"],
+    "resist": ["cut", "pierce", "fire"],
+    "level": 7, "xp": 36, "italos": 0
+  },
+  "frost_bat": {
+    "name": "Frost Bat", "sprite": "frost_bat",
+    "stats": {"max_hp": 50, "max_mp": 0, "atk": 17, "defn": 2, "mag": 0, "mdef": 3, "spd": 17},
+    "weak": ["pierce", "fire"],
+    "resist": ["water"],
+    "trick": {"chance": 0.3, "text": "{name} fans us with cold!", "target": "foe", "power": 0.6, "boost": {"spd": -1}},
+    "level": 4, "xp": 7, "italos": 0
+  },
+  "mountain_ram": {
+    "name": "Mountain Ram", "sprite": "ram",
+    "stats": {"max_hp": 105, "max_mp": 0, "atk": 18, "defn": 5, "mag": 0, "mdef": 2, "spd": 8},
+    "heavy": {"every": 3, "power": 1.6, "warning": "The ram lowers its head...", "text": "It charges, horns first!"},
+    "weak": ["pierce", "fire"],
+    "resist": ["blunt"],
+    "level": 4, "xp": 13, "italos": 0
+  },
+  "snow_owl": {
+    "name": "Snow Owl", "sprite": "snow_owl",
+    "stats": {"max_hp": 68, "max_mp": 0, "atk": 19, "defn": 3, "mag": 0, "mdef": 5, "spd": 18},
+    "weak": ["pierce", "wind"],
+    "resist": ["earth"],
+    "trick": {"chance": 0.3, "text": "{name} drops without a sound!", "target": "foe", "power": 1.1, "ailment": ["bleeding", 0.5]},
+    "level": 4, "xp": 9, "italos": 0
+  },
+  "pale_mother": {
+    "name": "The Pale Mother", "sprite": "pale_mother",
+    "stats": {"max_hp": 700, "max_mp": 0, "atk": 28, "defn": 6, "mag": 0, "mdef": 4, "spd": 7},
+    "heavy": {"every": 4, "power": 1.7, "warning": "The Pale Mother rears up, and keeps rising...", "text": "She comes down with all her weight!"},
+    "weak": ["pierce", "fire"],
+    "resist": ["water", "blunt"],
+    "steady": true,
+    "trick": {"chance": 0.3, "text": "She roars, and icicles fall!", "target": "foes", "power": 0.5},
+    "level": 5, "xp": 35, "italos": 0
+  },
+  "evangelion_ram": {
+    "name": "The Great Ram", "sprite": "evangelion_ram",
+    "stats": {"max_hp": 950, "max_mp": 0, "atk": 30, "defn": 8, "mag": 0, "mdef": 5, "spd": 11},
+    "heavy": {"every": 3, "power": 1.8, "warning": "The ram lowers its horns, and the daylight goes behind them...", "text": "It comes straight through us!"},
+    "weak": ["fire", "cut"],
+    "resist": ["blunt"],
+    "steady": true,
+    "trick": {"chance": 0.3, "text": "It shakes the ice from its back!", "target": "foes", "power": 0.5, "boost": {"spd": -1}},
+    "level": 5, "xp": 45, "italos": 0
   }
 }

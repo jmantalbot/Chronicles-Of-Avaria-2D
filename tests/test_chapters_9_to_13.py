@@ -2,7 +2,7 @@
 import random
 
 import pytest
-from playing import can_slip_past, hear, settle, use, walk
+from playing import can_slip_past, cross, hear, settle, use, walk
 
 from game import data, jump
 from game.scenes.battle import Battle
@@ -55,6 +55,12 @@ def test_from_qantan_to_the_road_to_macafir(app, monkeypatch):
     walk(app, ow, (23, 6))
     walk(app, ow, (36, 6))
     assert "stars_dancing" in state.flags and state.map_id == "volcano_road" and ow.player.mount
+    walk(app, ow, (14, 8))
+    assert "into_the_mountain" in state.flags and not ow.player.mount
+    use(app, ow, (14, 5), "up")
+    assert state.map_id == "volcano_mouth"
+    cross(app, ow, "volcano_road")
+    assert "ember_queen" in state.flags and ow.player.mount
     walk(app, ow, (38, 8))
     assert "amptavaeen" in state.flags and state.map_id == "ash_field"
     use(app, ow, (23, 9), "up")

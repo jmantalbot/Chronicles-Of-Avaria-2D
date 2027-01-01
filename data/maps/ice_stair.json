@@ -1,0 +1,39 @@
+{
+  "name": "The Way Up",
+  "music": "cave",
+  "indoors": true,
+  "dungeon": "ice",
+  "battle_bg": "ice_cave",
+  "light": {"ambient": [104, 122, 164]},
+  "legend": {"v": "void", "w": "rime_wall", ".": "rime", "L": "melt", "s": "ice_spike", "P": "passage"},
+  "rows": [
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvwwPwwwvvvvvwwwwwPwwwwwvvv",
+    "vvvwwPwwwvvvvvwwwwwPwwwwwvvv",
+    "vvv.....svvvvvs.........svvv",
+    "vvv......vvvvv...........vvv",
+    "vvv......vvvvv...........vvv",
+    "vvv......vvvvvvvvv...vvvvvvv",
+    "vvv......vvvvvvvvv...vvvvvvv",
+    "vvvv...vvvvvvvvvvv...vvvvvvv",
+    "vvvw...wwwwwwwwwww...wwwwvvv",
+    "vvvw...wwwwwwwwwww...wwwwvvv",
+    "vvv......LLL............svvv",
+    "vvv......................vvv",
+    "vvvs.................LLLLvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [
+    {"name": "Snow Owl", "pos": [14, 14], "facing": "left", "foes": ["frost_bat", "snow_owl", "frost_bat"], "look": {"sprite": "snow_owl"}},
+    {"name": "The Great Ram", "pos": [19, 6], "facing": "down", "look": {"sprite": "evangelion_ram"}, "lines": ["It doesn't move."], "unless": ["ram_let_us_by"]}
+  ],
+  "changes": [],
+  "warps": [
+    {"pos": [5, 4], "to": "ice_gallery", "dest": [22, 15], "facing": "up"},
+    {"pos": [19, 4], "to": "switchbacks", "dest": [10, 8], "facing": "down"}
+  ],
+  "signs": []
+}

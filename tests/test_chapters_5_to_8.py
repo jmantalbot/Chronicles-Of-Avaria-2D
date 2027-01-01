@@ -2,7 +2,7 @@
 import random
 
 import pytest
-from playing import can_slip_past, hear, settle, use, walk
+from playing import can_slip_past, cross, hear, settle, use, walk
 
 from game import jump
 
@@ -13,7 +13,8 @@ from game import jump
     ("the_boulder", (1, 5), (29, 5)),
     ("the_whiteout", (4, 15), (19, 3)),
     ("brothers", (3, 11), (23, 6)),
-    ("lunch", (1, 23), (21, 5)),
+    ("lunch", (1, 23), (12, 13)),
+    ("buried_road", (1, 23), (12, 13)),
     ("another_dream", (7, 6), (27, 7)),
     ("does_it_lead_anywhere", (2, 5), (45, 5)),
     ("the_guide", (2, 5), (45, 5)),
@@ -58,6 +59,15 @@ def test_the_road_from_sealenski_to_qantan(app, monkeypatch):
     walk(app, ow, (8, 9))
     assert all(f.mount for f in [ow.player, *ow.followers])
     walk(app, ow, (23, 6))
+    walk(app, ow, (16, 14))
+    assert "lunch" in state.flags and ow.player.mount
+    use(app, ow, (12, 13), "up")  # the road is buried, so they go through the mountain, on foot
+    assert state.map_id == "ice_mouth" and not ow.player.mount
+    ow.load_map("switchbacks", (12, 13), "down")
+    assert not ow.player.mount  # the horses are still inside
+    ow.load_map("ice_mouth", (4, 10), "up")
+    cross(app, ow, "switchbacks")
+    assert "evangelion_ram" in state.flags and ow.player.mount
     walk(app, ow, (21, 5))
     assert {"brothers", "lunch", "dinner", "second_vision"} <= state.flags
     assert state.map_id == "golden_wood" and ow.player.mount
