@@ -215,6 +215,7 @@ class PauseMenu(Scene):
                 ui.text(surf, move["name"], (x, y))
                 ui.text(surf, f"{move['cost']} MP", (panel.right - 16, y), settings.COLOR_MP, align="right")
                 ui.text(surf, move["desc"], (x, y + 18), settings.COLOR_DIM, scale=1)
+                ui.dot(surf, move["desc"], (x - 8, y + 20))
             if not moves:
                 ui.text(surf, "Nothing learned yet.", (x, y + 24), settings.COLOR_DIM)
             if len(pages) > 1:
@@ -230,6 +231,7 @@ class PauseMenu(Scene):
                     ui.text(surf, owner.name, (panel.right - 16, y + 4), align="right")
                 if not tight:
                     ui.text(surf, item["desc"], (x + 28, y + 24), settings.COLOR_DIM)
+                    ui.dot(surf, item["desc"], (x + 18, y + 28))
                 ui.text(surf, item["effect"], (x + 28, y + (24 if tight else 44)))
                 y += min(76, 300 // len(gear))
             if self.with_weapons():
@@ -244,6 +246,7 @@ class PauseMenu(Scene):
                 ui.text(surf, item["name"], (x, y))
                 ui.text(surf, f"x{count}", (x + 170, y), align="right")
                 ui.text(surf, item["desc"], (x + 190, y), settings.COLOR_DIM)
+                ui.dot(surf, item["desc"], (x + 180, y + 4))
                 y += 24
 
     def ask(self, surf, panel, title, menu, width=208):

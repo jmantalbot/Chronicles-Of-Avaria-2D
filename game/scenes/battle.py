@@ -714,6 +714,7 @@ class Battle(Scene):
             line = f"What will {self.actor.name} do?"
         menu = self.menu if self.mode == "command" else self.sub[2] if self.mode == "submenu" else None
         width, height = menu.size() if menu else (0, 0)
+        ui.mark(surf, line, (r.x + 4, r.y - 10))
         for i, part in enumerate(ui.wrap(line, r.w - 40 - width)[:3]):
             ui.text(surf, part, (r.x + 18, r.y + 12 + i * 20))
         if self.mode == "target" and self.targets[self.target_index].is_enemy:

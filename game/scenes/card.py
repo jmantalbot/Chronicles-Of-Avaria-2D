@@ -24,4 +24,5 @@ class Card(Scene):
             base = settings.COLOR_HILITE if i == 0 else settings.COLOR_TEXT
             color = tuple(round(c * k) for c in base)
             ui.text(surf, line, (settings.VIEW_W // 2, y), color, scale=2 if i == 0 else 1, align="center")
+            ui.dot(surf, line, (settings.VIEW_W // 2 - ui.text_width(line, 2 if i == 0 else 1) // 2 - 12, y + 3))
             y += 38 if i == 0 else 22

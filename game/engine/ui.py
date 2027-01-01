@@ -7,7 +7,7 @@ import math
 
 import pygame
 
-from game import settings
+from game import settings, words
 from game.engine import font
 
 LINE = (38, 20, 14)
@@ -17,6 +17,7 @@ FRAME, FRAME_DARK = (141, 90, 52), (100, 60, 35)
 STITCH, STITCH_DARK = (236, 196, 102), (196, 145, 60)
 PEG = (181, 64, 47)
 LINE_H = 20  # pixels per line of scale-2 text
+MARKS = {"placeholder": (232, 96, 72), "adapted": (240, 200, 104), "yours": (138, 190, 90)}  # see game/words.py
 _boxes = {}
 
 
@@ -59,6 +60,23 @@ def wrap(s, width, scale=2):
                 line = word
         lines.append(line)
     return lines
+
+
+def mark(surf, line, pos, align="left"):
+    """Show whose words a line is, and where it stands in data/, while F2 is on."""
+    whose = words.whose(line) if words.showing else None
+    if whose:
+        first, *others = words.places()[line]
+        label = f"{words.LABELS[whose]}  {first}" + (f" and {len(others)} more" if others else "")
+        text(surf, label, pos, MARKS[whose], scale=1, align=align, outline=LINE)
+
+
+def dot(surf, line, pos):
+    """The same as mark, where there is only room for its colour."""
+    whose = words.whose(line) if words.showing else None
+    if whose:
+        surf.fill(LINE, (pos[0] - 1, pos[1] - 1, 6, 6))
+        surf.fill(MARKS[whose], (*pos, 4, 4))
 
 
 def _make_box(w, h):
