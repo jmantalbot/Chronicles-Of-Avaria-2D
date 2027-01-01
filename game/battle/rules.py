@@ -16,6 +16,8 @@ RAISED, LOWERED, BOOST_TURNS = 1.3, 0.75, 3
 HARM_MOST = 30  # the most an ailment takes each turn, so a boss does not simply bleed out
 RUSH = 0.6      # share of everyone's strength in a rush
 BREATH = 3      # MP that defending gives back
+XP_ABOVE, XP_BELOW = 0.35, 0.5  # how much less a foe teaches for each level above it, and more for each below
+XP_LEAST, XP_MOST = 0.05, 3
 HP_PER_MISSING_MP = 2  # "To every act of magic, there is a cost."
 
 
@@ -168,6 +170,15 @@ def rush(party, enemies):
         if not e.alive:
             fallen.append((f"{e.name} is defeated!", []))
     return [("Everyone goes in at once!", popups), *fallen]
+
+
+def xp_for(member, enemies):
+    """What beating these foes teaches. Little, once the member has outgrown them, so that nobody gets far ahead."""
+    total = 0
+    for e in enemies:
+        gap = e.level - member.level
+        total += e.xp_reward * min(XP_MOST, max(XP_LEAST, 1 + gap * (XP_BELOW if gap > 0 else XP_ABOVE)))
+    return max(1, round(total)) if total else 0
 
 
 def defend(user):

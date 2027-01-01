@@ -42,8 +42,8 @@
     {"pause": 1.6},
     {"say": ["No firm answer came. Just a small moment of hope, entering my chest."]},
     {"flash": 0.4},
-    {"party": ["jason", "collin"]},
-    {"companions": ["eric", "katelyn"]},
+    {"party": ["jason", "collin", "eric", "katelyn"]},
+    {"weapon": "fish_spear", "equip": "eric"},
     {"heal": true},
     {"warp": "mountain_cave", "at": [7, 6], "facing": "down"},
     {"act": "Jason", "pose": "fallen"},
@@ -144,7 +144,6 @@
     {"say": ["After that we listened to the wolves howling, and the wind in the branches. Nature made better conversation than any of us could.", "I thought about the word he had said. Leva. I'd never heard anything like it before."]},
     {"goal": ""},
     {"party": ["jason"]},
-    {"companions": []},
     {"warp": "ash_city", "at": [10, 8], "facing": "up"}
   ]}
 ]

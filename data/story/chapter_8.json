@@ -37,8 +37,7 @@
     {"pause": 2.6},
     {"say": ["Collin and Sierra, together again beside a fountain. It lasted less than a second."]},
     {"flash": 0.3},
-    {"party": ["jason", "collin"]},
-    {"companions": ["eric", "katelyn"]},
+    {"party": ["jason", "collin", "eric", "katelyn"]},
     {"heal": true},
     {"warp": "golden_wood", "at": [7, 6], "facing": "down"},
     {"act": "Jason", "pose": "fallen"},
@@ -141,7 +140,7 @@
     {"act": "Collin", "pose": null},
     {"act": "Eric", "pose": null},
     {"act": "Katelyn", "pose": null},
-    {"party": ["jason", "collin", "vithia"]},
+    {"party": ["jason", "collin", "vithia", "eric", "katelyn"]},
     {"set": "vithia_joined"},
     {"heal": true},
     {"goal": "Cross the bridge with Vithia"}

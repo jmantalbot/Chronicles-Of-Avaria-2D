@@ -116,6 +116,7 @@ class Battle(Scene):
                 m.restore_all()
         for m in self.state.party:
             rules.settle(m)
+        self.formation = list(self.state.party)  # swaps last only as long as the battle
         self.face(enemy_ids)
         self.on_defeat = on_defeat
 
@@ -297,7 +298,7 @@ class Battle(Scene):
         options["Flee"] = not self.step
         if self.lessons:
             options = {o: o == self.lessons[0]["do"] for o in options}
-        self.menu = ui.Menu(list(options), list(options.values()))
+        self.menu = ui.Menu(list(options), list(options.values()), rows=3)
         self.menu.index = list(options.values()).index(True)
         self.mode = "command"
 
@@ -328,15 +329,18 @@ class Battle(Scene):
         self.say([(self.losing["more"], [])])
 
     def victory(self):
-        xp = sum(e.xp_reward for e in self.enemies)
+        taught = {rules.xp_for(m, self.enemies) for m in self.party if m.alive}  # less to whoever is further ahead
         italos = sum(e.italos_reward for e in self.enemies)
-        if not xp and not italos:  # a death the story tells, and nothing to cheer
+        if not any(taught) and not italos:  # a death the story tells, and nothing to cheer
             return self.end()
         self.state.italos += italos
+        xp = " to ".join(str(n) for n in sorted({min(taught), max(taught)}))
         results = [("Victory!", []), (f"Gained {xp} XP" + (f" and {italos} Italos." if italos else "."), [])]
         for m in self.party:
             if m.alive:
-                results += [(msg, []) for msg in gain_xp(m, xp)]
+                results += [(msg, []) for msg in gain_xp(m, rules.xp_for(m, self.enemies))]
+        for m in self.reserve():  # they learn by watching, without a fuss
+            gain_xp(m, rules.xp_for(m, self.enemies))
         self.after_messages = self.end
         self.say(results)
 
@@ -345,11 +349,13 @@ class Battle(Scene):
         self.say([(self.step.get("defeat", "The party has fallen..."), [])])
 
     def end(self):
+        self.state.party = self.formation
         self.app.pop()
 
     def end_defeat(self):
         if self.step:
             self.state.items = self.bag
+        self.state.party = self.formation
         self.app.pop()
         if self.on_defeat:
             self.on_defeat()
@@ -649,7 +655,7 @@ class Battle(Scene):
                 ui.text(surf, e.name, (r.x + 12, y))
                 self.draw_tags(surf, e, r.right - 10, y + 6, "right")
                 ui.bar(surf, (r.x + 12, y + 17, 190, 6), self.shown.get(e, e.hp) / e.max_hp, settings.COLOR_HP)
-        panel = ui.box(surf, (W - 294, 8, 286, 14 + 26 * len(self.party)))
+        panel = ui.box(surf, (W - 322, 8, 314, 14 + 26 * len(self.party)))
         for i, m in enumerate(self.party):
             y = panel.y + 8 + i * 26
             color = settings.COLOR_TEXT if m.alive else settings.COLOR_BAD
@@ -658,9 +664,9 @@ class Battle(Scene):
             ui.text(surf, m.name, (panel.x + 12, y), color)
             self.draw_tags(surf, m, panel.x + 12, y + 16)
             hp = self.shown.get(m, m.hp)
-            self.gauge(surf, panel.x + 84, y, "HP", hp, m.max_hp, settings.COLOR_HP)
+            self.gauge(surf, panel.x + 112, y, "HP", hp, m.max_hp, settings.COLOR_HP)
             if m.max_mp:
-                self.gauge(surf, panel.x + 184, y, "MP", m.mp, m.max_mp, settings.COLOR_MP)
+                self.gauge(surf, panel.x + 212, y, "MP", m.mp, m.max_mp, settings.COLOR_MP)
 
     def draw_weaknesses(self, surf, e, x, y):
         """Only what the party has found out by trying."""
@@ -707,7 +713,7 @@ class Battle(Scene):
         else:
             line = f"What will {self.actor.name} do?"
         menu = self.menu if self.mode == "command" else self.sub[2] if self.mode == "submenu" else None
-        width = max(150, max(ui.text_width(o) for o in menu.options) + 44) if menu else 0
+        width, height = menu.size() if menu else (0, 0)
         for i, part in enumerate(ui.wrap(line, r.w - 40 - width)[:3]):
             ui.text(surf, part, (r.x + 18, r.y + 12 + i * 20))
         if self.mode == "target" and self.targets[self.target_index].is_enemy:
@@ -715,6 +721,5 @@ class Battle(Scene):
         if self.mode == "command" and self.actor.weapon:
             ui.text(surf, data.weapons()[self.actor.weapon]["name"], (r.x + 18, r.y + 40), settings.COLOR_HILITE)
         if menu:
-            height = 22 + ui.LINE_H * len(menu.options)
             m = ui.box(surf, (W - 16 - width, H - 8 - height, width, height))
             menu.draw(surf, m.x + 12, m.y + 10)

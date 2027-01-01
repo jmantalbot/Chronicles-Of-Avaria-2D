@@ -24,7 +24,7 @@
   ]},
   {"id": "never_ask", "on": {"look": "atalanata", "at": [[31, 23], [32, 23], [33, 23], [34, 23], [35, 23], [36, 23], [37, 23], [38, 23], [39, 23], [40, 23], [41, 23], [42, 23], [43, 23], [44, 23], [45, 23], [46, 23], [47, 23], [48, 23]]}, "if": ["back_inside"], "do": [
     {"say": ["I pulled Serpirca off my shoulders and set her in the water."]},
-    {"companions": []},
+    {"party": ["jason"]},
     {"by": "Jason", "say": ["Alright, it's time. You want to grow, and kill some pirates?"]},
     {"by": "Serpirca", "say": ["I thought you'd never ask."]},
     {"pause": 0.6},

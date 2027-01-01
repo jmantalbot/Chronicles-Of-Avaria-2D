@@ -4,5 +4,20 @@
   "sword_and_word": {"name": "Sword and Word", "with": ["jason", "vithia"], "level": 9, "desc": "Vithia speaks, and Jason's blade burns.", "cost": 7, "target": "enemy", "power": 1.2, "kind": "fire", "ailment": ["burning", 0.8]},
   "net_and_arrow":  {"name": "Net and Arrow", "with": ["collin", "eric"], "level": 6, "desc": "Eric holds it still. Collin does not miss.", "cost": 6, "target": "enemy", "power": 1, "ailment": ["bound", 0.9]},
   "burning_arrows": {"name": "Burning Arrows", "with": ["collin", "vithia"], "level": 7, "desc": "Every arrow alight.", "cost": 7, "target": "all_enemies", "power": 0.55, "kind": "fire", "ailment": ["burning", 0.4]},
-  "the_tide":       {"name": "The Tide", "with": ["eric", "vithia"], "level": 8, "desc": "The water comes in, with a trident behind it.", "cost": 7, "target": "all_enemies", "power": 0.6, "kind": "water"}
+  "the_tide":       {"name": "The Tide", "with": ["eric", "vithia"], "level": 8, "desc": "The water comes in, with a trident behind it.", "cost": 7, "target": "all_enemies", "power": 0.6, "kind": "water"},
+  "eric_and_katelyn": {"name": "Two of Them", "with": ["eric", "katelyn"], "level": 6, "desc": "She finds the place. He puts the spear in it.", "cost": 6, "target": "enemy", "power": 1.2, "boost": {"defn": -1}},
+  "steady_hands": {"name": "Steady Hands", "with": ["collin", "katelyn"], "level": 5, "desc": "An arrow, and a rag soaked in her lamp oil.", "cost": 6, "target": "enemy", "power": 1.15, "kind": "fire", "ailment": ["burning", 0.8]},
+  "soul_link": {"name": "The Link", "with": ["jason", "serpirca"], "level": 11, "desc": "She speaks in his mind, and they move as one.", "cost": 8, "target": "all_enemies", "power": 0.6, "kind": "water"},
+  "old_ones": {"name": "Older Than the Road", "with": ["vithia", "serpirca"], "level": 11, "desc": "The elf and the snake have both seen worse.", "cost": 8, "target": "all_enemies", "power": 0.55, "kind": "water", "ailment": ["afraid", 0.5]},
+  "left_and_right": {"name": "Left and Right", "with": ["jason", "mark"], "level": 12, "desc": "Neither has to tell the other where to stand.", "cost": 7, "target": "enemy", "power": 1.3, "ailment": ["bleeding", 0.6]},
+  "dirty_tricks": {"name": "Dirty Tricks", "with": ["eric", "mark"], "level": 12, "desc": "A net, a shove, and no regrets.", "cost": 6, "target": "enemy", "power": 1.05, "ailment": ["bound", 0.9]},
+  "for_each_other": {"name": "For Each Other", "with": ["jason", "amelia"], "level": 12, "desc": "He came all this way. She is not going to watch.", "cost": 7, "target": "enemy", "power": 1.4},
+  "found_again": {"name": "Found Again", "with": ["collin", "sierra"], "level": 14, "desc": "They are not letting go of each other twice.", "cost": 7, "target": "enemy", "power": 1.4, "boost": {"atk": -1}},
+  "side_by_side": {"name": "Side by Side", "with": ["amelia", "sofia"], "level": 14, "desc": "One draws their eyes. The other doesn't step back.", "cost": 7, "target": "all_enemies", "power": 0.6, "boost": {"defn": -1}},
+  "chosen": {"name": "Chosen", "with": ["amelia", "amptavaeen"], "level": 14, "desc": "She found him in the ashes. He chose her first.", "cost": 8, "target": "all_enemies", "power": 0.65, "kind": "fire", "ailment": ["burning", 0.5]},
+  "twins": {"name": "Twins", "with": ["serpirca", "behemoth"], "level": 14, "desc": "The sea and the land, on the same side.", "cost": 9, "target": "all_enemies", "power": 0.65, "kind": "earth"},
+  "battlefield_of_stars": {"name": "Among the Stars", "with": ["jason", "behemoth"], "level": 15, "desc": "They fought each other there, and both remember how.", "cost": 9, "target": "enemy", "power": 1.4, "kind": "fire"},
+  "the_guide": {"name": "The Guide", "with": ["amelia", "aguardia"], "level": 17, "desc": "He taught her this one. She improved it.", "cost": 7, "target": "enemy", "power": 1.4, "ailment": ["bleeding", 0.7]},
+  "general_and_maid": {"name": "At the Opera", "with": ["devin", "calypso"], "level": 20, "desc": "He is not as cold as he looks, with her there.", "cost": 8, "target": "all_enemies", "power": 0.65, "kind": "water"},
+  "her_authority": {"name": "At Her Word", "with": ["amelia", "menistra"], "level": 20, "desc": "She says it once. The bear goes.", "cost": 8, "target": "enemy", "power": 1.5, "ailment": ["bound", 0.7]}
 }

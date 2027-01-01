@@ -35,7 +35,7 @@ def test_from_qantan_to_the_road_to_macafir(app, monkeypatch):
     walk(app, ow, (7, 9))
     use(app, ow, (17, 4), "up")
     assert "pick_out_something" in state.flags
-    assert [m.id for m in state.party] == ["jason", "collin", "eric", "vithia"]
+    assert [m.id for m in state.party] == ["jason", "collin", "eric", "vithia", "katelyn"]
     assert [m.weapon for m in state.party[1:3]] == ["medium_bow", "golden_trident"]
     walk(app, ow, (6, 8))
     use(app, ow, (26, 4), "up")

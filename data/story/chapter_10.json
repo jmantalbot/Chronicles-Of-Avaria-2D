@@ -155,8 +155,7 @@
     {"pause": 0.4},
     {"by": "Jason", "say": ["I'll be fine. Thank you for helping make breakfast."]},
     {"by": "Katelyn", "say": ["You're welcome. Why don't you help me clean up?"]},
-    {"party": ["jason", "collin", "eric", "vithia"]},
-    {"companions": ["katelyn"]},
+    {"party": ["jason", "collin", "eric", "vithia", "katelyn"]},
     {"set": "camp_packed"},
     {"heal": true},
     {"say": ["Fenitas still seemed so far away. I decided to make the Hinshawt volcano the next destination instead. Even that was so far."]},
@@ -258,7 +257,6 @@
     {"pause": 0.4},
     {"say": ["He smiled back, and stuck out his hand to me. I shook it."]},
     {"warp": "volcano_road", "at": [8, 9], "facing": "left"},
-    {"party": ["jason"]},
-    {"companions": []}
+    {"party": ["jason"]}
   ]}
 ]

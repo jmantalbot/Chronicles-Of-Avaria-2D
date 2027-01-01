@@ -1243,18 +1243,18 @@ def laden(img, look, facing):
         img = _round_the_shoulders(img, facing)
     if look.get("in_arms"):
         img = _in_his_arms(img, facing)
-    return _with_trident(img, facing) if look.get("sword") == "trident" else img
+    return _with_trident(img, facing, look["sword"]) if look.get("sword") in TRIDENTS else img
 
 
-def _with_trident(img, facing):
+def _with_trident(img, facing, kind):
     """Slung across the back: behind him, unless it is his back we see."""
     out = pygame.Surface(img.get_size(), pygame.SRCALPHA)
     if facing != "up":
-        out.blit(trident(), (0, 0))
+        out.blit(trident(kind), (0, 0))
         out.blit(img, (0, 0))
     else:
         out.blit(img, (0, 0))
-        out.blit(trident(), (0, 0))
+        out.blit(trident(kind), (0, 0))
     return out
 
 
@@ -1361,11 +1361,15 @@ def _in_his_arms(img, facing):
     return out
 
 
-def trident():
+TRIDENTS = {"trident": ((190, 150, 74), (190, 150, 74), (240, 210, 130)),  # the shaft, the head and the points
+            "fish_spear": ((138, 96, 58), (122, 128, 140), (206, 212, 220))}
+
+
+def trident(kind="trident"):
     s = pygame.Surface((32, 48), pygame.SRCALPHA)
-    gold, light = (190, 150, 74), (240, 210, 130)
-    pygame.draw.line(s, gold, (8, 42), (25, 12), 2)
-    pygame.draw.line(s, gold, (21, 9), (30, 14), 2)
+    shaft, head, light = TRIDENTS[kind]
+    pygame.draw.line(s, shaft, (8, 42), (25, 12), 2)
+    pygame.draw.line(s, head, (21, 9), (30, 14), 2)
     for x, y in ((21, 9), (25, 11), (29, 14)):
         pygame.draw.line(s, light, (x, y), (x + 3, y - 6), 1)
     return outline(s)
@@ -1468,8 +1472,8 @@ def gear_icon(kind):
 
     The pack also needs pictures of a trident, a bow and a suit of armour.
     """
-    if kind == "trident":
-        return pygame.transform.scale_by(trident().subsurface((6, 0, 26, 44)), 0.9)
+    if kind in TRIDENTS:
+        return pygame.transform.scale_by(trident(kind).subsurface((6, 0, 26, 44)), 0.9)
     if kind == "bow":
         s = pygame.Surface((20, 42), pygame.SRCALPHA)
         pygame.draw.arc(s, (116, 84, 58), (-12, 2, 30, 38), -1.4, 1.4, 3)

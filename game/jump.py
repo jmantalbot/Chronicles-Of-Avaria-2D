@@ -43,6 +43,15 @@ def state_before(scene_id):
     raise ValueError(f"no scene called {scene_id}")
 
 
+def join_volume(state, volume):
+    """The party of a volume the story hasn't reached yet, wherever it stands."""
+    state.order = []
+    state.flags.add("later_volume")
+    state.set_party(volume["party"])
+    for m in state.party:
+        raise_to(m, volume["level"])
+
+
 def go_to(state, on):
     """Stand where the scene starts: just inside its map, on its tile, or in front of who or what it is about."""
     if "step" in on:

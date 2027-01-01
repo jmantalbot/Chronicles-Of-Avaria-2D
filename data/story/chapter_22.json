@@ -88,7 +88,7 @@
     {"set": "i_concede"},
     {"pause": 0.6},
     {"say": ["Amptavæen shrank back down to his normal size. The Leviathan brought us to Koraq, and she too shrank, into the form of a forty foot long snake. I picked her up and put her around my shoulders."]},
-    {"companions": ["serpirca"]},
+    {"party": ["jason", "serpirca"]},
     {"by": "Jason", "say": ["Don't strangle me."]},
     {"by": "Serpirca", "say": ["I wouldn't dare. You bested me fair and square."]},
     {"heal": true},

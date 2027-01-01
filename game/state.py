@@ -27,6 +27,8 @@ class Combatant:
     steady: bool = False  # can't be made to lose a turn
     trick: dict = field(default_factory=dict)  # something an enemy does now and then: see data/enemies.json
     look: dict = field(default_factory=dict)
+    worn: dict = field(default_factory=dict)  # one who is carried: what that adds to the leader's look
+    worn_until: str = ""  # the flag that puts them back on their own feet
     sprite: str = ""
     level: int = 1
     xp: int = 0
@@ -97,6 +99,7 @@ class Combatant:
         for slot, item_id in gear.items():
             if item_id:
                 member.equip(item_id, slot)
+        gain_xp(member, 0)  # an older save may hold more than the next level now takes
         for level in range(2, member.level + 1):  # whatever was added to the game since the save
             learn(member, level)
         return member
@@ -106,13 +109,14 @@ def make_party_member(member_id):
     d = data.party()[member_id]
     return Combatant(id=member_id, name=d["name"], strikes=d["strikes"], spells=list(d.get("spells", [])),
                      skills=list(d.get("skills", [])),
-                     look=d.get("look", {}), **d["stats"])
+                     look=d.get("look", {}), worn=d.get("worn", {}), worn_until=d.get("worn_until", ""),
+                     **d["stats"])
 
 
 def make_enemy(enemy_id):
     d = data.enemies()[enemy_id]
     return Combatant(id=enemy_id, name=d["name"], weak=d.get("weak", []), resist=d.get("resist", []),
-                     sprite=d["sprite"], heavy=d.get("heavy", {}), trick=d.get("trick", {}),
+                     sprite=d["sprite"], level=d.get("level", 1), heavy=d.get("heavy", {}), trick=d.get("trick", {}),
                      steady=d.get("steady", False), xp_reward=d["xp"], italos_reward=d["italos"],
                      is_enemy=True, **d["stats"])
 
@@ -134,7 +138,7 @@ def spend_point(member, stat):
 
 
 def xp_to_next(level):
-    return 20 * level
+    return 10 * level + 3 * level ** 2
 
 
 def learn(member, level):
@@ -174,25 +178,6 @@ def raise_to(member, level):
     return member
 
 
-@dataclass(frozen=True)
-class Companion:
-    """Someone who travels with the party but doesn't fight."""
-    id: str
-
-    @property
-    def name(self):
-        return data.load("companions")[self.id]["name"]
-
-    @property
-    def look(self):
-        return data.load("companions")[self.id]["look"]
-
-    @property
-    def worn(self):
-        """What the leader looks like with them on his shoulders, for one who is carried."""
-        return data.load("companions")[self.id].get("worn")
-
-
 PLAIN = ("items", "italos", "map_id", "pos", "facing", "weapons", "goal")  # saved as they are
 
 
@@ -208,7 +193,7 @@ class GameState:
     weapons: list = field(default_factory=list)  # weapon ids the party owns
     goal: str = ""  # what the player should do next
     away: dict = field(default_factory=dict)  # members who left the party, by id, as they were
-    companions: list = field(default_factory=list)  # who else is travelling along
+    order: list = field(default_factory=list)  # the ids of the party in the order the player last chose
     known: dict = field(default_factory=dict)  # enemy id -> kinds of harm tried on it, to remember its weaknesses
 
     @classmethod
@@ -226,7 +211,10 @@ class GameState:
         """Change who travels together. Anyone who leaves keeps their level and HP for later."""
         self.away.update({m.id: m for m in self.party})
         level = max(m.level for m in self.away.values())  # a newcomer is as seasoned as the best of them
-        self.party = [self.away.pop(i, None) or raise_to(make_party_member(i), level) for i in member_ids]
+        lead, *rest = member_ids  # the story says who leads; the player's order holds for the others he has placed
+        placed = iter(sorted((i for i in rest if i in self.order), key=self.order.index))
+        ids = [lead, *(next(placed) if i in self.order else i for i in rest)]
+        self.party = [self.away.pop(i, None) or raise_to(make_party_member(i), level) for i in ids]
 
     def apply(self, step):
         """Carry out a story step that changes only the state, not the scene. Returns whether it was one."""
@@ -234,8 +222,6 @@ class GameState:
             self.flags.add(step["set"])
         elif "party" in step:
             self.set_party(step["party"])
-        elif "companions" in step:
-            self.companions = [Companion(c) for c in step["companions"]]
         elif "goal" in step:
             self.goal = step["goal"]
         elif "italos" in step:
@@ -267,26 +253,30 @@ class GameState:
 
     def to_dict(self):
         return {"party": [m.to_dict() for m in self.party], "away": [m.to_dict() for m in self.away.values()],
-                "companions": [c.id for c in self.companions], "flags": sorted(self.flags),
-                "known": self.known,
+                "order": self.order, "flags": sorted(self.flags), "known": self.known,
                 **{k: getattr(self, k) for k in PLAIN}}
 
     @classmethod
     def from_dict(cls, d):
-        return cls(party=[Combatant.from_dict(m) for m in d["party"]],
+        party = [Combatant.from_dict(m) for m in d["party"]]
+        for i in d.get("companions", []):  # in older saves, those who travelled along without fighting
+            party.append(raise_to(make_party_member(i), party[0].level))
+        return cls(party=party, order=d.get("order", []),
                    away={m["id"]: Combatant.from_dict(m) for m in d["away"]},
-                   companions=[Companion(c) for c in d["companions"]], flags=set(d["flags"]),
-                   known=d.get("known", {}),
+                   flags=set(d["flags"]), known=d.get("known", {}),
                    **{**{k: d[k] for k in PLAIN}, "pos": tuple(d["pos"])})
 
     def others(self):
         """Everyone who walks behind the leader."""
-        return self.party[1:] + [c for c in self.companions if not c.worn]
+        return [m for m in self.party[1:] if not self.worn(m)]
+
+    def worn(self, m):
+        return {} if m.worn_until in self.flags else m.worn
 
     def leader_look(self):
         look = self.party[0].look
-        for c in self.companions:
-            look = {**look, **(c.worn or {})}
+        for m in self.party[1:]:
+            look = {**look, **self.worn(m)}
         return look
 
     def living_party(self):
@@ -296,3 +286,8 @@ class GameState:
         """Trade two members' places in the party order (the first few fight)."""
         i, j = self.party.index(a), self.party.index(b)
         self.party[i], self.party[j] = b, a
+
+    def choose(self, out, into):
+        """The player has one fight in another's place, from now on."""
+        self.swap(out, into)
+        self.order = [m.id for m in self.party]

@@ -2,7 +2,6 @@
   {"id": "the_lingua_eldera", "on": {"enter": "stream_camp"}, "if": ["they_are_real"], "do": [
     {"card": ["Chapter XIV", "The Lingua Eldera", "XII April, MDVIII"]},
     {"party": ["jason"]},
-    {"companions": []},
     {"walk": "Jason", "to": [6, 4]},
     {"turn": "Jason", "to": "up"},
     {"act": "Jason", "pose": "sit"},
@@ -109,8 +108,7 @@
     {"pause": 0.4},
     {"card": ["..."]},
     {"heal": true},
-    {"party": ["jason", "collin", "eric", "vithia"]},
-    {"companions": ["katelyn"]},
+    {"party": ["jason", "collin", "eric", "vithia", "katelyn"]},
     {"set": "dried_out"},
     {"warp": "metaia_road", "at": [2, 5], "facing": "right"},
     {"say": ["We left camp just past midday. I slept most of the way, strapped into the saddle."]},
@@ -173,7 +171,6 @@
     {"say": ["I collapsed to the ground, unable to see the damage that I had caused my tutor."]},
     {"pause": 1.0},
     {"party": ["jason"]},
-    {"companions": []},
     {"heal": true},
     {"warp": "mantaria_cliffs", "at": [7, 5], "facing": "right"}
   ]}

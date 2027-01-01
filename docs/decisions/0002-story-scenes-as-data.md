@@ -16,7 +16,7 @@ A scene plays once, when its trigger happens and its flags allow:
 
 - **Triggers (`on`):** `{"enter": map}`, `{"talk": npc name}`, `{"step": map, "at": [[x, y], ...]}`, `{"look": map, "at": [[x, y], ...]}` (facing one of those tiles and pressing confirm: a door, an arch, a cup).
 - **Flags:** a scene's `id` becomes a flag as it starts. `if` and `unless` work the same on scenes, NPCs, warps and `data/defeat.json`. A warp whose flags aren't met says its `closed` lines instead.
-- **Steps (`do`):** `say` (with `by`), `card`, `warp` (with `at`, `facing`), `set`, `party`, `goal`, `italos`, `give`, `heal`, `battle`, `losing_battle`, `sparring`, `learn`, `armour`, `music`, `companions`, and the staging steps below.
+- **Steps (`do`):** `say` (with `by`), `card`, `warp` (with `at`, `facing`), `set`, `party`, `goal`, `italos`, `give`, `heal`, `battle`, `losing_battle`, `sparring`, `learn`, `armour`, `music`, and the staging steps below.
   - `{"walk": name, "to": [x, y]}` finds the way round walls and people (or give a `path` of directions). `"run": true` hurries; `"wait": false` lets the scene carry on meanwhile.
   - `{"glide": [names], "by": [tiles right, tiles down], "for": seconds}` carries people and boats over any ground. `{"place": name, "at": [x, y]}` puts someone somewhere at once.
   - `{"mount": name, "on": animal}` climbs onto an NPC animal (`"on": null, "at": [x, y]` gets down); the ride carries on through a `warp`, and `"run": true` gallops. A `glide` with `"leap": pixels` jumps in an arc.
@@ -29,7 +29,7 @@ A scene plays once, when its trigger happens and its flags allow:
   - `{"plain": name}` dresses a party member as they were at home, until the next map. For memories.
   - `{"shake": seconds}` makes the ground tremble, holding the scene for that long.
   - `{"flash": seconds}` whites out the screen and fades back, holding the scene for that long.
-  - `{"companions": [ids]}` sets who walks behind the party without fighting (`data/companions.json`). Whoever joins or leaves in the middle of a scene does so where they stand, taking the place of the NPC of the same name: so change the party first, then `set` the flag that removes the NPC.
+  - `{"party": [ids]}` sets who travels together, from `data/party.json`, the leader first. All of them can fight: the first four do, unless the player has chosen others in the pause menu. Whoever joins or leaves in the middle of a scene does so where they stand, taking the place of the NPC of the same name: so change the party first, then `set` the flag that removes the NPC.
   - `battle`: enemy ids. Won or lost (`defeat` is the closing line), the story goes on, and a beaten party is rested. So write the next line to fit both.
   - A boss is a `battle` with `"again": [lines]`: it must be won. A beaten party is rested, gets its items back, hears the lines, can spend points or change swords in the pause menu, and fights again. Bosses in `data/enemies.json` have a `"heavy"` blow, `{"every": turns, "power", "warning", "text"}`: they spend the turn before it gathering themselves, so there is time to defend. Give them less speed than whoever fights them, or the blow can fall before the player's turn.
   - An optional boss is a `battle` with `"retreat": [lines]` in a scene that starts by talking to it. A beaten party is rested, gets its items back and hears the lines; the rest of the scene is dropped, and it can be started again. Set a flag straight after the battle to take the boss off the map.
@@ -38,7 +38,7 @@ A scene plays once, when its trigger happens and its flags allow:
   - `sparring`: enemy ids, with `lessons` (each a command to `do` and the lines to `say` first) and `end` lines. Only the lesson's command can be chosen.
 - **Maps that change:** `"horses": {"if": flags}` puts the party on horseback there (`"riders": [ids]`: only those), `"changes": [{"if": flags, "tiles": [[x, y, tile]]}]` swaps tiles as soon as the story sets the flags (`"swap": {"volcano": "eruption"}` swaps every one), `"weather"` is `snow`, `storm`, `ash`, `rain` or `null`, and `"day": {"if": flags}` brings daylight through the windows, as `"night": {"if": flags}` brings the dark. On a map with `"flying": true` whoever leads is in the air, and only the edge of the map stops them.
 - **Guards:** an NPC with `"watch": [facings]` looks each way in turn, and its lantern lights what it sees. Anyone seen goes back to the first of the map's `"caught": [{"if": flags, "pos", "facing", "lines"}]` that fits: somewhere no guard can see, with the way on still open. A map's `"unseen": {"if": flags}` hides the party there, by a word. An entry in `changes` can set `"weather"` too.
-- **Carried companions:** one with `"worn"` in `data/companions.json` doesn't walk behind. `worn` is added to the leader's look (a serpent about his shoulders, a girl in his arms).
+- **Carried members:** one with `"worn"` in `data/party.json` doesn't walk behind (until the flag in `"worn_until"`, if given, is set). `worn` is added to the leader's look (a serpent about his shoulders, a girl in his arms).
 - **Whose horse is whose** is in `data/horses.json`.
 - **The party** walks behind whoever leads, and a scene can move them by name. Anyone holding a pose stays where they are.
 - **Cutting to a new place:** `warp`, then `card`: the card shows before the map fades in.

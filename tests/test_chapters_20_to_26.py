@@ -100,7 +100,7 @@ def test_the_thief_in_the_dungeon(app, played):
     settle(app, ow)
     assert ow.player.unseen and not ow.guards()
     walk(app, ow, (22, 4))
-    assert [c.id for c in state.companions] == ["serpirca", "mark"]
+    assert [m.id for m in state.party if m.id in ("serpirca", "mark")] == ["serpirca", "mark"]
     walk(app, ow, (1, 16))
     assert "master_thief" in state.flags and state.map_id == "koraq_road" and ow.player.mount
     walk(app, ow, (55, 6))

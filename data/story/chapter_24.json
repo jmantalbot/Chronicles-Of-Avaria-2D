@@ -105,7 +105,7 @@
     {"goal": "Go into Atalanata"}
   ]},
   {"id": "unpacked", "on": {"enter": "atalanata"}, "if": ["the_gate"], "do": [
-    {"companions": ["mark"]},
+    {"party": ["jason", "collin", "eric", "vithia", "mark"]},
     {"say": ["I had to hide the snake in my bag, and the mark on my right hand as well, but it was done easily enough. They must get people trying to join all the time, because they had hardly questioned us at all.", "We got shown where we would sleep, in a long shack by the water, and unpacked our things, if only to not look suspicious."]},
     {"goal": "Go to dinner, in the long hall by the water"}
   ]},
@@ -124,7 +124,6 @@
   ]},
   {"id": "the_letter_in_my_bag", "on": {"enter": "bunkhouse"}, "if": ["the_note"], "do": [
     {"party": ["jason"]},
-    {"companions": []},
     {"walk": "Jason", "to": [7, 5]},
     {"turn": "Jason", "to": "up"},
     {"act": "Jason", "pose": "rummage", "for": 1.2},
@@ -161,7 +160,7 @@
     {"by": "Vithia", "say": ["It's time to go."]},
     {"heal": true},
     {"set": "its_time"},
-    {"companions": ["serpirca"]},
+    {"party": ["jason", "serpirca"]},
     {"warp": "atalanata", "at": [6, 21], "facing": "down"}
   ]}
 ]

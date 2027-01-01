@@ -5,7 +5,6 @@
     {"pause": 0.4},
     {"say": ["It was full dark by the time we came into Qantan. The windows were broken, and whole walls had fallen in.", "Vithia found us beds. I waited for everyone else to fall asleep. Then I opened the window and climbed onto the roof."]},
     {"party": ["jason"]},
-    {"companions": []},
     {"warp": "qantan_roof", "at": [9, 7], "facing": "up"},
     {"pause": 1.2},
     {"act": "Jason", "pose": "sit"},
@@ -18,8 +17,7 @@
     {"say": ["The stars were so big, so far away, so unknowable, that they made my problems seem a lot less big than I had thought.", "It was like God was trying to tell me that everything was going to be okay."]},
     {"pause": 0.6},
     {"act": "Jason", "pose": null},
-    {"party": ["jason", "collin", "vithia"]},
-    {"companions": ["katelyn", "eric"]},
+    {"party": ["jason", "collin", "vithia", "katelyn", "eric"]},
     {"warp": "qantan_tavern", "at": [6, 7], "facing": "up"},
     {"card": ["Chapter IX", "Qantan", "XX March, MDVIII"]},
     {"heal": true},
@@ -77,8 +75,7 @@
     {"walk": "Eric", "to": [2, 3]},
     {"turn": "Eric", "to": "up"},
     {"act": "Eric", "pose": "rummage", "for": 1.0},
-    {"party": ["jason", "collin", "eric", "vithia"]},
-    {"companions": ["katelyn"]},
+    {"party": ["jason", "collin", "eric", "vithia", "katelyn"]},
     {"weapon": "golden_trident", "equip": "eric"},
     {"turn": "Eric", "to": "down"},
     {"pause": 0.4},
@@ -88,7 +85,7 @@
     {"act": "Collin", "pose": "rummage", "for": 1.0},
     {"weapon": "medium_bow", "equip": "collin"},
     {"turn": "Collin", "to": "left"},
-    {"say": ["Collin tested a few bows, and found one that he liked. Our father had taught us both to hunt."]},
+    {"say": ["Collin tested a few bows against his own, and found one that he liked better. Our father had taught us both to hunt."]},
     {"turn": "Vithia", "to": "up"},
     {"pause": 0.6},
     {"say": ["Vithia paid for it all. He always had what seemed to be exactly enough money. I wasn't sure how he did it."]},
@@ -273,7 +270,6 @@
     {"act": "Jason", "pose": null},
     {"warp": "hinshawt_camp", "at": [10, 7], "facing": "right"},
     {"heal": true},
-    {"party": ["jason"]},
-    {"companions": []}
+    {"party": ["jason"]}
   ]}
 ]

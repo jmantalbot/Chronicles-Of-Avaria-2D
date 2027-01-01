@@ -57,7 +57,7 @@ def test_party_spells_and_start_exist():
 
 STEPS = {"say", "card", "warp", "set", "party", "goal", "italos", "give", "heal", "losing_battle", "sparring",
          "walk", "turn", "pause", "act", "carry", "weapon",
-         "glide", "place", "toss", "mount", "music", "companions", "flash", "battle", "learn", "armour", "shake",
+         "glide", "place", "toss", "mount", "music", "flash", "battle", "learn", "armour", "shake",
          "trial", "hear", "plain"}
 
 
@@ -98,8 +98,6 @@ def test_story_scenes_point_at_real_things():
             assert step.get("armour", "fenitas_armour") in data.load("armour")
             for member_id in step.get("party", []):
                 assert member_id in data.party()
-            for companion_id in step.get("companions", []):
-                assert companion_id in data.load("companions")
             for item_id in step.get("give", {}):
                 assert item_id in data.items()
 

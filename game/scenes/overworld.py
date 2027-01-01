@@ -111,7 +111,7 @@ class Overworld(Scene):
             coats = own["coats"] if self.app.state.met(own) else {}
             for a, who, coat in zip([p, *self.followers], [self.app.state.party[0], *others],
                                     cycle(("bay", "grey")), strict=False):
-                if riders is None or who.id in riders:
+                if "body" in a.look and (riders is None or who.id in riders):  # an animal goes on its own feet
                     a.mount = Actor(p.x, p.y, {"sprite": coats.get(who.id, coat)})
             back = {"up": "down", "down": "up", "left": "right", "right": "left"}[p.facing]
             sides = [d for d in DIRECTIONS if d not in (back, p.facing)]
@@ -174,9 +174,15 @@ class Overworld(Scene):
 
     def follow(self, dt):
         """Everyone walks in the leader's footsteps, in time with him."""
-        if [f.member for f in self.followers] != self.app.state.others():
+        others, walking = self.app.state.others(), {f.member: f for f in self.followers}
+        if list(walking) != others:
             self.player.look = self.app.state.leader_look()
-            self.gather_followers()
+            if walking.keys() == set(others):  # only the line-up has changed: they stay where they stood
+                self.followers = [walking[m] for m in others]
+                for f in self.followers:
+                    f.path = None
+            else:
+                self.gather_followers()
         self.fall_in()
         gap = 2 if self.player.mount else 1
         staged = [w["actor"] for w in self.walks]

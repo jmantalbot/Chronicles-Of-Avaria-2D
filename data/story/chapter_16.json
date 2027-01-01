@@ -2,8 +2,7 @@
   {"id": "the_towering_city", "on": {"enter": "cliff_camp"}, "if": ["the_diary"], "do": [
     {"card": ["Chapter XVI", "The Towering City of Macafir", "XXVI April, MDVIII"]},
     {"set": "morning_came"},
-    {"party": ["jason", "collin", "eric", "vithia"]},
-    {"companions": ["katelyn"]},
+    {"party": ["jason", "collin", "eric", "vithia", "katelyn"]},
     {"place": "Vithia", "at": [16, 5]},
     {"turn": "Vithia", "to": "left"},
     {"place": "Collin", "at": [12, 6]},
@@ -62,7 +61,6 @@
     {"heal": true},
     {"card": ["..."]},
     {"party": ["jason"]},
-    {"companions": []},
     {"place": "Jason", "at": [3, 5]},
     {"turn": "Jason", "to": "right"},
     {"set": "morning_in_macafir"},
@@ -92,8 +90,7 @@
     {"by": "Jason", "say": ["Hey it's okay, everyone's fine. Can we be friends again?"]},
     {"say": ["I petted the back of his neck. He didn't burn me, which I took as a sign that he wasn't mad."]},
     {"by": "Jason", "say": ["Alright. Let's go give Collin his letters."]},
-    {"party": ["jason", "collin", "eric", "vithia"]},
-    {"companions": ["katelyn"]},
+    {"party": ["jason", "collin", "eric", "vithia", "katelyn"]},
     {"set": "letters_home"},
     {"warp": "macafir_tree", "at": [14, 20], "facing": "down"}
   ]},

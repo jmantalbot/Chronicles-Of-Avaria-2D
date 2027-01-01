@@ -38,7 +38,7 @@ def test_an_optional_boss_can_be_walked_away_from_and_fought_again(app, scene_id
     while not isinstance(app.scenes[-1], Battle):
         app.input._pressed.add("confirm")
         app.step(0.1)
-    for m in app.scenes[-1].party:
+    for m in app.state.party:  # and no one left to step in
         m.hp = 0
     app.scenes[-1].next_turn()
     settle(app, ow)
