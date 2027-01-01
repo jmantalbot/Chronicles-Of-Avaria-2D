@@ -156,7 +156,8 @@ def _floor_shadow(s, c):
     """Things standing on the floor shade it below and to the right of them."""
     def tall(dx, dy):
         n = c.n(dx, dy)
-        return n is not None and n not in FLOORS and n not in ("rug", "mat", "bench", "ledge", "tide_pool")
+        return n is not None and n not in FLOORS and n not in ("rug", "mat", "bench", "ledge", "tide_pool",
+                                                              "glaze", "crust")
 
     for y in range(T):
         for x in range(T):

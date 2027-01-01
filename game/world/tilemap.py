@@ -68,8 +68,10 @@ TILE_RULES = {
     # The dungeons
     "basalt": {},
     "rime": {},
+    "glaze": {"slides": True},  # smooth ice: no stopping until something is in the way
+    "crust": {},
     **dict.fromkeys(("basalt_wall", "rime_wall", "lava", "melt", "passage", "cliff_cave", "fire_cave", "ember_spike",
-                     "ice_spike", "chest", "chest_open"), {"solid": True}),
+                     "ice_spike", "chest", "chest_open", "plug"), {"solid": True}),
     # The mountains, the bridge and the visions
     "golden_bridge": {},
     "gold_line": {},
@@ -212,6 +214,7 @@ class TileMap:
         self.music = d["music"]  # a tune, or a list of {"play": tune, "if": flags}: the first that fits
         self.dungeon = d.get("dungeon")  # which dungeon this is a part of: see ADR 0007
         self.fire = d.get("fire")  # {"pos", "lines", "spent"}: where the party can rest, once a visit
+        self.plugs = d.get("plugs", [])  # {"pos", "turns": flags}: boulders that turn lava aside, and back again
         self.flying = d.get("flying", False)  # the leader is in the air here, over whatever lies below
         self.unseen = d.get("unseen")  # {"if": flags}: nobody here can see the party
         self.caught = d.get("caught")  # [{"if": flags, "pos", "facing", "lines"}]: where anyone its guards see goes

@@ -1,0 +1,32 @@
+{
+  "name": "The Mirror",
+  "music": "cave",
+  "indoors": true,
+  "dungeon": "ice",
+  "battle_bg": "ice_cave",
+  "light": {"ambient": [104, 122, 164]},
+  "legend": {"v": "void", "w": "rime_wall", ".": "rime", ",": "glaze", "s": "ice_spike", "P": "passage", "M": "mat", "C": "chest"},
+  "rows": [
+    "vwPwwwwwwwwwwwwwwwwv",
+    "vwPwwwwwwwwwwwwwwwwv",
+    "v,.s,,,s,,,s,,,,,,,v",
+    "v,s,,,,,,,,,,,s,,,,v",
+    "v,,,s,,,,,,,,,,,,,,v",
+    "v,,,,,,s,,,,,s,,,,,v",
+    "v,,,,,,,s,s,,,,,,,,v",
+    "v,,,,,s,s,,s,,,,,,,v",
+    "v,,,,C,s,,s,,,,,,,,v",
+    "v,,,,,,,,,s,s,,,.,,v",
+    "vvvvvvvvvvvvvvvvMvvv",
+    "vvvvvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [],
+  "changes": [
+    {"if": ["mirror_chest_open"], "tiles": [[5, 8, "chest_open"]]}
+  ],
+  "warps": [
+    {"pos": [2, 1], "to": "ice_mouth", "dest": [19, 10], "facing": "up"},
+    {"pos": [16, 10], "to": "ice_gallery", "dest": [6, 5], "facing": "down"}
+  ],
+  "signs": []
+}

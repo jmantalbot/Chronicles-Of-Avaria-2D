@@ -70,7 +70,8 @@ def _choices(value):
 
 def _all_flags():
     scenes = data.story()
-    return {s["id"] for s in scenes} | {step["set"] for s in scenes for step in s["do"] if "set" in step}
+    return {s["id"] for s in scenes} | {step["set"] for s in scenes for step in s["do"] if "set" in step} | {
+        f for m in MAPS for plug in data.map_data(m).get("plugs", []) for f in plug["turns"]}
 
 
 def test_story_scenes_point_at_real_things():

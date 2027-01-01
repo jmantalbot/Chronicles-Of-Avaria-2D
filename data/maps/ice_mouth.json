@@ -32,7 +32,7 @@
   "changes": [],
   "warps": [
     {"pos": [4, 11], "to": "switchbacks", "dest": [12, 13], "facing": "down"},
-    {"pos": [19, 11], "to": "ice_gallery", "dest": [6, 5], "facing": "down"},
+    {"pos": [19, 11], "to": "ice_mirror", "dest": [2, 2], "facing": "down"},
     {"pos": [3, 3], "to": "ice_gallery", "dest": [27, 13], "facing": "down", "if": ["pale_mother"], "closed": ["Ice has closed it from the other side."]}
   ],
   "signs": []
