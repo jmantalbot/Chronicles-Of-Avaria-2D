@@ -97,6 +97,17 @@
     {"pause": 0.5},
     {"by": "Collin", "say": ["Drink something. Both of you."]}
   ]},
+  {"id": "the_flows", "on": {"enter": "fire_flows"}, "do": [
+    {"say": ["The lava ran between the rocks like streams in spring. Boulders were wedged in the cracks it came from."]},
+    {"by": "Eric", "say": ["If we shove one, it has to go somewhere else."]},
+    {"by": "Vithia", "say": ["It always goes somewhere else."]},
+    {"say": ["(Shove a boulder, and some of the flows stop while others start. You can always shove it back.)"]}
+  ]},
+  {"id": "flows_chest", "on": {"look": "fire_flows", "at": [[12, 2]]}, "do": [
+    {"give": {"medicine": 1, "dried_fish": 1}},
+    {"say": ["(Found a Medicine and a Dried Fish.)"]},
+    {"set": "flows_chest_open"}
+  ]},
   {"id": "heart_chest", "on": {"look": "mountain_heart", "at": [[28, 13]]}, "do": [
     {"give": {"dried_fish": 3, "medicine": 3}},
     {"say": ["(Found 3 Dried Fish and 3 Medicine.)"]},

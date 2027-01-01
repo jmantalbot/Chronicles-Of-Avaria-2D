@@ -3,7 +3,7 @@ from game import data
 from game.scenes.battle import Battle, BattleIntro
 from game.scenes.overworld import Overworld
 from game.world.actor import STEP
-from game.world.tilemap import TileMap
+from game.world.tilemap import TILE_RULES, TileMap
 
 MYTHOS = ("Leviathan", "Serpirca", "Amptavæen")
 
@@ -91,6 +91,9 @@ def fight(app, ow, win=True):
 
 def fight_to(app, ow, goal):
     """Walk there, and win every fight on the way."""
+    if ow.map.plugs:
+        turn_flows(app, ow, goal)
+        settle(app, ow)
     room = ow.map.id
     for _ in range(300):
         for m in app.state.party:
@@ -109,6 +112,47 @@ def fight_to(app, ow, goal):
             if isinstance(app.scenes[-1], BattleIntro):
                 fight(app, ow)
     raise AssertionError(f"never reached {goal} in {room}")
+
+
+def turn_flows(app, ow, goal):
+    """Shove whatever boulders open the way to a tile, and walk there. Returns how many it took."""
+    here = data.map_data(ow.map.id)
+    flags = {f for plug in ow.map.plugs for f in plug["turns"]}
+
+    def solid(x, y, on):
+        tile = here["legend"][here["rows"][y][x]]
+        for c in here["changes"]:
+            if on.issuperset(c.get("if", [])) and on.isdisjoint(c.get("unless", [])):
+                tile = next((t for cx, cy, t in c["tiles"] if (cx, cy) == (x, y)), tile)
+        return TILE_RULES[tile].get("solid", False)
+    start = (ow.player.x, ow.player.y, frozenset(flags & app.state.flags))
+    came, todo = {start: None}, [start]
+    for at in todo:
+        x, y, on = at
+        if (x, y) == tuple(goal):
+            break
+        for d, (dx, dy) in STEP.items():
+            spot = (x + dx, y + dy)
+            plug = next((p for p in ow.map.plugs if tuple(p["pos"]) == spot), None)
+            to = (x, y, on ^ frozenset(plug["turns"])) if plug else (*spot, on)
+            if to not in came and (plug or not solid(*spot, on)):
+                came[to] = (at, d, bool(plug))
+                todo.append(to)
+    else:
+        raise AssertionError(f"no way to {goal}")
+    steps = []
+    while came[at]:
+        at, *step = came[at]
+        steps.append(step)
+    for d, shoved in reversed(steps):
+        if shoved:
+            ow.player.facing = d
+            ow.interact()
+        else:
+            assert ow.player.try_step(d, ow.map, ow.npcs)
+            ow.player.px, ow.player.py, ow.player.moving = ow.player.x * 32, ow.player.y * 32, False
+            ow.on_step()
+    return sum(shoved for _, shoved in steps)
 
 
 def cross(app, ow, outside):

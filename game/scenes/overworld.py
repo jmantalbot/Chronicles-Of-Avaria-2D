@@ -469,7 +469,10 @@ class Overworld(Scene):
         if self.keep_watch():
             return
         p = self.player
-        if p.update(dt, self.pace):
+        arrived = p.update(dt, self.pace)
+        if self.map.rule(p.x, p.y, "slides"):
+            p.anim = 0  # his feet are still
+        if arrived:
             self.on_step()
             if self.pending_warp or self.app.scenes[-1] is not self:
                 return
@@ -477,6 +480,9 @@ class Overworld(Scene):
             return
 
         if p.moving:
+            return
+        if self.map.rule(p.x, p.y, "slides") and not self.script and p.try_step(p.facing, self.map, self.npcs):
+            self.fall_in()
             return
         if self.input.pressed("menu"):
             self.app.push(PauseMenu(self.app))
@@ -583,6 +589,16 @@ class Overworld(Scene):
         talk = partial(self.play, look=self.map.id, at=fire["pos"])  # the first time, someone has something to say
         self.app.push(Dialogue(self.app, fire["lines"], None, talk))
 
+    def shove(self, plug):
+        """Push a boulder: the flows it turns stop if they were running, and start if they weren't."""
+        self.app.state.flags ^= set(plug["turns"])
+        self.map.change(self.app.state.met)
+        self.shake = 0.4
+        for f in self.followers:
+            if self.map.blocked(f.x, f.y):  # out of the way, quickly
+                f.x, f.y, f.px, f.py = self.player.x, self.player.y, self.player.px, self.player.py
+                f.moving, f.path = False, []
+
     def fall(self):
         """Beaten by a dungeon's boss: the scene can be started again, once they have found their way back."""
         self.app.state.flags.discard(self.playing)
@@ -615,6 +631,9 @@ class Overworld(Scene):
             return self.sit_by_fire()
         if self.play(look=self.map.id, at=[tx, ty]):
             return
+        for plug in self.map.plugs:
+            if plug["pos"] == [tx, ty]:
+                return self.shove(plug)
         warp = self.map.warps.get((tx, ty))
         if warp and self.map.blocked(tx, ty):  # a door: you go in by facing it
             self.take_warp(warp)

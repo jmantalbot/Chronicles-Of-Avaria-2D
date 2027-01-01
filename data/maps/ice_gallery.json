@@ -35,7 +35,7 @@
     {"if": ["ice_chest_open"], "tiles": [[6, 12, "chest_open"]]}
   ],
   "warps": [
-    {"pos": [6, 4], "to": "ice_mouth", "dest": [19, 10], "facing": "up"},
+    {"pos": [6, 4], "to": "ice_mirror", "dest": [16, 9], "facing": "up"},
     {"pos": [28, 11], "to": "ice_mouth", "dest": [3, 4], "facing": "down"},
     {"pos": [22, 16], "to": "ice_stair", "dest": [5, 5], "facing": "down"}
   ],

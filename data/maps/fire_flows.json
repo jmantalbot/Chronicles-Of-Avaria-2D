@@ -1,0 +1,48 @@
+{
+  "name": "The Flows",
+  "music": "cave",
+  "indoors": true,
+  "dungeon": "volcano",
+  "battle_bg": "fire_cave",
+  "light": {"ambient": [176, 132, 130]},
+  "legend": {"v": "void", "w": "basalt_wall", ".": "basalt", "L": "lava", "=": "crust", "O": "plug", "s": "ember_spike", "P": "passage", "M": "mat", "C": "chest"},
+  "rows": [
+    "vwwwwwwwwwwwwwwwwPwv",
+    "vwwwwwwwwwwwwwwwwPwv",
+    "vs..LL..sLL.C.LL...v",
+    "v...LL.O.LL...LL...v",
+    "v.O.LL...LLL=LLL...v",
+    "v...LL...LLL=LLL...v",
+    "v...LL...LL...LL...v",
+    "v...LL...LL...==...v",
+    "v...LL...LL...LL...v",
+    "v...LL...LL...LL.O.v",
+    "v...LLO..LL.O.LL..sv",
+    "vvMvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvv"
+  ],
+  "npcs": [],
+  "plugs": [
+    {"pos": [2, 4], "turns": ["flow_a", "flow_c", "flow_d"]},
+    {"pos": [7, 3], "turns": ["flow_b"]},
+    {"pos": [6, 10], "turns": ["flow_a", "flow_c"]},
+    {"pos": [12, 10], "turns": ["flow_a", "flow_c"]},
+    {"pos": [17, 9], "turns": ["flow_b", "flow_d"]}
+  ],
+  "changes": [
+    {"if": ["flow_a"], "tiles": [[4, 6, "crust"], [5, 6, "crust"]]},
+    {"unless": ["flow_a"], "tiles": [[4, 6, "lava"], [5, 6, "lava"]]},
+    {"if": ["flow_b"], "tiles": [[9, 8, "crust"], [10, 8, "crust"]]},
+    {"unless": ["flow_b"], "tiles": [[9, 8, "lava"], [10, 8, "lava"]]},
+    {"if": ["flow_c"], "tiles": [[14, 7, "lava"], [15, 7, "lava"]]},
+    {"unless": ["flow_c"], "tiles": [[14, 7, "crust"], [15, 7, "crust"]]},
+    {"if": ["flow_d"], "tiles": [[12, 4, "lava"], [12, 5, "lava"]]},
+    {"unless": ["flow_d"], "tiles": [[12, 4, "crust"], [12, 5, "crust"]]},
+    {"if": ["flows_chest_open"], "tiles": [[12, 2, "chest_open"]]}
+  ],
+  "warps": [
+    {"pos": [2, 11], "to": "furnace", "dest": [11, 5], "facing": "down"},
+    {"pos": [17, 1], "to": "mountain_heart", "dest": [5, 17], "facing": "up"}
+  ],
+  "signs": []
+}

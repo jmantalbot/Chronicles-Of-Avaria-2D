@@ -31,7 +31,7 @@
   "warps": [
     {"pos": [12, 14], "to": "fire_gallery", "dest": [28, 5], "facing": "down"},
     {"pos": [14, 4], "to": "volcano_mouth", "dest": [5, 3], "facing": "down"},
-    {"pos": [11, 4], "to": "mountain_heart", "dest": [5, 17], "facing": "up"}
+    {"pos": [11, 4], "to": "fire_flows", "dest": [2, 10], "facing": "up"}
   ],
   "signs": [],
   "fire": {"pos": [8, 5], "lines": ["A crack in the floor was burning by itself, low and steady. We sat as close to it as we could stand.", "(HP restored. Half of the missing MP came back. It won't burn a second time.)"], "spent": ["The crack has gone dark."]}

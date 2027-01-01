@@ -1,6 +1,6 @@
 """Dungeons: foes that stand in the open, one fire a visit, and a way out at any time (ADR 0007)."""
 import pytest
-from playing import cross, fight, settle, step_to, walk
+from playing import cross, fight, settle, step_to, turn_flows, walk
 
 from game import data, jump, settings
 from game.scenes.battle import Battle, BattleIntro
@@ -53,6 +53,8 @@ def test_some_foes_cannot_be_walked_around(app, map_id, start, goal, foe):
 def test_every_door_leads_somewhere_open_and_back(app, map_id):
     """Nobody arrives walled in, and every warp of a room can be reached from every other."""
     d = ROOMS[map_id]
+    if "plugs" in d:
+        return  # its flows are in the way: see the test that crosses them
     reached = _reach(map_id, next(tuple(w["dest"]) for m in ROOMS.values() for w in m["warps"] if w["to"] == map_id))
     for w in d["warps"]:
         assert any((w["pos"][0] + dx, w["pos"][1] + dy) in reached for dx, dy in STEP.values())
@@ -232,3 +234,81 @@ def test_a_save_from_before_the_dungeons_can_go_on(app, scene_id, map_id, pos, g
     app.step(0.5)
     walk(app, ow, goal)
     assert flag in app.state.flags
+
+
+def _stops(room, spot):
+    """Every place a slide from here can end, by direction."""
+    out = {}
+    for d, (dx, dy) in STEP.items():
+        x, y = spot
+        while not room.blocked(x + dx, y + dy):
+            x, y = x + dx, y + dy
+            if not room.rule(x, y, "slides"):
+                break
+        out[d] = (x, y)
+    return out
+
+
+def _slides(room, start):
+    """The fewest slides to every place that can be stopped at, as directions."""
+    ways, todo = {start: []}, [start]
+    for spot in todo:
+        for d, end in _stops(room, spot).items():
+            if end not in ways:
+                ways[end] = [*ways[spot], d]
+                todo.append(end)
+    return ways
+
+
+def test_the_mirror_can_be_crossed_both_ways_and_traps_nobody(app):
+    room = TileMap("ice_mirror")
+    top, bottom, chest = (2, 2), (16, 9), (5, 8)
+    ways = _slides(room, top)
+    assert len(ways[bottom]) >= 8  # a puzzle, not a corridor
+    assert any(abs(x - chest[0]) + abs(y - chest[1]) == 1 for x, y in ways)
+    for spot in ways:
+        if spot not in room.warps:
+            assert {top, bottom} <= set(_slides(room, spot))
+
+
+def test_sliding_goes_on_until_something_is_in_the_way(app):
+    ow = _enter(app, "the_mirror")
+    ow.load_map("ice_mirror", (2, 2), "down")
+    settle(app, ow)
+    for d in _slides(ow.map, (2, 2))[16, 9]:
+        end = _stops(ow.map, (ow.player.x, ow.player.y))[d]
+        app.input.held = lambda action, d=d: action == d
+        app.step(0.02)
+        app.input.held = lambda action: False  # one tap is enough
+        for _ in range(400):
+            app.step(0.02)
+            assert ow.player.anim == 0 or not ow.map.rule(ow.player.x, ow.player.y, "slides")
+            if not ow.player.moving:
+                break
+        assert (ow.player.x, ow.player.y) == end
+    assert end == (16, 9)
+
+
+def test_the_flows_take_some_thought_and_stay_as_they_were_left(app):
+    ow = _enter(app, "the_flows")
+    ow.load_map("fire_flows", (2, 10), "up")
+    settle(app, ow)
+    assert turn_flows(app, ow, (17, 2)) == 3
+    assert not any(ow.map.blocked(f.x, f.y) for f in ow.followers)
+    left = [row[:] for row in ow.map.grid]
+    app.state = GameState.from_dict(app.state.to_dict())
+    ow.load_map("fire_flows", (17, 2), "down")
+    assert ow.map.grid == left
+    turn_flows(app, ow, (2, 10))  # and back
+    turn_flows(app, ow, (12, 3))  # the chest
+
+
+def test_shoving_a_boulder_twice_changes_nothing(app):
+    ow = _enter(app, "the_flows")
+    ow.load_map("fire_flows", (2, 5), "up")
+    settle(app, ow)
+    before = [row[:] for row in ow.map.grid]
+    ow.interact()
+    assert ow.map.grid != before and ow.map.tile(4, 6) == "crust" and ow.map.tile(14, 7) == "lava"
+    ow.interact()
+    assert ow.map.grid == before

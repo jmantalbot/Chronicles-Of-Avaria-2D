@@ -38,7 +38,7 @@
     {"if": ["heart_chest_open"], "tiles": [[28, 13, "chest_open"]]}
   ],
   "warps": [
-    {"pos": [5, 18], "to": "furnace", "dest": [11, 5], "facing": "down"}
+    {"pos": [5, 18], "to": "fire_flows", "dest": [17, 2], "facing": "down"}
   ],
   "signs": []
 }
