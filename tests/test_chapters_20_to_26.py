@@ -164,13 +164,16 @@ def test_the_pirate_king(app, played):
 
 def test_the_bosses_must_be_beaten():
     must_win = [step for scene in data.story() for step in scene["do"] if "again" in step]
-    assert [step["battle"] for step in must_win] == [["leviathan"], ["pirate_king"]]
+    assert [step["battle"] for step in must_win] == [["witch_of_fenitas"], ["leviathan"], ["pirate_king"]]
     assert all(data.enemies()[step["battle"][0]]["heavy"] for step in must_win)
     for scene in data.story():
         for step in scene["do"]:
-            if "again" in step:  # his turn must always come between the warning and the blow
-                jason = jump.state_before(scene["id"]).party[0]
-                assert all(data.enemies()[foe]["stats"]["spd"] <= jason.spd - 1 for foe in step["battle"])
+            if "again" in step or "retreat" in step:  # a turn must always come between the warning and the blow
+                state = jump.state_before(scene["id"])
+                who = step.get("who", [m.id for m in state.party])
+                for m in [*state.party, *state.away.values()]:
+                    if m.id in who:
+                        assert all(data.enemies()[foe]["stats"]["spd"] <= m.spd - 1 for foe in step["battle"]), m.name
 
 
 def test_losing_to_a_boss_means_another_try(app):

@@ -116,6 +116,20 @@
     {"say": ["We left camp just past midday. I slept most of the way, strapped into the saddle."]},
     {"goal": "Follow the Metaia road"}
   ]},
+  {"id": "the_forest_cat", "on": {"talk": "The Forest Cat"}, "if": ["dried_out"], "do": [
+    {"say": ["A grey cat was asleep in the grass. She was as large as my horse."]},
+    {"by": "Eric", "say": ["Leave it, Jason."]},
+    {"by": "Jason", "say": ["I only want to look."]},
+    {"pause": 0.8},
+    {"say": ["She opened one eye. Then she opened the other."]},
+    {"battle": ["forest_cat"], "defeat": "I never heard her coming.", "retreat": ["When I looked up, she had gone back to sleep. Eric didn't say anything. He didn't have to."]},
+    {"say": ["She shook out her fur, as if we had only been rain, and looked down at me for a long moment."]},
+    {"set": "cat_left"},
+    {"flash": 0.3},
+    {"say": ["Then she was gone into the trees, without a sound."]},
+    {"give": {"dried_fish": 3, "medicine": 2}},
+    {"say": ["Where she had slept lay three dried fish, and a lost bag with two bottles of medicine in it."]}
+  ]},
   {"id": "sword_and_fire", "on": {"step": "metaia_road", "at": [[25, 1], [25, 2], [25, 3], [25, 4], [25, 5], [25, 6], [25, 7], [25, 8], [25, 9], [25, 10]]}, "if": ["dried_out"], "do": [
     {"by": "Vithia", "say": ["We'll stop here for the night."]},
     {"set": "stopped_for_the_night"},

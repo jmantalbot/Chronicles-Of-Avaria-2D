@@ -622,6 +622,7 @@ def _beach(w, h, fires=0):
 
 
 STONE = [(14, 12, 18), (22, 19, 26), (32, 28, 35), (44, 39, 45), (58, 51, 55), (76, 66, 66)]
+BONE = [(40, 34, 40), (108, 100, 90), (150, 140, 120)]
 TIMBER = [(15, 11, 15), (26, 19, 21), (40, 29, 28), (57, 41, 35), (78, 57, 44)]
 
 
@@ -697,6 +698,48 @@ def _forge(w, h):
             tone = 0.5 - 0.3 * (y - floor) / (h - floor) + 0.1 * math.sin(math.floor(u) * 5.1 + band * 2.3)
             px[x, y] = STONE[0] if seam else _band(STONE[1:5], tone, x, y)
     _glow(px, w, h, 310, 138, 280, 0.42, squash=0.62)
+    px.close()
+    return s
+
+
+def _apothecary(w, h):
+    """The old woman's shop in Fenitas: shelves of skulls and jars, going back into the dark."""
+    s = pygame.Surface((w, h))
+    floor = 150
+    r = rnd("apothecary")
+    for i, y in enumerate(range(0, floor, 18)):
+        s.fill(TIMBER[i % 2], (0, y, w, 18))
+        s.fill(TIMBER[0], (0, y + 16, w, 2))
+    for left in (18, 228, 438):
+        s.fill(TIMBER[0], (left - 4, 14, 188, floor - 14))
+        for shelf in (54, 94, 134):
+            s.fill((16, 13, 18), (left, shelf - 32, 180, 32))
+            x = left + 8
+            while x < left + 160:
+                if r.random() < 0.45:  # a skull
+                    pygame.draw.ellipse(s, BONE[1], (x, shelf - 18, 17, 15))
+                    pygame.draw.ellipse(s, BONE[2], (x, shelf - 18, 13, 12))
+                    s.fill(BONE[1], (x + 4, shelf - 6, 9, 6))
+                    for eye in (3, 9):
+                        s.fill((16, 13, 18), (x + eye, shelf - 12, 4, 4))
+                    x += 24
+                else:  # a jar, and something in it
+                    tall, glass = r.randint(14, 24), r.choice(((62, 84, 58), (84, 58, 62), (58, 66, 84), (92, 82, 52)))
+                    s.fill(glass, (x, shelf - tall, 12, tall))
+                    s.fill([c + 34 for c in glass], (x + 2, shelf - tall + 3, 2, tall - 6))
+                    s.fill(TIMBER[4], (x + 1, shelf - tall - 3, 10, 3))
+                    x += 18
+            s.fill(TIMBER[3], (left - 4, shelf, 188, 2))
+            s.fill(TIMBER[1], (left - 4, shelf + 2, 188, 4))
+    # Boards underfoot, running toward the far wall.
+    px = pygame.PixelArray(s)
+    for y in range(floor, h):
+        depth = (y - floor + 26) / 40
+        for x in range(w):
+            u = (x - w / 2) / depth / 24
+            seam = abs(u - round(u)) < 0.03 / depth
+            tone = 0.62 - 0.4 * (y - floor) / (h - floor) + 0.1 * math.sin(math.floor(u + 0.5) * 5.1)
+            px[x, y] = TIMBER[0] if seam else _band(TIMBER[1:5], tone, x, y)
     px.close()
     return s
 
@@ -828,7 +871,8 @@ def _maw(w, h):
 MAKERS = {"storm_sea": _storm_sea, "maw": _maw, "fields": lambda w, h: _plain(w, h, EVENING, MEADOW),
           "rain_road": lambda w, h: _plain(w, h, RAIN_SKY, MUD, rain=True),
           "snowfield": _snowfield, "title": _title, "beach": _beach,
-          "beach_fires": lambda w, h: _beach(w, h, fires=2), "forge": _forge}
+          "beach_fires": lambda w, h: _beach(w, h, fires=2), "forge": _forge,
+          "apothecary": _apothecary}
 
 
 def backdrop(name, w, h):

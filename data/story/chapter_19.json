@@ -66,6 +66,19 @@
     {"set": "on_to_liva"},
     {"goal": "Ride toward Liva"}
   ]},
+  {"id": "the_black_hound", "on": {"talk": "The Black Hound"}, "if": ["on_to_liva"], "do": [
+    {"say": ["A black dog sat beside the road. The sun was high, and it had no shadow."]},
+    {"by": "Vithia", "say": ["That is not a dog."]},
+    {"by": "Jason", "say": ["Crusada Aicra?"]},
+    {"by": "Vithia", "say": ["Something less. There are pockets of Chaos all over these lands, and things come out of them.", "Don't look away from it."]},
+    {"battle": ["black_hound"], "defeat": "Everything was teeth and smoke.", "retreat": ["I called on the name of Christ, and it let go of me. It sat down again beside the road, and waited."]},
+    {"set": "hound_gone"},
+    {"flash": 0.3},
+    {"say": ["It came apart like smoke. I hadn't noticed that the birds were quiet until they started singing again."]},
+    {"give": {"medicine": 5}},
+    {"by": "Vithia", "say": ["Well done. Take these. You may need them before Liva."]},
+    {"say": ["He took five bottles of medicine from his saddlebag, and put them in my arms."]}
+  ]},
   {"id": "not_the_same_without_you", "on": {"step": "liva_road", "at": [[51, 2], [51, 3], [51, 4], [51, 5], [51, 6], [51, 7], [51, 8], [51, 9], [51, 10]]}, "if": ["on_to_liva"], "do": [
     {"by": "Collin", "say": ["How are you?"]},
     {"by": "Jason", "say": ["Good. Tired."]},

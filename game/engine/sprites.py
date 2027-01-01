@@ -24,7 +24,6 @@ import math
 
 import pygame
 
-from game.engine import enemies
 from game.engine.pixel import ellipse_pixels, fill, outline
 W, H = 32, 48
 SWORDS = {"white": (236, 236, 242), "black": (56, 54, 74), "steel": (176, 184, 200),
@@ -1226,15 +1225,6 @@ def person(look, facing="down", frame=0):
         return _owl(look, facing, frame)
     if look.get("sprite") == "serpent":
         return _serpent(facing, frame)
-    if look.get("sprite") == "leviathan":
-        img = enemies.enemy("leviathan")
-        return pygame.transform.flip(img, True, False) if facing == "left" else img
-    if look.get("sprite") == "ziz":
-        img = enemies.enemy("ziz")
-        return pygame.transform.flip(img, True, False) if facing == "right" else img
-    if look.get("sprite") == "aicra":
-        img = pygame.transform.scale_by(enemies.enemy("aicra"), 0.5)
-        return pygame.transform.flip(img, True, False) if facing == "left" else img
     L, R = _prep(look)
     c = _Canvas()
     if facing in ("left", "right"):

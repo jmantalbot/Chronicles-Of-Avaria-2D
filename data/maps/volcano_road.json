@@ -8,7 +8,7 @@
   "battle_bg": "fields",
   "horses": {"if": ["riding_past"]},
   "night": {"tint": [150, 152, 190], "unless": ["riding_past"]},
-  "encounters": {"rate": 0.1, "groups": [{"weight": 3, "enemies": ["old_wolf", "wolf", "old_wolf"]}, {"weight": 3, "enemies": ["old_wolf", "old_wolf"]}, {"weight": 3, "enemies": ["old_wolf", "old_wolf", "old_wolf"]}]},
+  "encounters": {"rate": 0.1, "groups": [{"weight": 3, "enemies": ["old_wolf", "old_wolf"]}, {"weight": 2, "enemies": ["old_wolf", "old_wolf", "old_wolf"]}, {"weight": 3, "enemies": ["adder", "adder"]}, {"weight": 2, "enemies": ["wild_boar", "adder"]}]},
   "legend": {"V": "volcano", "o": "broadleaf", "g": "grass", "G": "tall_grass", "S": "stone", "t": "trail", "w": "stream", "F": "campfire", "f": "ford", "A": "tent"},
   "rows": [
     "VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",

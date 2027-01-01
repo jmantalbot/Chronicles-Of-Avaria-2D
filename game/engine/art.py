@@ -6,17 +6,24 @@
                               more for anyone who searches a bag (see Actor). A
                               look's "sheet" names another one: armour, a wedding
   assets/sprites/hip_<sword>.png  a sword worn at the hip, a sheet laid over his
-  assets/enemies/<name>.png   a battle enemy facing right, any size
-  assets/battlers/<name>.png  a party member's battle sprite seen from behind,
-                              frames side by side, any size
+  assets/enemies/<name>.png   a battle enemy facing right: the ENEMY_POSES side by
+                              side, each any size (see tools/draw_enemies.py)
+  assets/battlers/<name>.png  a party member seen from behind: the BATTLER_POSES side
+                              by side (see tools/draw_party.py), and over it
+                              <name>_<sword>.png and shield.png for what they hold
   assets/backdrops/<name>.png a battle backdrop, any size (scaled to fit)
 """
 import pygame
 
 from game import settings
-from game.engine import beasts, backdrops, battlers, enemies, sprites, tiles
+from game.engine import beasts, backdrops, sprites, tiles
 
 DIRS = ("down", "left", "right", "up")
+BATTLER_POSES = ("idle", "breathe", "ready", "windup", "strike", "follow", "guard", "cast", "hurt", "fall")
+ENEMY_POSES = ("idle", "breathe", "windup", "strike", "hurt")
+# Whoever walks the map as they look in battle: how large, and which way the sheet faces.
+FROM_BATTLE = {"leviathan": (1, "right"), "ziz": (1, "left"), "aicra": (0.5, "right"),
+               "bristleback": (0.5, "right"), "forest_cat": (0.5, "right"), "hound": (0.5, "right")}
 _cache = {}
 
 
@@ -33,7 +40,11 @@ def person(look, facing="down", frame=0):
     key = ("person", _key(look), facing, frame)
     if key not in _cache:
         sheet = _load("sprites", f"{look.get('sheet', look.get('sprite', ''))}.png")
-        if sheet is not None:
+        if look.get("sprite") in FROM_BATTLE:
+            size, drawn = FROM_BATTLE[look["sprite"]]
+            img = pygame.transform.scale_by(enemy(look["sprite"]), size)
+            img = pygame.transform.flip(img, facing in ("left", "right") and facing != drawn, False)
+        elif sheet is not None:
             col = frame if frame < sheet.get_width() // sprites.W else 0
             cell = (col * sprites.W, DIRS.index(facing) * sprites.H, sprites.W, sprites.H)
             img = sheet.subsurface(cell).copy()
@@ -71,15 +82,19 @@ def gear_icon(kind="white", flat=False):
     return _cache[key]
 
 
-def battler(look, pose="idle", beat=0, sway=0):
-    key = ("battler", _key(look), pose, beat, sway)
+def battler(look, pose="idle"):
+    key = ("battler", _key(look), pose)
     if key not in _cache:
-        sheet = _load("battlers", f"{look.get('sprite', '')}.png")
-        if sheet is not None:
-            w = sheet.get_width() // battlers.FRAMES
-            img = sheet.subsurface((beat % battlers.FRAMES * w, 0, w, sheet.get_height())).copy()
-        else:
-            img = battlers.pose(look, pose, beat, sway)
+        name = look["sprite"]
+        sheet = _load("battlers", f"{look.get('sheet', name)}.png") or _load("battlers", f"{name}.png")
+        w, h = sheet.get_width() // len(BATTLER_POSES), sheet.get_height()
+        cell = (BATTLER_POSES.index(pose) * w, 0, w, h)
+        img = sheet.subsurface(cell).copy()
+        # what they hold is a sheet laid over theirs; Collin's bow and Vithia's sword are drawn in
+        for held in (f"{name}_{look.get('sword', 'steel')}", "shield" if "shield" in look else ""):
+            over = _load("battlers", f"{held}.png")
+            if over is not None:
+                img.blit(over, (0, 0), cell)
         _cache[key] = img
     return _cache[key]
 
@@ -87,7 +102,9 @@ def battler(look, pose="idle", beat=0, sway=0):
 def enemy(name, pose="idle"):
     key = ("enemy", name, pose)
     if key not in _cache:
-        _cache[key] = _load("enemies", f"{name}.png") or enemies.enemy(name, pose)
+        sheet = _load("enemies", f"{name}.png")
+        w = sheet.get_width() // len(ENEMY_POSES)
+        _cache[key] = sheet.subsurface((ENEMY_POSES.index(pose) * w, 0, w, sheet.get_height())).copy()
     return _cache[key]
 
 

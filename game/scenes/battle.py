@@ -12,7 +12,7 @@ import pygame
 
 from game import data, settings
 from game.battle import rules
-from game.engine import art, battlers, enemies, music, pixel, ui
+from game.engine import art, music, pixel, ui
 from game.engine.app import Scene
 from game.scenes.battle_moves import HIT_STOP, Effects, Move
 from game.state import gain_xp, make_enemy
@@ -23,7 +23,9 @@ MESSAGE_TIME = 1.2
 DIE_TIME = 0.9
 HURT_TIME = 0.36
 # how an enemy's blow looks, if not a blade's
-CUTS = {"aicra": "blood", "wolf": "claws", "bear": "claws", "leviathan": "claws", "throat": "claws"}
+CUTS = {"aicra": "blood", **dict.fromkeys(
+    ("wolf", "old_wolf", "pack_leader", "bear", "brown_bear", "boar", "adder", "lynx", "raven", "bristleback",
+     "forest_cat", "hound", "leviathan", "throat"), "claws")}
 
 # Staged like a handheld RPG: the enemies face us on a platform in the middle
 # distance, the party stands on a platform in the foreground, seen from behind,
@@ -66,9 +68,9 @@ class BattleIntro(Scene):
         self.t = 0.0
         # Drawing the fighters' poses takes a moment: do one a frame behind the flash.
         foes = {data.enemies()[e]["sprite"] for e in enemy_ids}
-        self.unseen = [(art.enemy, s, p) for s in sorted(foes) for p in enemies.POSES]
+        self.unseen = [(art.enemy, s, p) for s in sorted(foes) for p in art.ENEMY_POSES]
         self.unseen += [(art.battler, m.look, p) for m in app.state.party[:rules.BATTLE_PARTY_SIZE]
-                        for p in battlers.POSES]
+                        for p in art.BATTLER_POSES]
 
     def update(self, dt):
         self.t += dt
@@ -303,6 +305,8 @@ class Battle(Scene):
     def victory(self):
         xp = sum(e.xp_reward for e in self.enemies)
         italos = sum(e.italos_reward for e in self.enemies)
+        if not xp and not italos:  # a death the story tells, and nothing to cheer
+            return self.end()
         self.state.italos += italos
         results = [("Victory!", []), (f"Gained {xp} XP" + (f" and {italos} Italos." if italos else "."), [])]
         for m in self.party:
@@ -512,8 +516,7 @@ class Battle(Scene):
         if pose in ("idle", "hurt") and c.guarding:
             pose = "guard"
         beat = self.t + self.party.index(c) * 0.7
-        sway = round(math.sin(beat * 1.7) * 2) if pose in ("idle", "guard") else 0
-        return art.battler(c.look, pose, int(beat * 1.6) % 2 if pose == "idle" else 0, sway)
+        return art.battler(c.look, "breathe" if pose == "idle" and int(beat * 1.6) % 2 else pose)
 
     def height(self, c):
         return 96 if c.is_enemy else 128

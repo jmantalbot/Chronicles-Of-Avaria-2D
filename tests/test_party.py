@@ -3,7 +3,7 @@ import pygame
 
 from game import data
 from game.battle import rules
-from game.engine import art, battlers
+from game.engine import art
 from game.scenes.battle import PARTY_SLOTS, Battle
 from game.scenes.overworld import Overworld
 from game.state import GameState, make_party_member
@@ -45,12 +45,19 @@ def test_a_reserve_member_takes_a_fallen_place(app):
     assert "joins the fight" in battle.messages[-1][0]
 
 
-def test_every_member_and_the_phoenix_have_their_own_sprites(app):
-    looks = [m["look"] for m in data.party().values()] + [{"sprite": "phoenix"}]
-    for look in looks:
-        assert look["sprite"] in battlers.GRIDS
-        for frame in range(battlers.FRAMES):
-            assert art.battler(look, "idle", frame).get_bounding_rect().h > 0
+def test_every_member_has_every_pose_and_nothing_is_cut_off(app):
+    jason, eric = (data.party()[m]["look"] for m in ("jason", "eric"))
+    swords = [data.weapons()[w]["look"] for w in ("white_sword", "black_sword", "green_sword")]
+    armed = [{**jason, **s} for s in swords] + [{**eric, **data.weapons()["golden_trident"]["look"]}]
+    armed += [{**jason, **a["look"]} for a in data.load("armour").values()]
+    plain = pygame.image.tobytes(art.battler(jason), "RGBA")
+    assert all(pygame.image.tobytes(art.battler(look), "RGBA") != plain for look in armed)
+    for look in [m["look"] for m in data.party().values()] + armed:
+        for pose in art.BATTLER_POSES:
+            img = art.battler(look, pose)
+            seen = img.get_bounding_rect()
+            assert 0 < seen.left and seen.right < img.get_width() and seen.top > 0, (look["sprite"], pose)
+    for look in [m["look"] for m in data.party().values()] + [{"sprite": "phoenix"}]:
         for facing in ("down", "left", "right", "up"):
             assert art.person(look, facing).get_bounding_rect().h > 0
 

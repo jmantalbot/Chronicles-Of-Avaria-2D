@@ -5,7 +5,7 @@
   "battle_bg": "fields",
   "horses": {"if": ["darwinia"], "unless": ["night_fell"]},
   "night": {"tint": [150, 152, 190], "if": ["night_fell"]},
-  "encounters": {"rate": 0.1, "groups": [{"weight": 3, "enemies": ["old_wolf", "wolf", "old_wolf"]}, {"weight": 3, "enemies": ["old_wolf", "old_wolf"]}, {"weight": 3, "enemies": ["old_wolf", "old_wolf", "old_wolf"]}]},
+  "encounters": {"rate": 0.1, "groups": [{"weight": 3, "enemies": ["old_wolf", "wolf", "old_wolf"]}, {"weight": 2, "enemies": ["old_wolf", "old_wolf", "old_wolf"]}, {"weight": 3, "enemies": ["wild_boar"]}, {"weight": 2, "enemies": ["wild_boar", "wild_boar"]}, {"weight": 2, "enemies": ["adder", "adder"]}]},
   "legend": {"o": "broadleaf", "g": "grass", "w": "stream", "G": "tall_grass", "S": "stone", "t": "trail", "L": "log"},
   "rows": [
     "oooooooooooooooooooooooooooooooooooooo",
@@ -24,6 +24,7 @@
     "oooooooooooooooooooooooooooooooooooooo"
   ],
   "npcs": [
+    {"name": "Old Bristleback", "pos": [18, 10], "facing": "left", "look": {"sprite": "bristleback"}, "lines": ["(It is digging for roots.)"], "if": ["lunch_at_home"], "unless": ["night_fell", "bristleback_fell"]},
     {"name": "Darwinia", "pos": [35, 3], "facing": "left", "look": {"sprite": "black"}, "lines": ["(She watches me with a sharp, fiery intelligence.)"], "if": ["night_fell"]}
   ],
   "warps": [
