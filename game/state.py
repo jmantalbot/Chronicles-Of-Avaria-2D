@@ -21,7 +21,11 @@ class Combatant:
     spd: int
     spells: list = field(default_factory=list)
     skills: list = field(default_factory=list)
+    strikes: str = ""  # what kind of blow their weapon deals: cut, pierce or blunt
     weak: list = field(default_factory=list)
+    resist: list = field(default_factory=list)
+    steady: bool = False  # can't be made to lose a turn
+    trick: dict = field(default_factory=dict)  # something an enemy does now and then: see data/enemies.json
     look: dict = field(default_factory=dict)
     sprite: str = ""
     level: int = 1
@@ -38,6 +42,12 @@ class Combatant:
     guarding: bool = False  # chose Defend; lasts until their next turn
     heavy: dict = field(default_factory=dict)  # a boss's great blow: {"every": turns, "power", "warning", "text"}
     turns: int = 0  # taken so far this battle
+    boosts: dict = field(default_factory=dict)  # stat -> (1 or -1, turns left)
+    ailments: dict = field(default_factory=dict)  # name in data/conditions.json -> turns left
+    down: bool = False   # knocked off its feet until its next turn
+    again: bool = False  # knocked someone down, and may act again
+    spent: bool = False  # gave their next turn to a bond
+    seen: list = field(default_factory=list)  # kinds of harm the party has tried on it
 
     def __post_init__(self):
         if self.hp < 0:
@@ -87,21 +97,24 @@ class Combatant:
         for slot, item_id in gear.items():
             if item_id:
                 member.equip(item_id, slot)
+        for level in range(2, member.level + 1):  # whatever was added to the game since the save
+            learn(member, level)
         return member
 
 
 def make_party_member(member_id):
     d = data.party()[member_id]
-    return Combatant(id=member_id, name=d["name"], spells=list(d.get("spells", [])),
+    return Combatant(id=member_id, name=d["name"], strikes=d["strikes"], spells=list(d.get("spells", [])),
                      skills=list(d.get("skills", [])),
                      look=d.get("look", {}), **d["stats"])
 
 
 def make_enemy(enemy_id):
     d = data.enemies()[enemy_id]
-    return Combatant(id=enemy_id, name=d["name"], weak=d.get("weak", []), sprite=d["sprite"],
-                     heavy=d.get("heavy", {}),
-                     xp_reward=d["xp"], italos_reward=d["italos"], is_enemy=True, **d["stats"])
+    return Combatant(id=enemy_id, name=d["name"], weak=d.get("weak", []), resist=d.get("resist", []),
+                     sprite=d["sprite"], heavy=d.get("heavy", {}), trick=d.get("trick", {}),
+                     steady=d.get("steady", False), xp_reward=d["xp"], italos_reward=d["italos"],
+                     is_enemy=True, **d["stats"])
 
 
 def point_choices(member):
@@ -124,6 +137,19 @@ def xp_to_next(level):
     return 20 * level
 
 
+def learn(member, level):
+    """What a member picks up on reaching a level. Returns the messages."""
+    msgs = []
+    for new in data.party()[member.id].get("learns", {}).get(str(level), []):
+        if new in data.skills() and new not in member.skills:
+            member.skills.append(new)
+            msgs.append(f"{member.name} learned {data.skills()[new]['name']}.")
+        elif new in data.eldera() and new not in member.spells:
+            member.spells.append(new)
+            msgs.append(f"{member.name} can now speak {data.eldera()[new]['name']}.")
+    return msgs
+
+
 def gain_xp(member, amount):
     """Adds XP and returns a list of messages for any level-ups."""
     msgs = []
@@ -137,13 +163,7 @@ def gain_xp(member, amount):
             setattr(member, stat, getattr(member, stat) + inc)
         member.restore_all()
         msgs.append(f"{member.name} reached level {member.level}!")
-        for new in d.get("learns", {}).get(str(member.level), []):
-            if new in data.skills():
-                member.skills.append(new)
-                msgs.append(f"{member.name} learned {data.skills()[new]['name']}.")
-            elif new not in member.spells:
-                member.spells.append(new)
-                msgs.append(f"{member.name} can now speak {data.eldera()[new]['name']}.")
+        msgs += learn(member, member.level)
         msgs.append(f"{member.name} has a point to spend. (Menu, Party)")
     return msgs
 
@@ -189,6 +209,7 @@ class GameState:
     goal: str = ""  # what the player should do next
     away: dict = field(default_factory=dict)  # members who left the party, by id, as they were
     companions: list = field(default_factory=list)  # who else is travelling along
+    known: dict = field(default_factory=dict)  # enemy id -> kinds of harm tried on it, to remember its weaknesses
 
     @classmethod
     def new_game(cls):
@@ -247,6 +268,7 @@ class GameState:
     def to_dict(self):
         return {"party": [m.to_dict() for m in self.party], "away": [m.to_dict() for m in self.away.values()],
                 "companions": [c.id for c in self.companions], "flags": sorted(self.flags),
+                "known": self.known,
                 **{k: getattr(self, k) for k in PLAIN}}
 
     @classmethod
@@ -254,6 +276,7 @@ class GameState:
         return cls(party=[Combatant.from_dict(m) for m in d["party"]],
                    away={m["id"]: Combatant.from_dict(m) for m in d["away"]},
                    companions=[Companion(c) for c in d["companions"]], flags=set(d["flags"]),
+                   known=d.get("known", {}),
                    **{**{k: d[k] for k in PLAIN}, "pos": tuple(d["pos"])})
 
     def others(self):

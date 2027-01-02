@@ -30,6 +30,7 @@ def test_a_foe_stands_until_the_last_arrow_lands(app):
     battle, collin = _collins_turn(app, ["wolf"])
     wolf, = battle.enemies
     wolf.hp = wolf.max_hp = 30
+    wolf.weak = []
     collin.atk = 12  # it takes both arrows
     _open_skills(app, battle)
     _confirm(app, battle)

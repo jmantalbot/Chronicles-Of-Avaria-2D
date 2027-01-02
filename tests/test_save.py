@@ -42,7 +42,7 @@ def test_save_from_the_menu_and_continue_from_the_title(app):
     app.state = _far_along()
     app.replace_all(Overworld(app))
     app.push(PauseMenu(app))
-    _press(app, "down", "down", "down", "confirm")
+    _press(app, "down", "down", "down", "down", "confirm")
     assert isinstance(app.scenes[-1], Slots)
     _press(app, "down", "confirm")
     app.state.italos = 77

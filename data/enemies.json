@@ -1,37 +1,49 @@
 {
   "wolf": {
     "name": "Wolf", "sprite": "wolf",
-    "stats": {"max_hp": 24, "max_mp": 0, "atk": 9, "defn": 2, "mag": 0, "mdef": 1, "spd": 9},
+    "stats": {"max_hp": 36, "max_mp": 0, "atk": 12, "defn": 2, "mag": 0, "mdef": 1, "spd": 9},
+    "weak": ["fire", "blunt"],
     "xp": 8, "italos": 0
   },
   "old_wolf": {
     "name": "Old Wolf", "sprite": "old_wolf",
-    "stats": {"max_hp": 72, "max_mp": 0, "atk": 22, "defn": 6, "mag": 0, "mdef": 3, "spd": 13},
+    "stats": {"max_hp": 135, "max_mp": 0, "atk": 30, "defn": 6, "mag": 0, "mdef": 3, "spd": 13},
+    "weak": ["fire", "blunt"],
+    "trick": {"chance": 0.2, "text": "{name} howls, and the pack takes heart!", "target": "allies", "boost": {"atk": 1}},
     "xp": 28, "italos": 0
   },
   "pack_leader": {
     "name": "Pack Leader", "sprite": "pack_leader",
-    "stats": {"max_hp": 130, "max_mp": 0, "atk": 31, "defn": 9, "mag": 0, "mdef": 5, "spd": 15},
+    "stats": {"max_hp": 310, "max_mp": 0, "atk": 40, "defn": 9, "mag": 0, "mdef": 5, "spd": 15},
+    "weak": ["fire", "blunt"],
+    "resist": ["cut"],
+    "trick": {"chance": 0.3, "text": "{name} howls, and the pack takes heart!", "target": "allies", "boost": {"atk": 1}},
     "xp": 60, "italos": 0
   },
   "arctian_bear": {
     "name": "Arctian Bear", "sprite": "bear",
-    "stats": {"max_hp": 70, "max_mp": 0, "atk": 13, "defn": 5, "mag": 0, "mdef": 2, "spd": 4},
+    "stats": {"max_hp": 110, "max_mp": 0, "atk": 18, "defn": 5, "mag": 0, "mdef": 2, "spd": 4},
+    "weak": ["pierce", "fire"],
+    "resist": ["water"],
     "xp": 26, "italos": 0
   },
   "pirate_raider": {
     "name": "Pirate Raider", "sprite": "pirate",
     "stats": {"max_hp": 28, "max_mp": 0, "atk": 9, "defn": 3, "mag": 0, "mdef": 1, "spd": 6},
+    "weak": ["pierce"],
     "xp": 8, "italos": 12
   },
   "pirate_brute": {
     "name": "Pirate Brute", "sprite": "brute",
     "stats": {"max_hp": 55, "max_mp": 0, "atk": 12, "defn": 5, "mag": 0, "mdef": 0, "spd": 3},
+    "weak": ["blunt"],
+    "resist": ["pierce"],
     "xp": 18, "italos": 25
   },
   "pirate_captain": {
     "name": "Pirate Captain", "sprite": "captain",
     "stats": {"max_hp": 400, "max_mp": 0, "atk": 14, "defn": 7, "mag": 0, "mdef": 3, "spd": 5},
+    "resist": ["cut"],
     "xp": 0, "italos": 0
   },
   "daniel": {
@@ -46,98 +58,143 @@
   },
   "aicra_hunter": {
     "name": "Crusada Aicra", "sprite": "aicra",
-    "stats": {"max_hp": 100, "max_mp": 0, "atk": 25, "defn": 9, "mag": 0, "mdef": 6, "spd": 13},
+    "stats": {"max_hp": 120, "max_mp": 0, "atk": 28, "defn": 9, "mag": 0, "mdef": 6, "spd": 13},
+    "weak": ["fire"],
+    "resist": ["cut", "pierce"],
+    "trick": {"chance": 0.25, "text": "{name} whispers.", "target": "foe", "ailment": ["afraid", 0.7]},
     "xp": 60, "italos": 0
   },
   "crusada_aicra": {
     "name": "Crusada Aicra", "sprite": "aicra",
     "stats": {"max_hp": 42, "max_mp": 0, "atk": 11, "defn": 9, "mag": 0, "mdef": 6, "spd": 10},
     "weak": ["fire"],
+    "resist": ["cut", "pierce"],
     "xp": 25, "italos": 0
   },
   "leviathan": {
     "name": "The Leviathan", "sprite": "leviathan",
-    "stats": {"max_hp": 360, "max_mp": 0, "atk": 23, "defn": 12, "mag": 0, "mdef": 10, "spd": 14},
+    "stats": {"max_hp": 380, "max_mp": 0, "atk": 23, "defn": 12, "mag": 0, "mdef": 10, "spd": 14},
     "heavy": {"every": 4, "power": 2.2, "warning": "The Leviathan draws in the sea behind her teeth...", "text": "She brings the whole sea down!"},
+    "resist": ["water", "cut"],
+    "steady": true,
     "xp": 300, "italos": 0
   },
   "throat": {
     "name": "The Tongue", "sprite": "throat",
     "stats": {"max_hp": 900, "max_mp": 0, "atk": 44, "defn": 10, "mag": 0, "mdef": 14, "spd": 16},
+    "steady": true,
     "xp": 0, "italos": 0
   },
   "pirate_lookout": {
     "name": "Pirate", "sprite": "pirate",
-    "stats": {"max_hp": 110, "max_mp": 0, "atk": 22, "defn": 8, "mag": 0, "mdef": 4, "spd": 12},
+    "stats": {"max_hp": 220, "max_mp": 0, "atk": 29, "defn": 8, "mag": 0, "mdef": 4, "spd": 12},
+    "weak": ["blunt"],
     "xp": 60, "italos": 0
   },
   "pirate_king": {
     "name": "The Pirate King", "sprite": "pirate_king",
-    "stats": {"max_hp": 420, "max_mp": 0, "atk": 22, "defn": 13, "mag": 0, "mdef": 8, "spd": 16},
+    "stats": {"max_hp": 505, "max_mp": 0, "atk": 24, "defn": 13, "mag": 0, "mdef": 8, "spd": 16},
     "heavy": {"every": 3, "power": 2.1, "warning": "The Pirate King lifts the green sword over his head...", "text": "The green sword comes down!"},
+    "weak": ["blunt"],
+    "resist": ["cut"],
+    "steady": true,
     "xp": 400, "italos": 0
   },
   "wild_boar": {
     "name": "Wild Boar", "sprite": "boar",
-    "stats": {"max_hp": 120, "max_mp": 0, "atk": 23, "defn": 9, "mag": 0, "mdef": 3, "spd": 8},
+    "stats": {"max_hp": 310, "max_mp": 0, "atk": 33, "defn": 9, "mag": 0, "mdef": 3, "spd": 8},
     "heavy": {"every": 3, "power": 1.6, "warning": "The boar scrapes at the ground...", "text": "It charges, tusks first!"},
+    "weak": ["pierce", "earth"],
+    "resist": ["blunt"],
     "xp": 32, "italos": 0
   },
   "adder": {
     "name": "Adder", "sprite": "adder",
-    "stats": {"max_hp": 44, "max_mp": 0, "atk": 26, "defn": 3, "mag": 0, "mdef": 4, "spd": 18},
+    "stats": {"max_hp": 115, "max_mp": 0, "atk": 31, "defn": 3, "mag": 0, "mdef": 4, "spd": 18},
+    "weak": ["cut", "wind"],
+    "resist": ["earth"],
+    "trick": {"chance": 0.6, "text": "{name} strikes low!", "target": "foe", "power": 0.8, "ailment": ["poisoned", 0.9]},
     "xp": 24, "italos": 0
   },
   "raven": {
     "name": "Raven", "sprite": "raven",
-    "stats": {"max_hp": 60, "max_mp": 0, "atk": 24, "defn": 5, "mag": 0, "mdef": 5, "spd": 24},
+    "stats": {"max_hp": 150, "max_mp": 0, "atk": 31, "defn": 5, "mag": 0, "mdef": 5, "spd": 24},
+    "weak": ["pierce", "wind"],
+    "resist": ["earth"],
+    "trick": {"chance": 0.35, "text": "{name} goes for the eyes!", "target": "foe", "power": 0.7, "boost": {"atk": -1}},
     "xp": 30, "italos": 0
   },
   "lynx": {
     "name": "Lynx", "sprite": "lynx",
-    "stats": {"max_hp": 105, "max_mp": 0, "atk": 32, "defn": 7, "mag": 0, "mdef": 6, "spd": 22},
+    "stats": {"max_hp": 295, "max_mp": 0, "atk": 39, "defn": 7, "mag": 0, "mdef": 6, "spd": 22},
+    "weak": ["water", "fire"],
+    "resist": ["pierce"],
+    "trick": {"chance": 0.3, "text": "{name} rakes with both paws!", "target": "foe", "power": 0.9, "ailment": ["bleeding", 0.8]},
     "xp": 52, "italos": 0
   },
   "brown_bear": {
     "name": "Brown Bear", "sprite": "brown_bear",
-    "stats": {"max_hp": 300, "max_mp": 0, "atk": 39, "defn": 12, "mag": 0, "mdef": 7, "spd": 8},
+    "stats": {"max_hp": 900, "max_mp": 0, "atk": 53, "defn": 12, "mag": 0, "mdef": 7, "spd": 8},
     "heavy": {"every": 4, "power": 1.7, "warning": "The bear rears up on its hind legs...", "text": "It comes down with all its weight!"},
+    "weak": ["fire", "earth"],
+    "resist": ["cut", "blunt"],
+    "trick": {"chance": 0.3, "text": "{name} roars!", "target": "foes", "ailment": ["afraid", 0.35]},
     "xp": 110, "italos": 0
   },
   "robber": {
     "name": "Robber", "sprite": "robber",
-    "stats": {"max_hp": 130, "max_mp": 0, "atk": 33, "defn": 10, "mag": 0, "mdef": 5, "spd": 13},
+    "stats": {"max_hp": 350, "max_mp": 0, "atk": 46, "defn": 10, "mag": 0, "mdef": 5, "spd": 13},
+    "weak": ["water", "blunt"],
+    "trick": {"chance": 0.3, "text": "{name} throws dirt in our faces!", "target": "foes", "boost": {"defn": -1}},
     "xp": 50, "italos": 30
   },
   "robber_chief": {
     "name": "Robber Chief", "sprite": "robber_chief",
-    "stats": {"max_hp": 250, "max_mp": 0, "atk": 37, "defn": 13, "mag": 0, "mdef": 6, "spd": 14},
+    "stats": {"max_hp": 625, "max_mp": 0, "atk": 52, "defn": 13, "mag": 0, "mdef": 6, "spd": 14},
     "heavy": {"every": 3, "power": 1.6, "warning": "The chief lowers his spear...", "text": "He drives the spear home!"},
+    "weak": ["wind", "blunt"],
+    "resist": ["pierce"],
+    "trick": {"chance": 0.35, "text": "{name} shouts an order!", "target": "allies", "boost": {"atk": 1, "defn": 1}},
     "xp": 95, "italos": 90
   },
   "witch_of_fenitas": {
     "name": "Witch of Fenitas", "sprite": "witch",
-    "stats": {"max_hp": 230, "max_mp": 0, "atk": 15, "defn": 6, "mag": 0, "mdef": 8, "spd": 9},
+    "stats": {"max_hp": 390, "max_mp": 0, "atk": 20, "defn": 6, "mag": 0, "mdef": 8, "spd": 9},
     "heavy": {"every": 3, "power": 2, "warning": "The old woman stirs the black pot, and the foam rises...", "text": "The pot boils over!"},
+    "weak": ["fire"],
+    "resist": ["water"],
+    "steady": true,
+    "trick": {"chance": 0.3, "text": "The old woman flicks something from the spoon!", "target": "foe", "power": 0.6, "ailment": ["poisoned", 0.9]},
     "xp": 0, "italos": 0
   },
   "old_bristleback": {
     "name": "Old Bristleback", "sprite": "bristleback",
-    "stats": {"max_hp": 820, "max_mp": 0, "atk": 29, "defn": 11, "mag": 0, "mdef": 5, "spd": 9},
+    "stats": {"max_hp": 1270, "max_mp": 0, "atk": 35, "defn": 11, "mag": 0, "mdef": 5, "spd": 9},
     "heavy": {"every": 3, "power": 1.8, "warning": "Old Bristleback lowers his head, and the spears rattle...", "text": "He charges, and the ground shakes!"},
+    "weak": ["earth", "water"],
+    "resist": ["pierce", "blunt"],
+    "steady": true,
+    "trick": {"chance": 0.35, "text": "He swings his head from side to side!", "target": "foes", "power": 0.6},
     "xp": 220, "italos": 0
   },
   "forest_cat": {
     "name": "The Forest Cat", "sprite": "forest_cat",
-    "stats": {"max_hp": 1020, "max_mp": 0, "atk": 39, "defn": 9, "mag": 0, "mdef": 9, "spd": 13},
+    "stats": {"max_hp": 1990, "max_mp": 0, "atk": 47, "defn": 9, "mag": 0, "mdef": 9, "spd": 13},
     "heavy": {"every": 4, "power": 2, "warning": "The Forest Cat crouches, and her tail goes still...", "text": "She springs, claws first!"},
+    "weak": ["water", "pierce"],
+    "resist": ["wind"],
+    "steady": true,
+    "trick": {"chance": 0.35, "text": "She rakes with both paws!", "target": "foe", "power": 1, "ailment": ["bleeding", 0.9]},
     "xp": 300, "italos": 0
   },
   "black_hound": {
     "name": "The Black Hound", "sprite": "hound",
-    "stats": {"max_hp": 1380, "max_mp": 0, "atk": 42, "defn": 12, "mag": 0, "mdef": 8, "spd": 15},
-    "weak": ["fire"],
+    "stats": {"max_hp": 2760, "max_mp": 0, "atk": 51, "defn": 12, "mag": 0, "mdef": 8, "spd": 15},
     "heavy": {"every": 3, "power": 1.8, "warning": "The Black Hound breathes in, and the light goes dim...", "text": "It leaps, all teeth and smoke!"},
+    "weak": ["fire", "wind"],
+    "resist": ["cut"],
+    "steady": true,
+    "trick": {"chance": 0.35, "text": "It howls, and the cold goes through us!", "target": "foes", "boost": {"defn": -1}, "ailment": ["afraid", 0.3]},
     "xp": 420, "italos": 0
   }
 }

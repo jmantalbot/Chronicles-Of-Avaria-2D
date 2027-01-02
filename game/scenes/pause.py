@@ -12,10 +12,11 @@ class PauseMenu(Scene):
 
     def __init__(self, app, saving=True):
         super().__init__(app)
-        self.menu = ui.Menu(["Party", "Items", "Weapons"] + ["Save"] * saving + ["Music"]
+        self.menu = ui.Menu(["Party", "Skills", "Items", "Weapons"] + ["Save"] * saving + ["Music"]
                             + ["Chapters"] * (settings.DEV and saving) + ["Resume", "Quit"])
         self.page = "party"
         self.picker = None   # the menu for spending points, while it is open
+        self.reading = 0     # whose skills are open
         self.spender = None  # who is spending; None while choosing who
 
     def update(self, dt):
@@ -24,10 +25,12 @@ class PauseMenu(Scene):
         if self.input.pressed("menu") or self.input.pressed("cancel"):
             return self.app.pop()
         choice = self.menu.chosen(self.input)
-        if self.menu.index < 3:
-            self.page = ("party", "items", "weapons")[self.menu.index]
+        if self.menu.index < 4:
+            self.page = ("party", "skills", "items", "weapons")[self.menu.index]
         if choice == "Party":
             self.choose_spender()
+        elif choice == "Skills":
+            self.reading += 1
         elif choice == "Weapons":
             self.change_weapon()
         elif choice == "Save":
@@ -111,7 +114,7 @@ class PauseMenu(Scene):
                     ui.text(surf, "Next", (col, y + 2), settings.COLOR_DIM)
                     ui.text(surf, f"{xp_to_next(m.level) - m.xp}", (col + 120, y + 2), align="right")
                 known = [data.skills()[s] for s in m.skills] + [data.eldera()[s] for s in m.spells]
-                for i, move in enumerate(known[:3]):
+                for i, move in enumerate(known[-3:]):  # the newest; the Skills page has them all
                     ui.text(surf, move["name"], (col, y + 2 + (i + (not tight)) * line))
                 y += row
             hint = "Confirm to spend points." if self.with_points() else state.goal
@@ -121,6 +124,25 @@ class PauseMenu(Scene):
                 title = f"{self.spender.name}: {self.spender.points} to spend" if self.spender else "Whose point?"
                 ui.text(surf, title, (box.x + 12, box.y + 10), settings.COLOR_HILITE)
                 self.picker.draw(surf, box.x + 12, box.y + 32)
+        elif self.page == "skills":
+            pages = [(m.name, f"{m.mp}/{m.max_mp} MP", [data.skills()[s] for s in m.skills]
+                      + [data.eldera()[s] for s in m.spells]) for m in state.party]
+            bonds = [b for b in data.load("bonds").values()
+                     if {m.id for m in state.party if m.level >= b["level"]}.issuperset(b["with"])]
+            pages += [("Together", "each pays", bonds)] if bonds else []
+            name, mp, moves = pages[self.reading % len(pages)]
+            ui.text(surf, name, (x, y), settings.COLOR_HILITE)
+            ui.text(surf, mp, (panel.right - 16, y), settings.COLOR_MP, align="right")
+            row = min(38, 272 // max(1, len(moves)))
+            for move in moves:
+                y += row if move is not moves[0] else 24
+                ui.text(surf, move["name"], (x, y))
+                ui.text(surf, f"{move['cost']} MP", (panel.right - 16, y), settings.COLOR_MP, align="right")
+                ui.text(surf, move["desc"], (x, y + 18), settings.COLOR_DIM, scale=1)
+            if not moves:
+                ui.text(surf, "Nothing learned yet.", (x, y + 24), settings.COLOR_DIM)
+            if len(pages) > 1:
+                ui.text(surf, "Confirm to turn the page.", (x, panel.bottom - 26), settings.COLOR_HILITE)
         elif self.page == "weapons":
             gear = [(data.weapons()[w], next((m for m in state.party if m.weapon == w), None)) for w in state.weapons]
             gear += [(data.load("armour")[a], m) for m in state.party for a in (m.armour, m.shield) if a]
