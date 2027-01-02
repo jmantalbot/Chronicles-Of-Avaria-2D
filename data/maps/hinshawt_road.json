@@ -4,7 +4,7 @@
   "weather": null,
   "battle_bg": "fields",
   "horses": {"if": ["darwinia"], "unless": ["lesson_one"]},
-  "encounters": {"rate": 0.1, "groups": [{"weight": 3, "enemies": ["wolf", "old_wolf", "wolf"]}, {"weight": 3, "enemies": ["old_wolf", "old_wolf"]}, {"weight": 2, "enemies": ["old_wolf", "wolf", "old_wolf"]}]},
+  "encounters": {"rate": 0.1, "groups": [{"weight": 3, "enemies": ["wolf", "old_wolf", "wolf"]}, {"weight": 3, "enemies": ["old_wolf", "old_wolf"]}, {"weight": 2, "enemies": ["old_wolf", "wolf", "old_wolf"]}, {"weight": 2, "enemies": ["wild_boar"]}]},
   "legend": {"T": "pine", "o": "broadleaf", ".": "snow", "g": "grass", "*": "drift", "G": "tall_grass", "S": "stone", ",": "path", "t": "trail", "w": "stream"},
   "rows": [
     "TTTTTTTTTTTTTTTooooooooooooooooooooooooo",

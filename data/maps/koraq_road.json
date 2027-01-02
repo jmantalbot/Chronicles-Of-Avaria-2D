@@ -3,7 +3,7 @@
   "music": "road",
   "weather": null,
   "battle_bg": "fields",
-  "encounters": {"rate": 0.1, "groups": [{"weight": 3, "enemies": ["pack_leader", "pack_leader"]}, {"weight": 3, "enemies": ["pack_leader", "old_wolf", "pack_leader"]}, {"weight": 2, "enemies": ["pack_leader", "pack_leader", "pack_leader"]}]},
+  "encounters": {"rate": 0.1, "groups": [{"weight": 2, "enemies": ["pack_leader", "pack_leader", "pack_leader"]}, {"weight": 3, "enemies": ["robber", "robber_chief"]}, {"weight": 3, "enemies": ["robber", "robber", "robber"]}, {"weight": 2, "enemies": ["brown_bear"]}, {"weight": 2, "enemies": ["raven", "lynx", "raven"]}]},
   "horses": {"if": ["master_thief"], "unless": ["on_foot"]},
   "legend": {"o": "broadleaf", "g": "grass", "S": "stone", ".": "sand", "B": "shack_roof", "G": "tall_grass", "b": "shack_front", "t": "trail", "F": "campfire", "L": "log", "E": "brink", "~": "water", "P": "pirate_ship"},
   "rows": [

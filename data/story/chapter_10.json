@@ -184,6 +184,20 @@
     {"say": ["I decided to push the thought away. I must've just been hearing things."]},
     {"goal": "Ride until dark"}
   ]},
+  {"id": "old_bristleback", "on": {"talk": "Old Bristleback"}, "if": ["the_capital"], "do": [
+    {"say": ["It was the largest boar I had ever seen. Three spears stood up out of its back, and moss had grown around them."]},
+    {"by": "Vithia", "say": ["Dwarven work. Those have been there longer than you've been alive."]},
+    {"by": "Collin", "say": ["We could go around."]},
+    {"pause": 0.6},
+    {"say": ["It lifted its head, and looked at me."]},
+    {"battle": ["old_bristleback"], "defeat": "It went through us like a cart through a fence.", "retreat": ["It snorted, and went back to digging for roots. We helped each other up, and left it alone."]},
+    {"set": "bristleback_fell"},
+    {"shake": 0.4},
+    {"pause": 0.6},
+    {"by": "Eric", "say": ["I'm not carrying that."]},
+    {"give": {"medicine": 3}},
+    {"say": ["There was an old leather pouch still tied to one of the spears. Inside were three bottles of medicine, sealed with wax."]}
+  ]},
   {"id": "na_deylo", "on": {"step": "hinshawt_fields", "at": [[32, 2], [32, 3], [32, 4], [32, 5], [32, 6], [32, 7], [32, 9], [32, 10], [32, 11]]}, "if": ["the_capital"], "do": [
     {"set": "night_fell"},
     {"pause": 0.4},

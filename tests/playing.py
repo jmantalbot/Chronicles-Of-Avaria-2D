@@ -17,7 +17,7 @@ def settle(app, ow):
         top = app.scenes[-1]
         if isinstance(top, Battle) and (not fought or fought[-1][0] is not top):
             fought.append((top, [m.id for m in top.party], [e.id for e in top.enemies]))
-            if "again" in top.step:  # only attacking, as this does, would never beat a boss
+            if "again" in top.step or "retreat" in top.step:  # only attacking, as this does, would never beat a boss
                 for foe in top.enemies:
                     foe.hp = 1
         app.input._pressed.add("confirm")

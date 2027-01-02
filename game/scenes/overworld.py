@@ -39,6 +39,7 @@ class Overworld(Scene):
         self.shake = 0.0         # seconds the ground still trembles
         self.time = 0.0
         self.script = deque()    # story steps still to play
+        self.playing = None      # the id of the scene they came from
         self.goal_time = 0.0
         self.player = None
         self.followers = []      # the rest of the party, walking behind
@@ -201,6 +202,7 @@ class Overworld(Scene):
                 continue
             if all(trigger[k] in on[k] if k == "at" else trigger[k] == on[k] for k in on):
                 state.flags.add(scene["id"])
+                self.playing = scene["id"]
                 self.script.extend(scene["do"])
                 return True
         return False
@@ -336,6 +338,8 @@ class Overworld(Scene):
             after = None
             if "again" in step:  # a boss: beaten, they rest and try once more
                 after = partial(self.try_again, step)
+            elif "retreat" in step:  # a boss nobody has to fight
+                after = partial(self.retreat, step)
             elif "battle" in step:  # won or lost, the story goes on
                 after = state.rest
             self.app.push(BattleIntro(self.app, foes, on_defeat=after, step=step))
@@ -353,6 +357,12 @@ class Overworld(Scene):
     def try_again(self, step):
         self.app.state.rest()
         self.script.extendleft([step, {"prepare": True}, {"say": step["again"]}])
+
+    def retreat(self, step):
+        """Beaten, they rest and go on their way. The scene is over, and can be started again."""
+        self.app.state.rest()
+        self.app.state.flags.discard(self.playing)
+        self.script = deque([{"say": step["retreat"]}])
 
     def fail_trial(self):
         """The leader moved. Everything goes back to how the trial began."""

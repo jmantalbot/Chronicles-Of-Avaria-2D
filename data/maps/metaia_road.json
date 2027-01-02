@@ -3,7 +3,7 @@
   "music": "ride",
   "weather": null,
   "battle_bg": "fields",
-  "encounters": {"rate": 0.1, "groups": [{"weight": 3, "enemies": ["old_wolf", "pack_leader", "old_wolf"]}, {"weight": 3, "enemies": ["pack_leader"]}, {"weight": 2, "enemies": ["pack_leader", "old_wolf"]}]},
+  "encounters": {"rate": 0.1, "groups": [{"weight": 3, "enemies": ["old_wolf", "pack_leader", "old_wolf"]}, {"weight": 3, "enemies": ["lynx"]}, {"weight": 2, "enemies": ["lynx", "lynx"]}, {"weight": 3, "enemies": ["raven", "raven", "raven"]}]},
   "horses": {"if": ["dried_out"], "unless": ["stopped_for_the_night"]},
   "night": {"tint": [150, 152, 196], "if": ["stopped_for_the_night"]},
   "legend": {"o": "broadleaf", "g": "grass", "G": "tall_grass", "S": "stone", "t": "trail", "A": "tent", "F": "campfire", "L": "log", "E": "brink", "~": "water"},
@@ -26,6 +26,7 @@
     "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
   ],
   "npcs": [
+    {"name": "The Forest Cat", "pos": [18, 3], "facing": "right", "look": {"sprite": "forest_cat"}, "lines": ["(She is asleep.)"], "if": ["dried_out"], "unless": ["stopped_for_the_night", "cat_left"]},
     {"name": "Darwinia", "pos": [38, 3], "facing": "left", "look": {"sprite": "black"}, "lines": ["(She watches me with a sharp, fiery intelligence.)"], "if": ["stopped_for_the_night"]}
   ],
   "warps": [

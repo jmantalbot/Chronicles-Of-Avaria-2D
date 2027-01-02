@@ -1,7 +1,7 @@
 """Text, windows, bars and menus shared by every scene.
 
-Windows follow the classic 16-bit RPG look: a blue gradient, banded and
-dithered, inside a bevelled white frame with rounded corners.
+Windows are dark boards in a carved wooden frame, stitched with gold: the flat
+colours and warm brown outline of the cast.
 """
 import math
 
@@ -9,9 +9,13 @@ import pygame
 
 from game import settings
 from game.engine import font
-from game.engine.pixel import OUTLINE
 
-TEXT_SHADOW = (20, 22, 60)
+LINE = (38, 20, 14)
+TEXT_SHADOW = (30, 16, 12)
+WOOD, SEAM = (70, 44, 33), (58, 35, 26)
+FRAME, FRAME_DARK = (141, 90, 52), (100, 60, 35)
+STITCH, STITCH_DARK = (236, 196, 102), (196, 145, 60)
+PEG = (181, 64, 47)
 LINE_H = 20  # pixels per line of scale-2 text
 _boxes = {}
 
@@ -57,57 +61,45 @@ def wrap(s, width, scale=2):
     return lines
 
 
-def _make_box(w, h, top, bottom):
+def _make_box(w, h):
     s = pygame.Surface((w, h), pygame.SRCALPHA)
-    # Banded gradient with a dithered seam between bands.
-    band = 6
-    bands = max(1, (h - 8) // band + 1)
-    colors = []
-    for i in range(bands):
-        t = i / max(1, bands - 1)
-        colors.append(tuple(int(top[k] + (bottom[k] - top[k]) * t) for k in range(3)))
-    for i, c in enumerate(colors):
-        s.fill(c, (4, 4 + i * band, w - 8, band))
-        if i + 1 < len(colors):
-            nxt = colors[i + 1]
-            y = 4 + i * band + band - 1
-            for x in range(4 + (i % 2), w - 4, 2):
-                s.set_at((x, y), nxt)
-    # Bevelled frame of tarnished brass: dark edge, lit rim, shaded rim, dark inner line.
-    frame = [(0, OUTLINE), (1, (186, 156, 96)), (2, (112, 88, 54)), (3, (10, 10, 16))]
-    for inset, c in frame:
-        pygame.draw.rect(s, c, (inset, inset, w - 2 * inset, h - 2 * inset), 1)
-    # Round the corners off.
-    for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
-        sx = 1 if cx == 0 else -1
-        sy = 1 if cy == 0 else -1
-        for dx, dy in ((0, 0), (sx, 0), (0, sy)):
-            s.set_at((cx + dx, cy + dy), (0, 0, 0, 0))
-        s.set_at((cx + sx, cy + sy), OUTLINE)
-        s.set_at((cx + 2 * sx, cy + sy), OUTLINE)
-        s.set_at((cx + sx, cy + 2 * sy), OUTLINE)
-    # A rivet in each corner.
-    for cx, cy in ((5, 5), (w - 7, 5), (5, h - 7), (w - 7, h - 7)):
-        s.fill((112, 88, 54), (cx, cy, 2, 2))
-        s.set_at((cx, cy), (214, 186, 122))
+    s.fill(WOOD)
+    for y in range(20, h - 6, 18):  # the seams between the boards
+        s.fill(SEAM, (6, y, w - 12, 1))
+    for inset, lit, shaded in ((0, LINE, LINE), (1, LINE, LINE), (2, FRAME, FRAME_DARK), (3, FRAME, FRAME_DARK),
+                               (4, FRAME, FRAME_DARK), (5, LINE, LINE)):
+        iw, ih = w - 2 * inset, h - 2 * inset
+        s.fill(lit, (inset, inset, iw, 1))
+        s.fill(lit, (inset, inset, 1, ih))
+        s.fill(shaded, (inset, h - 1 - inset, iw, 1))
+        s.fill(shaded, (w - 1 - inset, inset, 1, ih))
+    # A row of painted stitches along the top and bottom of the frame.
+    for x in range(w // 2 % 8 + 8, w - 10, 8):
+        for y, color in ((3, STITCH), (h - 4, STITCH_DARK)):
+            s.fill(color, (x - 1, y, 3, 1))
+            s.fill(color, (x, y - 1, 1, 3))
+    for cx, sx in ((0, 1), (w - 1, -1)):  # rounded corners, each with a red peg
+        for cy, sy in ((0, 1), (h - 1, -1)):
+            for dx, dy in ((0, 0), (1, 0), (0, 1)):
+                s.set_at((cx + dx * sx, cy + dy * sy), (0, 0, 0, 0))
+            s.fill(PEG, (min(cx + 2 * sx, cx + 4 * sx), min(cy + 2 * sy, cy + 4 * sy), 3, 3))
     return s
 
 
-def box(surf, rect, top=(50, 48, 62), bottom=(16, 16, 26)):
+def box(surf, rect):
     rect = pygame.Rect(rect)
-    key = (rect.w, rect.h, top, bottom)
-    if key not in _boxes:
-        _boxes[key] = _make_box(rect.w, rect.h, top, bottom)
-    surf.blit(_boxes[key], rect.topleft)
+    if rect.size not in _boxes:
+        _boxes[rect.size] = _make_box(*rect.size)
+    surf.blit(_boxes[rect.size], rect.topleft)
     return rect
 
 
 def bar(surf, rect, frac, color):
     """A gauge with a dark trough, a coloured fill and a highlight line."""
     rect = pygame.Rect(rect)
-    pygame.draw.rect(surf, OUTLINE, rect)
+    pygame.draw.rect(surf, LINE, rect)
     inner = rect.inflate(-2, -2)
-    pygame.draw.rect(surf, (24, 22, 32), inner)
+    pygame.draw.rect(surf, (44, 26, 20), inner)
     filled = inner.copy()
     filled.width = max(0, round(inner.width * max(0.0, min(1.0, frac))))
     if filled.width:
@@ -122,7 +114,7 @@ _cursor = None
 
 
 def cursor(surf, x, y, t=None):
-    """A white pointer with a dark outline that bobs left and right."""
+    """A gold pointer with a dark outline that bobs left and right."""
     global _cursor
     if _cursor is None:
         _cursor = pygame.Surface((10, 13), pygame.SRCALPHA)
@@ -137,7 +129,7 @@ def cursor(surf, x, y, t=None):
                 "#GG#....",
                 "#G#.....",
                 "##......"]
-        colors = {"#": OUTLINE, "W": (252, 252, 252), "G": (178, 184, 210)}
+        colors = {"#": LINE, "W": (236, 196, 102), "G": (196, 145, 60)}
         for j, row in enumerate(rows):
             for i, ch in enumerate(row):
                 if ch in colors:

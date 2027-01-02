@@ -12,7 +12,7 @@ import pygame
 
 from game import data, settings
 from game.battle import rules
-from game.engine import art, battlers, enemies, music, pixel, ui
+from game.engine import art, music, pixel, ui
 from game.engine.app import Scene
 from game.scenes.battle_moves import HIT_STOP, Effects, Move
 from game.state import gain_xp, make_enemy
@@ -23,7 +23,9 @@ MESSAGE_TIME = 1.2
 DIE_TIME = 0.9
 HURT_TIME = 0.36
 # how an enemy's blow looks, if not a blade's
-CUTS = {"aicra": "blood", "wolf": "claws", "bear": "claws", "leviathan": "claws", "throat": "claws"}
+CUTS = {"aicra": "blood", **dict.fromkeys(
+    ("wolf", "old_wolf", "pack_leader", "bear", "brown_bear", "boar", "adder", "lynx", "raven", "bristleback",
+     "forest_cat", "hound", "leviathan", "throat"), "claws")}
 
 # Staged like a handheld RPG: the enemies face us on a platform in the middle
 # distance, the party stands on a platform in the foreground, seen from behind,
@@ -66,9 +68,9 @@ class BattleIntro(Scene):
         self.t = 0.0
         # Drawing the fighters' poses takes a moment: do one a frame behind the flash.
         foes = {data.enemies()[e]["sprite"] for e in enemy_ids}
-        self.unseen = [(art.enemy, s, p) for s in sorted(foes) for p in enemies.POSES]
+        self.unseen = [(art.enemy, s, p) for s in sorted(foes) for p in art.ENEMY_POSES]
         self.unseen += [(art.battler, m.look, p) for m in app.state.party[:rules.BATTLE_PARTY_SIZE]
-                        for p in battlers.POSES]
+                        for p in art.BATTLER_POSES]
 
     def update(self, dt):
         self.t += dt
@@ -303,6 +305,8 @@ class Battle(Scene):
     def victory(self):
         xp = sum(e.xp_reward for e in self.enemies)
         italos = sum(e.italos_reward for e in self.enemies)
+        if not xp and not italos:  # a death the story tells, and nothing to cheer
+            return self.end()
         self.state.italos += italos
         results = [("Victory!", []), (f"Gained {xp} XP" + (f" and {italos} Italos." if italos else "."), [])]
         for m in self.party:
@@ -401,12 +405,12 @@ class Battle(Scene):
             self.act(rules.defend(self.actor))
         elif choice == "Skills":
             skills = [data.skills()[s] for s in self.actor.skills]
-            labels = [f"{s['name']}  {s['cost']}" for s in skills]
+            labels = [f"{s['name']}  {s['cost']} MP" for s in skills]
             self.sub = ("skill", self.actor.skills, ui.Menu(labels, [s["cost"] <= self.actor.mp for s in skills]))
             self.mode = "submenu"
         elif choice == "Eldera":
             spells = [data.eldera()[s] for s in self.actor.spells]
-            labels = [f"{s['name']}  {s['cost']}" for s in spells]
+            labels = [f"{s['name']}  {s['cost']} MP" for s in spells]
             self.sub = ("eldera", self.actor.spells, ui.Menu(labels))
             self.mode = "submenu"
         elif choice == "Item":
@@ -512,8 +516,7 @@ class Battle(Scene):
         if pose in ("idle", "hurt") and c.guarding:
             pose = "guard"
         beat = self.t + self.party.index(c) * 0.7
-        sway = round(math.sin(beat * 1.7) * 2) if pose in ("idle", "guard") else 0
-        return art.battler(c.look, pose, int(beat * 1.6) % 2 if pose == "idle" else 0, sway)
+        return art.battler(c.look, "breathe" if pose == "idle" and int(beat * 1.6) % 2 else pose)
 
     def height(self, c):
         return 96 if c.is_enemy else 128
@@ -592,31 +595,31 @@ class Battle(Scene):
             surf.blit(pixel.silhouette(img, (255, 255, 255, 160)), rect)
 
     def draw_plates(self, surf):
-        """Name plates with HP bars: the enemies' top left, the party's top right."""
+        """The enemies' names and HP top left; the party's, with MP, top right."""
         foes = [e for e in self.enemies if e not in self.gone]
         if foes:
             r = ui.box(surf, (8, 8, 214, 14 + 26 * len(foes)))
             for i, e in enumerate(foes):
                 y = r.y + 8 + i * 26
                 ui.text(surf, e.name, (r.x + 12, y))
-                ui.bar(surf, (r.x + 12, y + 19, 188, 4), self.shown.get(e, e.hp) / e.max_hp, settings.COLOR_HP)
-        # Up to three get a plate each; four share one panel so the field stays clear.
-        compact = len(self.party) > 3
-        if compact:
-            panel = ui.box(surf, (W - 222, 8, 214, 10 + 26 * len(self.party)))
+                ui.bar(surf, (r.x + 12, y + 17, 190, 6), self.shown.get(e, e.hp) / e.max_hp, settings.COLOR_HP)
+        panel = ui.box(surf, (W - 294, 8, 286, 14 + 26 * len(self.party)))
         for i, m in enumerate(self.party):
-            if compact:
-                r, bar_y = pygame.Rect(panel.x, panel.y + i * 26, panel.w, 26), 21
-            else:
-                r, bar_y = ui.box(surf, (W - 222, 8 + i * 50, 214, 46)), 27
+            y = panel.y + 8 + i * 26
             color = settings.COLOR_TEXT if m.alive else settings.COLOR_BAD
             if m is self.actor:
                 color = settings.COLOR_HILITE
-            ui.text(surf, m.name, (r.x + 12, r.y + 6), color)
-            ui.text(surf, f"{round(self.shown.get(m, m.hp))}/{m.max_hp}", (r.right - 12, r.y + 6), align="right")
-            ui.bar(surf, (r.x + 12, r.y + bar_y, 190, 4), self.shown.get(m, m.hp) / m.max_hp, settings.COLOR_HP)
+            ui.text(surf, m.name, (panel.x + 12, y), color)
+            hp = self.shown.get(m, m.hp)
+            self.gauge(surf, panel.x + 84, y, "HP", hp, m.max_hp, settings.COLOR_HP)
             if m.max_mp:
-                ui.bar(surf, (r.x + 12, r.y + bar_y + 6, 190, 2), m.mp / m.max_mp, settings.COLOR_MP)
+                self.gauge(surf, panel.x + 184, y, "MP", m.mp, m.max_mp, settings.COLOR_MP)
+
+    def gauge(self, surf, x, y, label, left, most, color):
+        """A number over its bar, with its name in front."""
+        ui.text(surf, label, (x, y + 15), color, scale=1)
+        ui.text(surf, f"{round(left)}/{most}", (x + 92, y), align="right")
+        ui.bar(surf, (x + 16, y + 17, 76, 6), left / most, color)
 
     def draw_text_box(self, surf):
         """Messages and prompts along the bottom; menus pop up at its right."""
@@ -629,13 +632,13 @@ class Battle(Scene):
             line = data.skills()[self.sub[1][self.sub[2].index]]["desc"]
         else:
             line = f"What will {self.actor.name} do?"
-        for i, part in enumerate(ui.wrap(line, r.w - 40 if self.mode == "messages" else r.w - 220)[:3]):
+        menu = self.menu if self.mode == "command" else self.sub[2] if self.mode == "submenu" else None
+        width = max(150, max(ui.text_width(o) for o in menu.options) + 44) if menu else 0
+        for i, part in enumerate(ui.wrap(line, r.w - 40 - width)[:3]):
             ui.text(surf, part, (r.x + 18, r.y + 12 + i * 20))
         if self.mode == "command" and self.actor.weapon:
             ui.text(surf, data.weapons()[self.actor.weapon]["name"], (r.x + 18, r.y + 40), settings.COLOR_HILITE)
-        menu = self.menu if self.mode == "command" else self.sub[2] if self.mode == "submenu" else None
         if menu:
-            width = max(150, max(ui.text_width(o) for o in menu.options) + 44)
             height = 22 + ui.LINE_H * len(menu.options)
             m = ui.box(surf, (W - 16 - width, H - 8 - height, width, height))
             menu.draw(surf, m.x + 12, m.y + 10)

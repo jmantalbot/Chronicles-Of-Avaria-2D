@@ -4,7 +4,7 @@
     .venv\\Scripts\\python tools/screenshots.py OUT_DIR --tiles my_tiles.py --sprites my_sprites.py
 
 --looks swaps in character looks from a JSON file.
---tiles/--sprites/--enemies/--backdrops load a replacement for that module of
+--tiles/--sprites/--backdrops load a replacement for that module of
 game/engine/ from a file with the same functions, to compare art side by side.
 Screens are saved at 2x so single pixels are easy to see.
 """
@@ -33,7 +33,7 @@ def _swap(module, path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
-    for m in ("tiles", "sprites", "battlers", "enemies", "backdrops"):
+    for m in ("tiles", "sprites", "backdrops"):
         ap.add_argument(f"--{m}")
     ap.add_argument("--looks", help="JSON file of {sprite id: look} to use instead of the data files' looks")
     args = ap.parse_args()
@@ -41,7 +41,7 @@ def main():
     import pygame
     pygame.display.init()
     pygame.display.set_mode((1, 1))
-    for m in ("tiles", "sprites", "battlers", "enemies", "backdrops"):
+    for m in ("tiles", "sprites", "backdrops"):
         if getattr(args, m):
             _swap(m, getattr(args, m))
 

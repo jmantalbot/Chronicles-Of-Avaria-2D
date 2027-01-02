@@ -112,8 +112,14 @@ Save a PNG with the right name and it's picked up automatically:
   look (or in armour's look) shows another sheet, like `katelyn_bride`.
 - **A sword at the hip**: `assets/sprites/hip_<sword>.png`, a sheet laid over the
   wearer's own.
-- **Enemies**: `assets/sprites/pirate.png`, `brute.png`, `aicra.png`, any size
-  (scaled to 64 px tall, facing right).
+- **Enemies**: `assets/enemies/<name>.png`, any size: five poses side by side
+  (idle, breathe, windup, strike, hurt), facing right, feet on the bottom row.
+  `<name>` is the enemy's `sprite` in `data/enemies.json`. The ones there now are
+  drawn by `tools/draw_enemies.py`, which overwrites them when it runs.
+- **The party in battle**: `assets/battlers/<name>.png`, seen from behind, with
+  the ten poses in `BATTLER_POSES` (`game/engine/art.py`) side by side. What they
+  hold is a sheet of the same size laid over it: `jason_white.png`, `shield.png`.
+  Drawn by `tools/draw_party.py`.
 
 In Pixil, export at 1x with a transparent background.
 

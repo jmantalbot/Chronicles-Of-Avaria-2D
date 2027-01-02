@@ -5,12 +5,12 @@
     "xp": 8, "italos": 0
   },
   "old_wolf": {
-    "name": "Old Wolf", "sprite": "wolf",
+    "name": "Old Wolf", "sprite": "old_wolf",
     "stats": {"max_hp": 72, "max_mp": 0, "atk": 22, "defn": 6, "mag": 0, "mdef": 3, "spd": 13},
     "xp": 28, "italos": 0
   },
   "pack_leader": {
-    "name": "Pack Leader", "sprite": "wolf",
+    "name": "Pack Leader", "sprite": "pack_leader",
     "stats": {"max_hp": 130, "max_mp": 0, "atk": 31, "defn": 9, "mag": 0, "mdef": 5, "spd": 15},
     "xp": 60, "italos": 0
   },
@@ -76,5 +76,68 @@
     "stats": {"max_hp": 420, "max_mp": 0, "atk": 22, "defn": 13, "mag": 0, "mdef": 8, "spd": 16},
     "heavy": {"every": 3, "power": 2.1, "warning": "The Pirate King lifts the green sword over his head...", "text": "The green sword comes down!"},
     "xp": 400, "italos": 0
+  },
+  "wild_boar": {
+    "name": "Wild Boar", "sprite": "boar",
+    "stats": {"max_hp": 120, "max_mp": 0, "atk": 23, "defn": 9, "mag": 0, "mdef": 3, "spd": 8},
+    "heavy": {"every": 3, "power": 1.6, "warning": "The boar scrapes at the ground...", "text": "It charges, tusks first!"},
+    "xp": 32, "italos": 0
+  },
+  "adder": {
+    "name": "Adder", "sprite": "adder",
+    "stats": {"max_hp": 44, "max_mp": 0, "atk": 26, "defn": 3, "mag": 0, "mdef": 4, "spd": 18},
+    "xp": 24, "italos": 0
+  },
+  "raven": {
+    "name": "Raven", "sprite": "raven",
+    "stats": {"max_hp": 60, "max_mp": 0, "atk": 24, "defn": 5, "mag": 0, "mdef": 5, "spd": 24},
+    "xp": 30, "italos": 0
+  },
+  "lynx": {
+    "name": "Lynx", "sprite": "lynx",
+    "stats": {"max_hp": 105, "max_mp": 0, "atk": 32, "defn": 7, "mag": 0, "mdef": 6, "spd": 22},
+    "xp": 52, "italos": 0
+  },
+  "brown_bear": {
+    "name": "Brown Bear", "sprite": "brown_bear",
+    "stats": {"max_hp": 300, "max_mp": 0, "atk": 39, "defn": 12, "mag": 0, "mdef": 7, "spd": 8},
+    "heavy": {"every": 4, "power": 1.7, "warning": "The bear rears up on its hind legs...", "text": "It comes down with all its weight!"},
+    "xp": 110, "italos": 0
+  },
+  "robber": {
+    "name": "Robber", "sprite": "robber",
+    "stats": {"max_hp": 130, "max_mp": 0, "atk": 33, "defn": 10, "mag": 0, "mdef": 5, "spd": 13},
+    "xp": 50, "italos": 30
+  },
+  "robber_chief": {
+    "name": "Robber Chief", "sprite": "robber_chief",
+    "stats": {"max_hp": 250, "max_mp": 0, "atk": 37, "defn": 13, "mag": 0, "mdef": 6, "spd": 14},
+    "heavy": {"every": 3, "power": 1.6, "warning": "The chief lowers his spear...", "text": "He drives the spear home!"},
+    "xp": 95, "italos": 90
+  },
+  "witch_of_fenitas": {
+    "name": "Witch of Fenitas", "sprite": "witch",
+    "stats": {"max_hp": 230, "max_mp": 0, "atk": 15, "defn": 6, "mag": 0, "mdef": 8, "spd": 9},
+    "heavy": {"every": 3, "power": 2, "warning": "The old woman stirs the black pot, and the foam rises...", "text": "The pot boils over!"},
+    "xp": 0, "italos": 0
+  },
+  "old_bristleback": {
+    "name": "Old Bristleback", "sprite": "bristleback",
+    "stats": {"max_hp": 820, "max_mp": 0, "atk": 29, "defn": 11, "mag": 0, "mdef": 5, "spd": 9},
+    "heavy": {"every": 3, "power": 1.8, "warning": "Old Bristleback lowers his head, and the spears rattle...", "text": "He charges, and the ground shakes!"},
+    "xp": 220, "italos": 0
+  },
+  "forest_cat": {
+    "name": "The Forest Cat", "sprite": "forest_cat",
+    "stats": {"max_hp": 1020, "max_mp": 0, "atk": 39, "defn": 9, "mag": 0, "mdef": 9, "spd": 13},
+    "heavy": {"every": 4, "power": 2, "warning": "The Forest Cat crouches, and her tail goes still...", "text": "She springs, claws first!"},
+    "xp": 300, "italos": 0
+  },
+  "black_hound": {
+    "name": "The Black Hound", "sprite": "hound",
+    "stats": {"max_hp": 1380, "max_mp": 0, "atk": 42, "defn": 12, "mag": 0, "mdef": 8, "spd": 15},
+    "weak": ["fire"],
+    "heavy": {"every": 3, "power": 1.8, "warning": "The Black Hound breathes in, and the light goes dim...", "text": "It leaps, all teeth and smoke!"},
+    "xp": 420, "italos": 0
   }
 }
