@@ -146,3 +146,23 @@ around it and a `mat` in the doorway. Furniture that covers several tiles is one
 picture, so repeat its character. `"indoors": true` stops the snow, and
 `"light": {"ambient": [r, g, b]}` darkens the map except near fires, candles and
 windows (add `if`/`unless` flags to make a map dark only for part of the story).
+
+## Replacing the placeholder text
+
+Press **F2** while playing to see whose words each line is, and where to find it. It starts switched on with `--dev`.
+
+| Mark | Meaning |
+| --- | --- |
+| Red, **Placeholder** | Written by an agent. Yours to replace |
+| Gold, **Adapted** | Based on a line of the novel, but shortened or reworded |
+| Green, **Yours** | Word for word from the novel, or rewritten by you |
+
+The mark gives the file and line, such as `chapter_10.json:58`. Story files are in `data/story/`, and maps in
+`data/maps/`. Change the words between the quotation marks, save, and start the game again: the line turns green by
+itself. To keep a placeholder as it is, delete it from `data/placeholders.json`.
+
+To list everything still to be written:
+
+```powershell
+.venv\Scripts\python -m game.words
+```

@@ -101,6 +101,22 @@
     {"act": "Jason", "pose": null},
     {"goal": "Wake up Collin"}
   ]},
+  {"id": "camp_eric_stream", "on": {"talk": "Eric"}, "if": ["the_stream"], "unless": ["camp_packed"], "do": [
+    {"say": ["Eric was asleep sitting up, with his trident across his knees."]},
+    {"by": "Jason", "say": ["Eric."]},
+    {"by": "Eric", "say": ["Five more minutes."]},
+    {"by": "Jason", "say": ["Vithia put me in the stream."]},
+    {"by": "Eric", "say": ["Good. Catch something."]},
+    {"say": ["He didn't open his eyes. I let him be."]}
+  ]},
+  {"id": "camp_katelyn_morning", "on": {"talk": "Katelyn"}, "if": ["the_stream"], "unless": ["camp_packed"], "do": [
+    {"by": "Katelyn", "say": ["Did you sleep at all?"]},
+    {"by": "Jason", "say": ["A little."]},
+    {"by": "Katelyn", "say": ["Amelia would be cross with you."]},
+    {"by": "Jason", "say": ["She'd be cross with Vithia."]},
+    {"by": "Katelyn", "say": ["She'd have him apologizing by breakfast."]},
+    {"say": ["I laughed. I hadn't expected to."]}
+  ]},
   {"id": "lunch_at_home", "on": {"talk": "Collin"}, "if": ["the_stream"], "unless": ["na_deylo"], "do": [
     {"by": "Jason", "say": ["It's time to wake up."]},
     {"by": "Collin", "say": ["Already?"]},

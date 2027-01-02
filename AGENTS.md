@@ -27,6 +27,7 @@ Set up: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r req
 - **Two strikes.** If a fix fails twice, stop. Re-read the code top-down, say where your mental model was wrong, then continue.
 - **When corrected, investigate the user's hypothesis** instead of defending your first diagnosis.
 - **Canon is sacred.** The lore lives in the 3D project: `C:\dev\Chronicles-of-Avaria\docs\lore\` (start with `README.md` and `glossary.md`). Never invent names, places, history or characters that contradict it. Spelling follows `glossary.md`. Run the `lore-keeper` agent on any change to player-facing text in `data/`.
+- **The author writes the words.** All text in the finished game will be the user's own. Any line an agent writes is a placeholder: add it, exactly as it stands in `data/`, to `placeholder` in `data/placeholders.json` (`adapted` if it reworks a line of the novel). Never replace a line that isn't on that list without asking.
 - **One-word mode.** When the user says "yes", "do it" or "push", execute. Don't re-explain the plan.
 - **Out-of-scope problems** you notice go in `docs/tech-debt.md` (one line, with file and why), not fixed inline.
 - **After fixing a non-obvious bug**, run `/compound` to record it in `docs/solutions/`.

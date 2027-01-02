@@ -17,10 +17,12 @@ class Dialogue(Scene):
         self.rect = (10, settings.VIEW_H - 96, settings.VIEW_W - 20, 86)
         # Each page is up to three wrapped lines.
         self.pages = []
+        self.sources = []  # the whole line each page is part of
         for line in lines:
             wrapped = ui.wrap(line, self.rect[2] - 44)
             for i in range(0, len(wrapped), LINES_PER_BOX):
                 self.pages.append(wrapped[i:i + LINES_PER_BOX])
+                self.sources.append(line)
         self.index = 0
         self.shown = 0.0
         self.t = 0.0
@@ -49,6 +51,7 @@ class Dialogue(Scene):
         if self.speaker:
             tag = ui.box(surf, (r.x + 8, r.y - 26, ui.text_width(self.speaker) + 28, 30))
             ui.text(surf, self.speaker, (tag.x + 14, tag.y + 8), settings.COLOR_HILITE)
+        ui.mark(surf, self.sources[self.index], (r.right - 8, r.y - 12), align="right")
         remaining = int(self.shown)
         y = r.y + 14
         for line in self.pages[self.index]:

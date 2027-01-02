@@ -184,6 +184,24 @@
     {"by": "Vithia", "say": ["Yes, you may. You should go see Collin. He's been worried about you."]},
     {"goal": "Go and see Collin"}
   ]},
+  {"id": "camp_eric_search", "on": {"talk": "Eric"}, "if": ["a_week"], "unless": ["at_the_edge"], "do": [
+    {"by": "Jason", "say": ["Did you really look for me?"]},
+    {"by": "Eric", "say": ["Every day. Collin wouldn't stop, so neither did I."]},
+    {"by": "Jason", "say": ["I'd have done the same for you."]},
+    {"by": "Eric", "say": ["I know. That's why I went."]}
+  ]},
+  {"id": "camp_katelyn_week", "on": {"talk": "Katelyn"}, "if": ["a_week"], "unless": ["at_the_edge"], "do": [
+    {"by": "Jason", "say": ["It didn't feel like a week."]},
+    {"by": "Katelyn", "say": ["It did here."]},
+    {"by": "Jason", "say": ["How are you feeling?"]},
+    {"by": "Katelyn", "say": ["Tired. But you're back, so maybe now I'll sleep."]}
+  ]},
+  {"id": "camp_vithia_worry", "on": {"talk": "Vithia"}, "if": ["a_week"], "unless": ["at_the_edge"], "do": [
+    {"by": "Jason", "say": ["Were you worried about me?"]},
+    {"by": "Vithia", "say": ["You were late."]},
+    {"by": "Jason", "say": ["That isn't an answer."]},
+    {"by": "Vithia", "say": ["It's the only one you'll get tonight. Go and see your brother."]}
+  ]},
   {"id": "we_thought_you_were_dead", "on": {"talk": "Collin"}, "if": ["a_week"], "unless": ["morning_came"], "do": [
     {"by": "Collin", "say": ["Jason! Where were you!?"]},
     {"by": "Jason", "say": ["Vithia told me not to tell you."]},

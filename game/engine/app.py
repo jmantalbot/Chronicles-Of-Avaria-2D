@@ -6,7 +6,7 @@ ends, so the overworld resumes exactly where it was.
 """
 import pygame
 
-from game import settings
+from game import settings, words
 from game.engine.input import Input
 
 
@@ -78,6 +78,8 @@ class App:
                 self.running = False
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_F11:
                 pygame.display.toggle_fullscreen()
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_F2:
+                words.showing = not words.showing
             self.input.handle(event)
 
         self.scenes[-1].update(dt)

@@ -59,6 +59,20 @@
     {"by": "Vithia", "say": ["I agree."]},
     {"goal": "Help Katelyn hang everything up to dry"}
   ]},
+  {"id": "camp_collin_boots", "on": {"talk": "Collin"}, "if": ["flooded"], "unless": ["dried_out"], "do": [
+    {"by": "Collin", "say": ["I've wrung out my boots twice."]},
+    {"by": "Jason", "say": ["I'm sorry, Collin."]},
+    {"by": "Collin", "say": ["The blankets, the tents, and breakfast. With one word."]},
+    {"by": "Jason", "say": ["It was supposed to be a little water."]},
+    {"by": "Collin", "say": ["Next time, aim it at Eric."]}
+  ]},
+  {"id": "camp_eric_wool", "on": {"talk": "Eric"}, "if": ["flooded"], "unless": ["dried_out"], "do": [
+    {"by": "Eric", "say": ["Do you know how long it takes wool to dry?"]},
+    {"by": "Jason", "say": ["No."]},
+    {"by": "Eric", "say": ["Neither do I. I think we're about to find out."]},
+    {"by": "Jason", "say": ["I'll carry the wet ones."]},
+    {"say": ["He handed me the heaviest one."]}
+  ]},
   {"id": "wet_blankets", "on": {"talk": "Katelyn"}, "if": ["flooded"], "do": [
     {"by": "Jason", "say": ["Sorry for flooding everything."]},
     {"by": "Katelyn", "say": ["I bet it's hard to control. How's Amelia?"]},

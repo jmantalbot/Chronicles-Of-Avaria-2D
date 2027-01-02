@@ -623,6 +623,7 @@ class Overworld(Scene):
             surf.blit(shade, (0, top))
             if who:
                 ui.text(surf, who, (60, y - ui.LINE_H - 4), settings.COLOR_HILITE)
+            ui.mark(surf, words, (settings.VIEW_W - 8, top - 12), align="right")
             for i, line in enumerate(lines):
                 ui.text(surf, line, (60, y + i * (ui.LINE_H + 2)))
 
@@ -635,6 +636,7 @@ class Overworld(Scene):
             w = ui.text_width(self.app.state.goal) + 32
             r = ui.box(surf, (settings.VIEW_W - w - 8, 8, w, 34))
             ui.text(surf, self.app.state.goal, (r.x + 16, r.y + 9), settings.COLOR_HILITE)
+            ui.mark(surf, self.app.state.goal, (r.right - 4, r.bottom + 4), align="right")
 
         if self.fade > 0:
             veil = pygame.Surface(surf.get_size())
