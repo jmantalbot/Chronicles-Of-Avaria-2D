@@ -22,7 +22,7 @@ def sheet_names(node):
 
 def test_every_sheet_is_there_and_has_four_rows_of_three_or_six_frames(app):
     named = set(CAST)
-    for name in ("party", "companions", "armour"):
+    for name in ("party", "armour"):
         named |= set(sheet_names(data.load(name)))
     for path in (settings.DATA / "maps").glob("*.json"):
         named |= set(sheet_names(data.map_data(path.stem)))

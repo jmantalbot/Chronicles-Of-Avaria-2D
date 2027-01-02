@@ -61,8 +61,7 @@
     {"glide": ["Amptavæen"], "by": [-6, -9], "for": 1.6},
     {"set": "peace_offering"},
     {"pause": 0.3},
-    {"party": ["jason", "collin", "eric", "vithia"]},
-    {"companions": ["katelyn"]},
+    {"party": ["jason", "collin", "eric", "vithia", "katelyn"]},
     {"set": "on_to_liva"},
     {"goal": "Ride toward Liva"}
   ]},

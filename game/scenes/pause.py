@@ -1,5 +1,6 @@
 """The pause menu: party status, the bag, saving and quitting."""
 from game import data, settings
+from game.battle.rules import BATTLE_PARTY_SIZE
 from game.engine import art, music, ui
 from game.engine.app import Scene
 from game.scenes.chapters import Chapters
@@ -7,38 +8,62 @@ from game.scenes.slots import Slots
 from game.state import point_choices, spend_point, xp_to_next
 
 
+PAGES = {"Party": "party", "Line-Up": "party", "Skills": "skills", "Items": "items", "Weapons": "weapons",
+         "Volumes": "party"}
+MOVES_SHOWN = 10  # on one page of skills
+
+
 class PauseMenu(Scene):
     transparent = True
 
     def __init__(self, app, saving=True):
         super().__init__(app)
-        self.menu = ui.Menu(["Party", "Skills", "Items", "Weapons"] + ["Save"] * saving + ["Music"]
-                            + ["Chapters"] * (settings.DEV and saving) + ["Resume", "Quit"])
+        crowd = len(app.state.party) > BATTLE_PARTY_SIZE
+        self.menu = ui.Menu(["Party"] + ["Line-Up"] * crowd + ["Skills", "Items", "Weapons"] + ["Save"] * saving
+                            + ["Music"]
+                            + (["Chapters", "Volumes"] if settings.DEV and saving else []) + ["Resume", "Quit"])
         self.page = "party"
         self.picker = None   # the menu for spending points, while it is open
         self.reading = 0     # whose skills are open
         self.spender = None  # who is spending; None while choosing who
+        self.line_up = None  # the menu for choosing who fights, while it is open
+        self.out = None      # who steps back; None while choosing
+        self.volumes = None  # the menu for trying the party of a later volume, while it is open
+        self.arming = None   # the menu for choosing whose weapon to change, while it is open
 
     def update(self, dt):
         if self.picker and (self.input.pressed("cancel") or not self.input.pressed("menu")):
             return self.update_points()  # Escape is both cancel and menu: here it backs out one step
+        if self.line_up and (self.input.pressed("cancel") or not self.input.pressed("menu")):
+            return self.update_line_up()
+        if self.arming and (self.input.pressed("cancel") or not self.input.pressed("menu")):
+            return self.update_arming()
+        if self.volumes and (self.input.pressed("cancel") or not self.input.pressed("menu")):
+            return self.update_volumes()
         if self.input.pressed("menu") or self.input.pressed("cancel"):
             return self.app.pop()
         choice = self.menu.chosen(self.input)
-        if self.menu.index < 4:
-            self.page = ("party", "skills", "items", "weapons")[self.menu.index]
+        self.page = PAGES.get(self.menu.options[self.menu.index], self.page)
         if choice == "Party":
             self.choose_spender()
+        elif choice == "Line-Up":
+            self.ask_who()
         elif choice == "Skills":
             self.reading += 1
         elif choice == "Weapons":
-            self.change_weapon()
+            armed = self.with_weapons()
+            if len(armed) == 1:
+                self.change_weapon(armed[0])
+            elif armed:
+                self.arming = ui.Menu([m.name for m in armed])
         elif choice == "Save":
             self.app.push(Slots(self.app, saving=True))
         elif choice == "Music":
             music.toggle()
         elif choice == "Chapters":
             self.app.push(Chapters(self.app))
+        elif choice == "Volumes":
+            self.volumes = ui.Menu([v["name"] for v in data.load("volumes")])
         elif choice == "Resume":
             self.app.pop()
         elif choice == "Quit":
@@ -69,13 +94,58 @@ class PauseMenu(Scene):
         if choice == -1 or not self.spender.points:
             self.choose_spender()
 
-    def change_weapon(self):
-        """Each press hands the next weapon to whoever it belongs to."""
-        for m in self.app.state.party:
-            mine = [w for w in self.app.state.weapons if data.weapons()[w]["for"] == m.id]
-            if len(mine) > 1:
-                m.equip(mine[(mine.index(m.weapon) + 1) % len(mine)])
-                self.app.scenes[-2].player.look = self.app.state.party[0].look
+    def ask_who(self, out=None):
+        """First who steps back, and then who steps in. Whoever leads always fights."""
+        self.out, party = out, self.app.state.party
+        self.line_up = ui.Menu([m.name for m in (party[BATTLE_PARTY_SIZE:] if out else party[1:BATTLE_PARTY_SIZE])])
+
+    def update_line_up(self):
+        choice, party = self.line_up.update(self.input), self.app.state.party
+        if choice is None:
+            return
+        if choice == -1:
+            if self.out:
+                return self.ask_who()
+            self.line_up = None
+        elif self.out:
+            self.app.state.choose(self.out, party[BATTLE_PARTY_SIZE + choice])
+            self.ask_who()
+        else:
+            self.ask_who(party[1 + choice])
+
+    def update_volumes(self):
+        """For testing: who travels together in a later volume, at the level it should begin at."""
+        choice = self.volumes.update(self.input)
+        if choice is None:
+            return
+        if choice >= 0:
+            from game import jump  # avoid an import cycle
+            jump.join_volume(self.app.state, data.load("volumes")[choice])
+            self.app.pop()
+        self.volumes = None
+
+    def weapons_of(self, m):
+        return [w for w in self.app.state.weapons if data.weapons()[w]["for"] == m.id]
+
+    def with_weapons(self):
+        """Whoever has more than one to choose from."""
+        return [m for m in self.app.state.party if len(self.weapons_of(m)) > 1]
+
+    def update_arming(self):
+        choice = self.arming.update(self.input)
+        if choice == -1:
+            self.arming = None
+        elif choice is not None:
+            self.change_weapon(self.with_weapons()[choice])
+
+    def change_weapon(self, m):
+        """Each press hands them the next of their weapons."""
+        mine = self.weapons_of(m)
+        m.equip(mine[(mine.index(m.weapon) + 1) % len(mine)])
+        ow = self.app.scenes[-2]
+        ow.player.look = self.app.state.leader_look()
+        for f in ow.followers:
+            f.look = f.member.look
 
     def draw(self, surf):
         state = self.app.state
@@ -93,7 +163,9 @@ class PauseMenu(Scene):
         if self.page == "party":
             tight = len(state.party) > 3  # four sit closer together, without room for the XP they need
             line, stats_y, row = (16, 52, 75) if tight else (20, 80, 100)
-            for m in state.party:
+            if len(state.party) > BATTLE_PARTY_SIZE:
+                self.draw_crowd(surf, x, y)
+            for m in state.party if len(state.party) <= BATTLE_PARTY_SIZE else ():
                 surf.blit(art.person(m.look, "down", 0), (x, y))
                 tx = x + 46
                 ui.text(surf, m.name, (tx, y + 2), settings.COLOR_HILITE)
@@ -120,16 +192,20 @@ class PauseMenu(Scene):
             hint = "Confirm to spend points." if self.with_points() else state.goal
             ui.text(surf, hint, (x, panel.bottom - 26), settings.COLOR_HILITE)
             if self.picker:
-                box = ui.box(surf, (panel.right - 216, panel.bottom - 146, 208, 138))
-                title = f"{self.spender.name}: {self.spender.points} to spend" if self.spender else "Whose point?"
-                ui.text(surf, title, (box.x + 12, box.y + 10), settings.COLOR_HILITE)
-                self.picker.draw(surf, box.x + 12, box.y + 32)
+                self.ask(surf, panel, f"{self.spender.name}: {self.spender.points} to spend" if self.spender
+                         else "Whose point?", self.picker)
+            if self.line_up:
+                self.ask(surf, panel, f"In {self.out.name}'s place:" if self.out else "Who steps back?", self.line_up)
+            if self.volumes:
+                self.ask(surf, panel, "Volume", self.volumes, 290)
         elif self.page == "skills":
             pages = [(m.name, f"{m.mp}/{m.max_mp} MP", [data.skills()[s] for s in m.skills]
                       + [data.eldera()[s] for s in m.spells]) for m in state.party]
             bonds = [b for b in data.load("bonds").values()
                      if {m.id for m in state.party if m.level >= b["level"]}.issuperset(b["with"])]
             pages += [("Together", "each pays", bonds)] if bonds else []
+            pages = [(name, mp, moves[i:i + MOVES_SHOWN]) for name, mp, moves in pages
+                     for i in range(0, max(1, len(moves)), MOVES_SHOWN)]
             name, mp, moves = pages[self.reading % len(pages)]
             ui.text(surf, name, (x, y), settings.COLOR_HILITE)
             ui.text(surf, mp, (panel.right - 16, y), settings.COLOR_MP, align="right")
@@ -156,8 +232,10 @@ class PauseMenu(Scene):
                     ui.text(surf, item["desc"], (x + 28, y + 24), settings.COLOR_DIM)
                 ui.text(surf, item["effect"], (x + 28, y + (24 if tight else 44)))
                 y += min(76, 300 // len(gear))
-            if len(state.weapons) > 1:
-                ui.text(surf, "Confirm to change swords.", (x, panel.bottom - 26), settings.COLOR_HILITE)
+            if self.with_weapons():
+                ui.text(surf, "Confirm to change weapons.", (x, panel.bottom - 26), settings.COLOR_HILITE)
+            if self.arming:
+                self.ask(surf, panel, "Whose weapon?", self.arming)
         else:
             if not state.items:
                 ui.text(surf, "The bag is empty.", (x, y), settings.COLOR_DIM)
@@ -167,3 +245,27 @@ class PauseMenu(Scene):
                 ui.text(surf, f"x{count}", (x + 170, y), align="right")
                 ui.text(surf, item["desc"], (x + 190, y), settings.COLOR_DIM)
                 y += 24
+
+    def ask(self, surf, panel, title, menu, width=208):
+        height = 38 + ui.LINE_H * max(5, len(menu.options))
+        box = ui.box(surf, (panel.right - 8 - width, panel.bottom - 8 - height, width, height))
+        ui.text(surf, title, (box.x + 12, box.y + 10), settings.COLOR_HILITE)
+        menu.draw(surf, box.x + 12, box.y + 32)
+
+    def draw_crowd(self, surf, x, y):
+        """More than can fight at once: two short columns, those who fight and those who wait."""
+        party = self.app.state.party
+        columns = (x, "Fighting", party[:BATTLE_PARTY_SIZE]), (x + 232, "Waiting", party[BATTLE_PARTY_SIZE:])
+        for left, title, members in columns:
+            ui.text(surf, title, (left, y), settings.COLOR_DIM)
+            for i, m in enumerate(members):
+                top = y + 20 + i * 68
+                surf.blit(art.person(m.look, "down", 0), (left, top))
+                tx = left + 48
+                ui.text(surf, m.name, (tx, top), settings.COLOR_HILITE)
+                ui.text(surf, f"Lv{m.level}" + "+" * bool(m.points), (left + 216, top), align="right")
+                for j, (label, has, most, color) in enumerate((("HP", m.hp, m.max_hp, settings.COLOR_HP),
+                                                                ("MP", m.mp, m.max_mp, settings.COLOR_MP))):
+                    ui.text(surf, label, (tx, top + 18 + 18 * j), settings.COLOR_DIM)
+                    ui.text(surf, f"{has}/{most}", (tx + 104, top + 18 + 18 * j), align="right")
+                    ui.bar(surf, (tx + 110, top + 22 + 18 * j, 58, 8), has / most, color)

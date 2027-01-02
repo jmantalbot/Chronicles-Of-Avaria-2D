@@ -38,7 +38,7 @@ def _seen(ow):
 def test_a_jump_brings_what_the_story_would_have_given(app):
     state = jump.state_before("the_golden_bridge")
     assert [m.id for m in state.others()] == ["collin", "eric", "katelyn"]
-    assert state.weapons == ["white_sword", "black_sword"] and state.party[0].level == 5
+    assert state.weapons == ["white_sword", "black_sword", "hunting_bow", "fish_spear"] and state.party[0].level == 5
     assert "the_golden_bridge" not in state.flags and "another_dream" in state.flags
 
 

@@ -210,3 +210,25 @@ def test_an_ordinary_enemy_only_attacks():
         before = jason.hp
         rules.enemy_turn(wolf, [jason])
         assert jason.hp < before
+
+
+def test_foes_the_party_has_outgrown_teach_little():
+    wolf = make_enemy("wolf")
+    jason = make_party_member("jason")
+    taught = []
+    for jason.level in (1, wolf.level, wolf.level + 1, wolf.level + 10):
+        taught.append(rules.xp_for(jason, [wolf] * 10))
+    assert taught == sorted(taught, reverse=True) and taught[1] == 10 * wolf.xp_reward
+    assert 0 < taught[-1] <= taught[1] / 10
+
+
+def test_no_amount_of_fighting_gets_far_ahead_of_the_road():
+    jason = make_party_member("jason")
+    wolf = make_enemy("wolf")
+    for _ in range(300):
+        gain_xp(jason, rules.xp_for(jason, [wolf, wolf]))
+    assert jason.level <= wolf.level + 5
+
+
+def test_every_foe_worth_xp_has_a_level():
+    assert all("level" in e for e in data.enemies().values() if e["xp"])

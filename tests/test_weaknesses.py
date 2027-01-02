@@ -132,10 +132,9 @@ def test_a_bond_costs_both_and_takes_the_partners_turn():
     assert rules.begin_turn(collin)[1] is False and rules.begin_turn(collin)[1] is True
 
 
-def test_everyone_has_a_bond_with_everyone():
-    party = list(data.party())
-    assert {frozenset(b["with"]) for b in data.load("bonds").values()} == {
-        frozenset((a, b)) for a in party for b in party if a != b}
+def test_everyone_has_a_bond_with_jason_or_another_and_none_is_doubled():
+    pairs = [frozenset(b["with"]) for b in data.load("bonds").values()]
+    assert set().union(*pairs) == set(data.party()) and len(set(pairs)) == len(pairs)
 
 
 def test_nothing_but_wounds_outlasts_a_battle(app):

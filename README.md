@@ -42,6 +42,11 @@ This adds **Chapters** to the title and pause menus. Pick a chapter, then a scen
 levels, swords, bag and story as they would be by then, and plays that scene. A new chapter file needs a line in
 `data/chapters.json` with its name and the level the party should be.
 
+The pause menu also gets **Volumes**. The story stops at the end of Volume I, but the people who travel beside Jason in
+Volumes II to V can already fight: Sierra, Sofia, Amptavæen, Behemoth, Aguardia, Devin, Calypso and the Menistra. Pick a volume
+and its party joins you where you stand, at the level that volume should begin at (`data/volumes.json`). Try it on a
+save you don't mind changing.
+
 ## What's in the demo
 
 - **Sealenski:** Jason's home, the church, the Danska forge, the inn and the pier.
@@ -60,12 +65,15 @@ levels, swords, bag and story as they would be by then, and plays that scene. A 
 - **Skills:** every foe has weak points to find. Hit one with a skill and it goes down, and
   you act again; put them all down and everyone rushes in. Bonds are moves for two. Only
   pressing Fight will lose. See `docs/decisions/0005-battle-skills.md`.
-- **Battles:** Jason and Collin take turns by speed. Fight, Defend, Skills, Eldera (spells),
-  Item, Flee. Skills cost **MP** and need enough of it.
+- **Who fights:** everyone who travels with you can. When there are more than four, choose
+  who fights under Line-Up in the menu (Jason always does); the rest wait, and can be
+  swapped in. The four you bring decide which weak points you can reach.
+- **Battles:** everyone takes turns by speed. Fight, Defend, Skills, Eldera (spells),
+  Bond, Item, Swap, Flee. Skills cost **MP** and need enough of it.
   Speaking the Lingua Eldera costs **MP**. When MP runs out, the word draws
   on the speaker's body instead (2 HP per missing point), and it can knock him out:
   "to every act of magic, there is a cost". The Aicra are weak to *Ampta* (fire).
-  Winning gives XP and Italos. Each level gives a point to spend on a stat, from the
+  Winning gives XP and Italos. Foes the party has outgrown teach very little. Each level gives a point to spend on a stat, from the
   menu under Party. Losing wakes you at home with half your Italos.
 
 ## Where things are

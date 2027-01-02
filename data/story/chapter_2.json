@@ -127,6 +127,7 @@
       {"say": ["I walked up into the forest, smiling, to look for a Cervidæ."]},
       {"set": "raid"},
       {"party": ["collin"]},
+      {"weapon": "hunting_bow", "equip": "collin"},
       {"warp": "beach", "at": [5, 1], "facing": "down"}
     ]
   },
@@ -134,7 +135,7 @@
     "id": "collin_at_the_beach", "on": {"enter": "beach"}, "if": ["raid"],
     "do": [
       {"card": ["Despair", "X March, MDVIII", "After nightfall. Collin."]},
-      {"say": ["The bell was ringing. The door of the house stood open, and the fire was still going, and Sierra was not beside it."]},
+      {"say": ["The bell was ringing. The door of the house stood open, and the fire was still going, and Sierra was not beside it.", "His hunting bow hung by the door, where it always did. He took it, and ran."]},
       {"walk": "raider_1", "to": [8, 9], "wait": false},
       {"walk": "raider_2", "to": [13, 8], "wait": false},
       {"pause": 0.35},

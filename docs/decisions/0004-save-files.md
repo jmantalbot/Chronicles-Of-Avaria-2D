@@ -17,5 +17,5 @@ Players need to stop and come back later. Saves must survive changes to the game
 
 ## Consequences
 - A new field in `GameState` must be added to `to_dict` and `from_dict`; `tests/test_save.py` compares every field and fails if one is forgotten.
-- Renaming a map, member, weapon, companion or flag in `data/` breaks the saves that mention it. Before the game is released that is acceptable; afterwards it needs a migration.
+- Renaming a map, member, weapon or flag in `data/` breaks the saves that mention it. Before the game is released that is acceptable; afterwards it needs a migration.
 - Saves stay beside the game. If it is ever installed somewhere it can't write, `settings.SAVES` must move.

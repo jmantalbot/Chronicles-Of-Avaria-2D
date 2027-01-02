@@ -120,7 +120,6 @@
     {"warp": "palace_hall", "at": [26, 3], "facing": "down"},
     {"by": "Vithia", "say": ["It's three thirty now. Dinner is at six thirty. You can go explore the castle, but don't annoy anyone, and don't be late for dinner. Especially you. And you do need a haircut."]},
     {"party": ["jason"]},
-    {"companions": []},
     {"say": ["All of us split off in separate directions. I was so excited to see this place."]},
     {"goal": "Explore the palace, and see the great statue"}
   ]},

@@ -105,7 +105,6 @@
     {"say": ["I looked at the intricate, beautiful shield. The Emperor of Avaria. The title felt like far-too-big borrowed armor, heavy, cold and ill-fitting."]},
     {"set": "burden"},
     {"party": ["jason"]},
-    {"companions": []},
     {"heal": true},
     {"warp": "mantaria_cliffs", "at": [7, 5], "facing": "right"}
   ]}

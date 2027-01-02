@@ -64,7 +64,7 @@ def test_the_road_from_sealenski_to_qantan(app, monkeypatch):
     walk(app, ow, (27, 7))
     walk(app, ow, (45, 5))
     assert state.map_id == "qantan_road"
-    assert [m.id for m in state.party] == ["jason", "collin", "vithia"]
+    assert [m.id for m in state.party] == ["jason", "collin", "vithia", "eric", "katelyn"]
     ow.load_map("golden_wood", (25, 7), "left")  # back over the bridge: all five have a horse
     assert len(ow.followers) == 4 and all(f.mount for f in ow.followers)
     ow.load_map("qantan_road", (5, 5), "right")

@@ -141,12 +141,19 @@ def cursor(surf, x, y, t=None):
 
 
 class Menu:
-    """A vertical list the player moves through with up/down."""
+    """A vertical list the player moves through with up/down, or several side by side with this many rows."""
 
-    def __init__(self, options, enabled=None):
+    def __init__(self, options, enabled=None, rows=0):
         self.options = list(options)
         self.enabled = enabled or [True] * len(self.options)
         self.index = 0
+        self.rows = rows or len(self.options)
+        self.column = max((text_width(o) for o in self.options), default=0) + 28  # how wide each one is
+
+    def size(self):
+        """The room its box needs."""
+        columns = -(-len(self.options) // max(1, self.rows))
+        return max(150, self.column * columns + 16), 22 + LINE_H * min(self.rows, len(self.options))
 
     def update(self, inp):
         """Returns the chosen index, -1 if cancelled, or None."""
@@ -156,6 +163,9 @@ class Menu:
             self.index = (self.index - 1) % len(self.options)
         if inp.pressed("down"):
             self.index = (self.index + 1) % len(self.options)
+        for way, step in (("left", -self.rows), ("right", self.rows)):
+            if inp.pressed(way) and 0 <= self.index + step < len(self.options):
+                self.index += step
         if inp.pressed("confirm") and self.enabled[self.index]:
             return self.index
         if inp.pressed("cancel"):
@@ -170,6 +180,7 @@ class Menu:
     def draw(self, surf, x, y, line_h=LINE_H, scale=2):
         for i, opt in enumerate(self.options):
             color = settings.COLOR_TEXT if self.enabled[i] else settings.COLOR_DIM
-            text(surf, opt, (x + 16, y + i * line_h), color, scale)
+            left, top = x + i // self.rows * self.column, y + i % self.rows * line_h
+            text(surf, opt, (left + 16, top), color, scale)
             if i == self.index:
-                cursor(surf, x, y + i * line_h)
+                cursor(surf, left, top)

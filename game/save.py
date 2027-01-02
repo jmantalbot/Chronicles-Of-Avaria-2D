@@ -30,7 +30,7 @@ def read(slot):
         # these raise if something the save mentions is gone from data/
         data.map_data(state.map_id)
         [data.items()[i] for i in state.items]
-        [state.party[0], *(c.look for c in state.companions)]
+        state.party[0]
         return state
     except (LookupError, TypeError, AttributeError, OSError) as e:
         raise ValueError(f"{path(slot)} can't be read") from e

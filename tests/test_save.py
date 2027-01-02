@@ -19,7 +19,7 @@ def _press(app, *actions):
 
 def _far_along():
     state = jump.state_before("new_names")
-    jason, collin, vithia = state.party
+    jason, collin, vithia = state.party[:3]
     spend_point(jason, "atk")
     jason.equip("black_sword")
     collin.hp, vithia.mp = 7, 3
@@ -77,3 +77,13 @@ def test_a_damaged_save_is_shown_and_can_be_written_over(app):
     slots.draw(app.screen)
     _press(app, "confirm", "down", "confirm")
     assert slots.states[0].map_id == "forge"
+
+
+def test_an_older_save_brings_its_companions_into_the_party():
+    state = jump.state_before("brothers")
+    saved = state.to_dict()
+    saved["party"] = [m for m in saved["party"] if m["id"] in ("jason", "collin")]
+    saved["companions"] = ["eric", "katelyn"]
+    del saved["order"]
+    back = GameState.from_dict(saved)
+    assert [(m.id, m.level) for m in back.party] == [(m.id, m.level) for m in state.party]

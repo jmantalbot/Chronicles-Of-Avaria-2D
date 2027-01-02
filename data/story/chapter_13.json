@@ -29,8 +29,7 @@
     {"shake": 0.3},
     {"glide": ["Vithia"], "by": [0, -3], "for": 0.5},
     {"say": ["He broke the window with his sword, and jumped. Eric shrugged, and followed him."]},
-    {"party": ["jason", "collin", "eric"]},
-    {"companions": ["katelyn"]},
+    {"party": ["jason", "collin", "eric", "katelyn"]},
     {"warp": "fenitas", "at": [8, 7], "facing": "right"},
     {"say": ["We quickly found the horses. The rain had made the cobblestones shine."]},
     {"goal": "Get out of Fenitas"}
@@ -134,7 +133,7 @@
     {"carry": "Jason", "sword": false},
     {"pause": 1.6},
     {"card": ["..."]},
-    {"party": ["jason", "collin", "eric", "vithia"]},
+    {"party": ["jason", "collin", "eric", "vithia", "katelyn"]},
     {"place": "Vithia", "at": [41, 7]},
     {"turn": "Vithia", "to": "left"},
     {"by": "Vithia", "say": ["What happened?"]},

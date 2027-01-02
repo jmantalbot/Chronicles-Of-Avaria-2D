@@ -52,8 +52,7 @@
     {"pause": 0.5},
     {"carry": "Jason", "sword": false},
     {"act": "Jason", "pose": null},
-    {"party": ["jason", "collin", "eric", "vithia"]},
-    {"companions": ["katelyn"]},
+    {"party": ["jason", "collin", "eric", "vithia", "katelyn"]},
     {"set": "riding_past"},
     {"heal": true},
     {"say": ["I strapped myself in and fell asleep, getting some much needed rest."]},
@@ -73,7 +72,6 @@
     {"shake": 0.8},
     {"say": ["We kept running as the inevitable doom overtook us."]},
     {"party": ["jason"]},
-    {"companions": []},
     {"warp": "ash_field", "at": [9, 8], "facing": "right"}
   ]},
   {"id": "amptavaeen", "on": {"enter": "ash_field"}, "if": ["erupting"], "do": [
